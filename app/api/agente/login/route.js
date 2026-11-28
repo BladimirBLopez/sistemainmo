@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { sql } from "@/lib/db";
 import { leerJsonLimitado } from "@/lib/autorizacion-agente";
-import { obtenerIpHash } from "@/lib/login-ip";
+import { obtenerIpHash, obtenerEmailHash } from "@/lib/login-ip";
 import {
   reservarIntentoAgente,
   limpiarFallosAgente
@@ -31,7 +31,7 @@ export async function POST(request) {
   try {
     const ipHash = obtenerIpHash(request);
 
-    if (!(await reservarIntentoAgente(ipHash))) {
+    if (!(await reservarIntentoAgente(ipHash, 20))) {
       return NextResponse.json(
         { error: "Demasiados intentos. Intenta más tarde." },
         { status: 429 }
@@ -77,6 +77,15 @@ export async function POST(request) {
       );
     }
 
+    const emailHash = obtenerEmailHash(email);
+
+    if (!(await reservarIntentoAgente(emailHash, 5))) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Intenta más tarde." },
+        { status: 429 }
+      );
+    }
+
     const [agente] = await sql`
       SELECT id, password_hash, estado, session_version
       FROM public.agentes
@@ -100,7 +109,7 @@ export async function POST(request) {
 
     const token = await crearSesionAgente(agente.id, agente.session_version);
 
-    await limpiarFallosAgente(ipHash);
+    await limpiarFallosAgente(emailHash);
 
     const respuesta = NextResponse.json({ ok: true });
 
