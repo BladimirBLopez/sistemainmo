@@ -15,6 +15,9 @@ import {
 
 export const runtime = "nodejs";
 
+// Hash falso para que bcrypt corra siempre, exista o no el correo.
+const HASH_FALSO = bcrypt.hashSync("clave-falsa-sistemainmo", 12);
+
 export async function POST(request) {
   const origen = request.headers.get("origin");
 
@@ -81,10 +84,13 @@ export async function POST(request) {
       LIMIT 1
     `;
 
+    const hashComparado = agente?.password_hash || HASH_FALSO;
+    const claveCorrecta = await bcrypt.compare(password, hashComparado);
+
     if (
       !agente ||
       agente.estado !== "activo" ||
-      !(await bcrypt.compare(password, agente.password_hash))
+      !claveCorrecta
     ) {
       return NextResponse.json(
         { error: "Credenciales incorrectas" },
