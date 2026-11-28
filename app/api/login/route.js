@@ -75,7 +75,11 @@ export async function POST(request) {
     }
 
     const token = await crearSesion();
-    await limpiarFallos(ipHash);
+    try {
+      await limpiarFallos(ipHash);
+    } catch (error) {
+      console.error("login admin: no se pudo limpiar el contador", error?.message);
+    }
 
     const respuesta = NextResponse.json({ ok: true });
     respuesta.cookies.set(COOKIE_NAME, token, COOKIE_OPTIONS);
