@@ -59,7 +59,10 @@ export default async function PropiedadesPage({ searchParams }) {
       ? estadoSolicitado
       : "";
 
-  const moneda = leer("moneda") === "USD" ? "USD" : "BOB";
+  const monedaSolicitada = leer("moneda");
+  const moneda = ["USD", "BOB"].includes(monedaSolicitada)
+    ? monedaSolicitada
+    : "";
 
   const validarPrecio = valor =>
     valor === "" || /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(valor);
@@ -70,13 +73,13 @@ export default async function PropiedadesPage({ searchParams }) {
 
   if (!validarPrecio(precioMin)) {
     precioMin = "";
-    errorFiltro = "El precio minimo no tiene un formato valido.";
+    errorFiltro = "El precio mínimo no tiene un formato válido.";
   }
 
   if (!validarPrecio(precioMax)) {
     precioMax = "";
     errorFiltro = errorFiltro ||
-      "El precio maximo no tiene un formato valido.";
+      "El precio máximo no tiene un formato válido.";
   }
 
   if (
@@ -86,7 +89,7 @@ export default async function PropiedadesPage({ searchParams }) {
   ) {
     precioMin = "";
     precioMax = "";
-    errorFiltro = "El precio minimo no puede superar el maximo.";
+    errorFiltro = "El precio mínimo no puede superar el máximo.";
   }
 
   const hayFiltros = Boolean(
@@ -130,14 +133,14 @@ export default async function PropiedadesPage({ searchParams }) {
       AND (
         NULLIF(${precioMin}, '') IS NULL
         OR (
-          p.moneda = ${moneda}
+          (${moneda} = '' OR p.moneda = ${moneda})
           AND p.precio >= NULLIF(${precioMin}, '')::numeric
         )
       )
       AND (
         NULLIF(${precioMax}, '') IS NULL
         OR (
-          p.moneda = ${moneda}
+          (${moneda} = '' OR p.moneda = ${moneda})
           AND p.precio <= NULLIF(${precioMax}, '')::numeric
         )
       )
@@ -235,6 +238,7 @@ export default async function PropiedadesPage({ searchParams }) {
               <div>
                 <label htmlFor="moneda" className="label">Moneda del rango</label>
                 <select id="moneda" name="moneda" defaultValue={moneda} className="input">
+                  <option value="">Todas (sin convertir)</option>
                   <option value="BOB">Bolivianos (Bs)</option>
                   <option value="USD">Dólares (USD)</option>
                 </select>
