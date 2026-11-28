@@ -27,11 +27,11 @@ export async function POST(request, { params }) {
     }
 
     const { id, fotoId } = await params;
-    const valido = /^[1-9]\d{0,18}$/;
+    const valido = /^[1-9]\d{0,17}$/;
 
     if (!valido.test(id) || !valido.test(fotoId)) {
       return NextResponse.json(
-        { error: "Identificador invalido" },
+        { error: "Identificador inválido" },
         { status: 400 }
       );
     }
@@ -48,20 +48,12 @@ export async function POST(request, { params }) {
       FROM public.propiedad_imagenes i
       WHERE i.id = ${fotoId}
         AND i.propiedad_id = ${id}
-        AND EXISTS (
-          SELECT 1
-          FROM public.agente_propiedades ap
-          JOIN public.agentes a ON a.id = ap.agente_id
-          WHERE ap.agente_id = ${agente.id}
-            AND ap.propiedad_id = ${id}
-            AND a.estado = 'activo'
-        )
-      LIMIT 1
+        LIMIT 1
     `;
 
     if (!foto) {
       return NextResponse.json(
-        { error: "Fotografia no encontrada" },
+        { error: "Fotografía no encontrada" },
         { status: 404 }
       );
     }
@@ -119,14 +111,15 @@ export async function POST(request, { params }) {
 
     if (!resultados[2]?.length) {
       return NextResponse.json(
-        { error: "No se pudo cambiar la portada o la asignacion ya no existe" },
+        { error: "No se pudo cambiar la portada o la asignación ya no existe" },
         { status: 404 }
       );
     }
 
     return NextResponse.json({ ok: true });
 
-  } catch {
+  } catch (error) {
+    console.error("agente portada: no se pudo cambiar la portada", error?.message);
     return NextResponse.json(
       { error: "No se pudo cambiar la portada" },
       { status: 503 }
