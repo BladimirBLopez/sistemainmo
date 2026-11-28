@@ -23,11 +23,11 @@ export async function POST(request, { params }) {
   }
 
   const { id, fotoId } = await params;
-  const valido = /^[1-9]\d{0,18}$/;
+  const valido = /^[1-9]\d{0,17}$/;
 
   if (!valido.test(id) || !valido.test(fotoId)) {
     return NextResponse.json(
-      { error: "Identificador invalido" },
+      { error: "Identificador inválido" },
       { status: 400 }
     );
   }
@@ -43,7 +43,7 @@ export async function POST(request, { params }) {
 
     if (!foto) {
       return NextResponse.json(
-        { error: "Fotografia no encontrada" },
+        { error: "Fotografía no encontrada" },
         { status: 404 }
       );
     }
@@ -75,7 +75,8 @@ export async function POST(request, { params }) {
     ]);
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("admin portada: no se pudo cambiar la portada", error?.message);
     return NextResponse.json(
       { error: "No se pudo cambiar la portada" },
       { status: 503 }
