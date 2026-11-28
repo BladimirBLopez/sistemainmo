@@ -156,8 +156,8 @@ export async function POST(request) {
     } catch {
       try {
         await cloudinary.uploader.destroy(resultado.public_id);
-      } catch {
-        console.error("No se pudo limpiar la imagen en Cloudinary");
+      } catch (error) {
+        console.error("upload admin: no se pudo borrar en Cloudinary", resultado.public_id, error?.message);
       }
 
       return NextResponse.json(

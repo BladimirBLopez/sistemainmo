@@ -6,6 +6,14 @@ import { sql } from "@/lib/db";
 
 export const runtime = "nodejs";
 
+async function borrarImagenHuerfana(publicId) {
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error("upload agente: no se pudo borrar en Cloudinary", publicId, error?.message);
+  }
+}
+
 export async function POST(request) {
   try {
     const agente = await obtenerAgenteDeRequest(request);
@@ -147,7 +155,7 @@ export async function POST(request) {
       const [foto] = fotosGuardadas;
 
       if (!foto) {
-        await cloudinary.uploader.destroy(resultado.public_id).catch(() => {});
+        await borrarImagenHuerfana(resultado.public_id);
         return NextResponse.json(
           { error: "Propiedad no encontrada o no asignada" },
           { status: 404 }
@@ -161,7 +169,7 @@ export async function POST(request) {
       });
 
     } catch {
-      await cloudinary.uploader.destroy(resultado.public_id).catch(() => {});
+      await borrarImagenHuerfana(resultado.public_id);
 
       return NextResponse.json(
         { error: "No se pudo guardar la fotografia" },
