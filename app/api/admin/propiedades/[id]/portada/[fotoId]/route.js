@@ -3,6 +3,7 @@ import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request, { params }) {
   const token = request.cookies.get(COOKIE_NAME)?.value;
@@ -65,6 +66,11 @@ export async function POST(request, { params }) {
         SET es_portada = TRUE
         WHERE propiedad_id = ${id}
           AND id = ${fotoId}
+      `,
+      sql`
+        UPDATE public.propiedades
+        SET actualizado_en = NOW()
+        WHERE id = ${id}
       `
     ]);
 

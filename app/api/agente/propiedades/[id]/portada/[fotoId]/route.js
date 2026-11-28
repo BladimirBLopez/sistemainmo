@@ -6,6 +6,7 @@ import {
 } from "@/lib/autorizacion-agente";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request, { params }) {
   try {
@@ -100,6 +101,19 @@ export async function POST(request, { params }) {
               AND a.estado = 'activo'
           )
         RETURNING id
+      `,
+      sql`
+        UPDATE public.propiedades
+        SET actualizado_en = NOW()
+        WHERE id = ${id}
+          AND EXISTS (
+            SELECT 1
+            FROM public.agente_propiedades ap
+            JOIN public.agentes a ON a.id = ap.agente_id
+            WHERE ap.agente_id = ${agente.id}
+              AND ap.propiedad_id = ${id}
+              AND a.estado = 'activo'
+          )
       `
     ]);
 
