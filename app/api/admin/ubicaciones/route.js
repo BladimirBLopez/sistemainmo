@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { reservarConsultaGeoapifyAdmin } from "@/lib/admin-api-limite";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -119,6 +120,21 @@ export async function GET(request) {
   }
 
   try {
+    const permitido = await reservarConsultaGeoapifyAdmin();
+
+    if (!permitido) {
+      return NextResponse.json(
+        { error: "Has alcanzado el límite de 20 consultas por minuto." },
+        {
+          status: 429,
+          headers: {
+            "Cache-Control": "no-store",
+            "Retry-After": "60"
+          }
+        }
+      );
+    }
+
     if (esReverse) {
       // Primera consulta: municipio o ciudad.
       const municipioUrl = new URL(
