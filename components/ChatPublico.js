@@ -18,7 +18,7 @@ const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleStri
 
 export default function ChatPublico({ propiedadId = null, titulo = "" }) {
   const [abierto, setAbierto] = useState(false);
-  const [paso, setPaso] = useState(propiedadId ? "datos" : "operacion");
+  const [paso, setPaso] = useState(propiedadId ? "datos" : "libre");
   const [f, setF] = useState({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
   const [zonaTxt, setZonaTxt] = useState("");
   const [resultados, setResultados] = useState([]);
@@ -28,11 +28,14 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
   const [trampa, setTrampa] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
+  const [texto, setTexto] = useState("");
+  const [charla, setCharla] = useState([]);
+  const [pensando, setPensando] = useState(false);
 
   function reiniciar() {
-    setPaso(propiedadId ? "datos" : "operacion");
+    setPaso(propiedadId ? "datos" : "libre");
     setF({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
-    setZonaTxt(""); setResultados([]); setError("");
+    setZonaTxt(""); setResultados([]); setError(""); setCharla([]); setTexto("");
   }
 
   async function buscar(filtros) {
@@ -45,6 +48,29 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
       setResultados(r.ok ? j.resultados : []);
     } catch { setResultados([]); }
     setBuscando(false);
+  }
+
+  async function enviarLibre(e) {
+    e.preventDefault();
+    const m = texto.trim();
+    if (!m || pensando) return;
+    setPensando(true); setError("");
+    const historial = charla.slice(-4);
+    setCharla(c => [...c, { rol: "usuario", texto: m }]);
+    setTexto("");
+    try {
+      const r = await fetch("/api/publico/asistente", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensaje: m, historial })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.respaldo) { setPaso("operacion"); setPensando(false); return; }
+      setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "" }]);
+      setF(prev => ({ ...prev, ...j.filtros }));
+      setResultados(j.resultados || []);
+    } catch { setPaso("operacion"); }
+    setPensando(false);
   }
 
   function linkWhatsapp() {
@@ -107,6 +133,33 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
           </header>
 
           <div className="space-y-3 overflow-y-auto p-4">
+            {paso === "libre" && (<>
+              <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">¡Hola! Cuéntame qué buscas: operación, tipo de inmueble, zona y presupuesto.</p>
+              {charla.map((m, i) => (
+                <p key={i} className={m.rol === "usuario" ? "ml-8 rounded-xl bg-brand-50 p-3 text-sm text-brand-900" : "mr-8 rounded-xl bg-slate-100 p-3 text-sm text-slate-700"}>{m.texto}</p>
+              ))}
+              {pensando && <p className="text-sm text-slate-500">Pensando...</p>}
+              {resultados.map(p => (
+                <Link key={p.id} href={`/propiedad/${p.id}`} className="flex gap-3 rounded-xl border border-slate-200 p-2 transition hover:shadow-soft">
+                  <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                    {p.portada_url && <Image src={p.portada_url} alt={p.titulo} fill sizes="80px" className="object-cover" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
+                    <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
+                    <p className="text-sm font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
+                  </div>
+                </Link>
+              ))}
+              {charla.length > 0 && <button className="btn-primary w-full" onClick={() => setPaso("datos")}>Quiero que me contacten</button>}
+              <form onSubmit={enviarLibre} className="flex gap-2">
+                <input className="input" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder="Ej. Casa en venta en Zona Sur" aria-label="Tu consulta" />
+                <button className="btn-primary px-4" disabled={pensando} aria-label="Enviar"><FiSend /></button>
+              </form>
+              <p className="text-xs text-slate-500">Tu mensaje se procesa con IA de Google. No escribas datos personales aquí; los pedimos aparte.</p>
+              <button className="btn-ghost w-full" onClick={() => setPaso("operacion")}>Prefiero usar botones</button>
+            </>)}
+
             {paso === "operacion" && (<>
               <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">¡Hola! ¿Qué estás buscando?</p>
               {OPERACIONES.map(([v, t]) => (
