@@ -8,8 +8,8 @@ import { hashIp, reservarMensajeIA } from "@/lib/asistente-limites";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODELO = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-const MODELOS = [...new Set([MODELO, "gemini-3.5-flash", "gemini-3-flash-preview"])];
+const MODELO = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const MODELOS = [MODELO];
 const TIPOS = ["Casa", "Departamento", "Terreno", "Local comercial", "Oficina", "Galpon", "Quinta", "Otro"];
 const OPS = ["venta", "alquiler", "anticretico"];
 const LEADS_POR_HORA = 5;
