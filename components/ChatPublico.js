@@ -38,6 +38,23 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     const el = listaChat.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [charla, resultados, pensando, paso]);
+  const [listo, setListo] = useState(false);
+  useEffect(() => {
+    try {
+      const g = JSON.parse(sessionStorage.getItem("chat-inmo") || "null");
+      if (g) {
+        if (Array.isArray(g.charla)) setCharla(g.charla);
+        if (g.f) setF(g.f);
+        if (g.contacto) setContacto(g.contacto);
+        if (g.registrado) setRegistrado(true);
+      }
+    } catch {}
+    setListo(true);
+  }, []);
+  useEffect(() => {
+    if (!listo) return;
+    try { sessionStorage.setItem("chat-inmo", JSON.stringify({ charla: charla.slice(-30), f, contacto, registrado })); } catch {}
+  }, [listo, charla, f, contacto, registrado]);
 
   function reiniciar() {
     setPaso("libre");
@@ -159,7 +176,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                         ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-sm text-slate-800 shadow-sm"
                         : "mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm"}>{m.texto}</p>
                       {(m.props || []).map(p => (
-                        <Link key={p.id} href={`/propiedad/${p.id}`} className="mr-auto flex max-w-[92%] gap-3 rounded-2xl rounded-tl-sm bg-white p-2 shadow-sm transition hover:shadow-soft">
+                        <Link key={p.id} href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="mr-auto flex max-w-[92%] gap-3 rounded-2xl rounded-tl-sm bg-white p-2 shadow-sm transition hover:shadow-soft">
                           <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                             {p.portada_url && <Image src={p.portada_url} alt={p.titulo} fill sizes="80px" className="object-cover" />}
                           </div>
