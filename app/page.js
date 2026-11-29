@@ -1,3 +1,4 @@
+import ChatPublico from "@/components/ChatPublico";
 import Link from "next/link";
 import Image from "next/image";
 import { sql } from "@/lib/db";
@@ -274,6 +275,7 @@ export default async function Home({ searchParams }) {
       <footer className="border-t border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-500">
         Sistemainmo · Plataforma inmobiliaria
       </footer>
+    <ChatPublico />
     </main>
   );
 }

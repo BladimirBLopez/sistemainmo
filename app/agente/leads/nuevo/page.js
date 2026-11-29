@@ -1,3 +1,4 @@
+import ImportarChat from "@/components/leads/ImportarChat";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -27,6 +28,7 @@ export default async function NuevoLeadAgente() {
             Registra una nueva oportunidad comercial en tu cartera.
           </p>
         </div>
+        <ImportarChat modo="agente" />
         <FormularioLead modo="agente" />
       </div>
     </main>

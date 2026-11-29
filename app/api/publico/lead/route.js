@@ -1,0 +1,118 @@
+import { NextResponse } from "next/server";
+import { createHash } from "crypto";
+import { z } from "zod";
+import { sql } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const LIMITE_POR_HORA = 5;
+
+const esquema = z.object({
+  nombre: z.string().trim().min(2).max(150),
+  telefono: z.string().trim().min(7).max(25).regex(/^\+?[0-9\s().-]{7,25}$/),
+  propiedad_id: z.string().regex(/^[1-9]\d{0,18}$/).nullish(),
+  tipo_operacion: z.enum(["venta", "alquiler", "anticretico"]).nullish(),
+  tipo_inmueble: z.string().trim().max(100).nullish(),
+  zona: z.string().trim().max(120).nullish(),
+  presupuesto_max: z.number().finite().min(0).max(1e12).nullish(),
+  moneda: z.enum(["BOB", "USD"]).nullish(),
+  web: z.string().max(0).optional()
+});
+
+function ipDe(request) {
+  const xff = request.headers.get("x-forwarded-for") || "";
+  return xff.split(",")[0].trim() || request.headers.get("x-real-ip") || "desconocida";
+}
+
+export async function POST(request) {
+  try {
+    if (request.headers.get("origin") !== new URL(request.url).origin) {
+      return NextResponse.json({ error: "Origen no permitido" }, { status: 403 });
+    }
+    if (!request.headers.get("content-type")?.startsWith("application/json")) {
+      return NextResponse.json({ error: "Se requiere JSON" }, { status: 415 });
+    }
+
+    const texto = await request.text();
+    if (texto.length > 4096) {
+      return NextResponse.json({ error: "Solicitud demasiado grande" }, { status: 413 });
+    }
+
+    let crudo;
+    try { crudo = JSON.parse(texto); } catch {
+      return NextResponse.json({ error: "Datos incorrectos" }, { status: 400 });
+    }
+
+    // Campo trampa: los bots lo llenan; se responde "ok" sin guardar.
+    if (crudo && typeof crudo.web === "string" && crudo.web.length > 0) {
+      return NextResponse.json({ ok: true }, { status: 201 });
+    }
+
+    const r = esquema.safeParse(crudo);
+    if (!r.success) {
+      return NextResponse.json({ error: "Revisa tu nombre y teléfono." }, { status: 400 });
+    }
+    const d = r.data;
+
+    const hash = createHash("sha256")
+      .update(`${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
+      .digest("hex");
+
+    const [lim] = await sql`
+      INSERT INTO public.lead_captacion_limites AS l
+        (ip_hash, intentos, ventana_inicio, actualizado_en)
+      VALUES (${hash}, 1, NOW(), NOW())
+      ON CONFLICT (ip_hash) DO UPDATE SET
+        intentos = CASE WHEN l.ventana_inicio <= NOW() - INTERVAL '1 hour'
+          THEN 1 ELSE l.intentos + 1 END,
+        ventana_inicio = CASE WHEN l.ventana_inicio <= NOW() - INTERVAL '1 hour'
+          THEN NOW() ELSE l.ventana_inicio END,
+        actualizado_en = NOW()
+      RETURNING intentos
+    `;
+    if (Number(lim.intentos) > LIMITE_POR_HORA) {
+      return NextResponse.json(
+        { error: "Demasiados envíos. Intenta más tarde o escríbenos por WhatsApp." },
+        { status: 429 }
+      );
+    }
+
+    const partes = [
+      d.tipo_operacion && `Operación: ${d.tipo_operacion}`,
+      d.tipo_inmueble && `Inmueble: ${d.tipo_inmueble}`,
+      d.zona && `Zona: ${d.zona}`,
+      d.presupuesto_max != null && `Presupuesto máx: ${d.presupuesto_max} ${d.moneda || "USD"}`
+    ].filter(Boolean);
+    const mensaje = ["Consulta desde el chat de la web", ...partes].join(" | ").slice(0, 1000);
+    const pid = d.propiedad_id || null;
+
+    const [lead] = await sql`
+      INSERT INTO public.leads (
+        propiedad_id, agente_id, nombre_contacto, telefono,
+        origen, origen_detalle, estado, prioridad,
+        tipo_operacion, tipo_inmueble, zona,
+        presupuesto_max, moneda, mensaje,
+        creado_por_tipo, pagina_origen
+      )
+      VALUES (
+        (SELECT id FROM public.propiedades
+          WHERE id = ${pid} AND estado_publicacion = 'publicada'),
+        (SELECT ap.agente_id FROM public.agente_propiedades ap
+          JOIN public.agentes a ON a.id = ap.agente_id
+          WHERE ap.propiedad_id = ${pid} AND a.estado = 'activo'
+          ORDER BY ap.asignado_en LIMIT 1),
+        ${d.nombre}, ${d.telefono},
+        'web', 'Chat público', 'nuevo', 'media',
+        ${d.tipo_operacion || null}, ${d.tipo_inmueble || null}, ${d.zona || null},
+        ${d.presupuesto_max ?? null}, ${d.moneda || "USD"}, ${mensaje},
+        'sistema', 'chat-web'
+      )
+      RETURNING id
+    `;
+
+    return NextResponse.json({ ok: true, id: String(lead.id) }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "No se pudo enviar. Intenta de nuevo." }, { status: 500 });
+  }
+}

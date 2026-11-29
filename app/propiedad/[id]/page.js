@@ -1,3 +1,4 @@
+import ChatPublico from "@/components/ChatPublico";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -221,6 +222,7 @@ export default async function PropiedadPublica({ params }) {
           </aside>
         </div>
       </div>
+    <ChatPublico propiedadId={String(propiedad.id)} titulo={propiedad.titulo} />
     </main>
   );
 }

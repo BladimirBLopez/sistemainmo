@@ -1,3 +1,4 @@
+import ImportarChat from "@/components/leads/ImportarChat";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
@@ -30,6 +31,7 @@ export default async function NuevoLeadPage() {
             Registra una nueva oportunidad comercial y asigna un responsable.
           </p>
         </div>
+        <ImportarChat modo="admin" />
         <FormularioLead modo="admin" agentes={agentes} />
       </div>
     </PanelShell>
