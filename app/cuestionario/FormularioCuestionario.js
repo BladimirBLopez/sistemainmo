@@ -4,21 +4,8 @@ import { useState } from "react";
 
 const NUMERO = "59169356292";
 
-const PREGUNTAS = [
-  { id: "p1", grupo: "Negocio", texto: "1. ¿Venden solo lo que construyen o también propiedades de terceros?", tipo: "opciones", opciones: ["Solo lo que construimos", "También de terceros", "Ambas cosas"] },
-  { id: "p2", grupo: "Negocio", texto: "2. ¿Qué venden? (puede marcar varias)", tipo: "multiple", opciones: ["Casas", "Departamentos", "Lotes", "Locales", "Oficinas"] },
-  { id: "p3", grupo: "Negocio", texto: "3. ¿También alquilan?", tipo: "opciones", opciones: ["Solo venta", "Venta y alquiler", "Solo alquiler"] },
-  { id: "p4", grupo: "Negocio", texto: "4. ¿Tienen proyectos con varias unidades (edificio, urbanización)? ¿Cuántos activos hoy?", tipo: "texto" },
-  { id: "p5", grupo: "Cobros", texto: "5. ¿Cómo cobran? (puede marcar varias)", tipo: "multiple", opciones: ["Contado", "Cuotas", "Reserva con anticipo", "Crédito bancario"] },
-  { id: "p6", grupo: "Cobros", texto: "6. ¿Quiere registrar los pagos en el sistema o solo el estado (reservada, vendida)?", tipo: "opciones", opciones: ["Registrar pagos", "Solo el estado", "No estoy seguro"] },
-  { id: "p7", grupo: "Agentes", texto: "7. ¿Cuántos agentes tendrá y cómo ganan comisión (fija o porcentaje)?", tipo: "texto" },
-  { id: "p8", grupo: "Agentes", texto: "8. ¿Cada agente ve solo sus prospectos o todos los del equipo?", tipo: "opciones", opciones: ["Solo los suyos", "Todos los del equipo"] },
-  { id: "p9", grupo: "Sistema", texto: "9. ¿Qué quiere ver primero?", tipo: "opciones", opciones: ["La web para clientes", "Los prospectos", "Las visitas", "Reportes"] },
-  { id: "p10", grupo: "Sistema", texto: "10. ¿Qué usan hoy para organizarse?", tipo: "opciones", opciones: ["Excel", "WhatsApp", "Cuaderno", "Nada"] },
-  { id: "p11", grupo: "Extra", texto: "11. ¿Algo más que quiera que tenga el sistema?", tipo: "texto" }
-];
-
-export default function FormularioCuestionario() {
+export default function FormularioCuestionario({ cuestionario }) {
+  const PREGUNTAS = cuestionario.preguntas;
   const [resp, setResp] = useState({});
   const [aviso, setAviso] = useState("");
 
@@ -53,7 +40,7 @@ export default function FormularioCuestionario() {
       const r = resp[p.id];
       return p.texto + "\nR: " + (Array.isArray(r) ? r.join(", ") : String(r).trim());
     });
-    const mensaje = "Cuestionario Bolivia Market\n\n" + lineas.join("\n\n");
+    const mensaje = cuestionario.titulo + "\n\n" + lineas.join("\n\n");
     window.location.href =
       "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(mensaje);
   }
@@ -61,7 +48,7 @@ export default function FormularioCuestionario() {
   return (
     <form onSubmit={enviar} className="mt-6 space-y-5">
       {PREGUNTAS.map(p => (
-        <section key={p.id} className="rounded-2xl bg-white p-5 shadow-sm">
+        <section key={p.id} className="card">
           <p className="label">{p.texto}</p>
 
           {p.tipo === "texto" && (
