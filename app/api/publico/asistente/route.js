@@ -289,7 +289,8 @@ ${JSON.stringify({
           `;
           lead_creado = true;
         }
-      } catch {
+      } catch (e) {
+        console.error("asistente lead", e?.code, e?.constraint, e?.message);
         lead_creado = false;
       }
       if (!lead_creado) {
