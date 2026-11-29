@@ -33,6 +33,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
   const [pensando, setPensando] = useState(false);
   const [contacto, setContacto] = useState({ nombre: "", telefono: "" });
   const [registrado, setRegistrado] = useState(false);
+  const [elegida, setElegida] = useState("");
   const listaChat = useRef(null);
   useEffect(() => {
     const el = listaChat.current;
@@ -47,14 +48,15 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
         if (g.f) setF(g.f);
         if (g.contacto) setContacto(g.contacto);
         if (g.registrado) setRegistrado(true);
+        if (g.elegida) setElegida(String(g.elegida));
       }
     } catch {}
     setListo(true);
   }, []);
   useEffect(() => {
     if (!listo) return;
-    try { sessionStorage.setItem("chat-inmo", JSON.stringify({ charla: charla.slice(-30), f, contacto, registrado })); } catch {}
-  }, [listo, charla, f, contacto, registrado]);
+    try { sessionStorage.setItem("chat-inmo", JSON.stringify({ charla: charla.slice(-30), f, contacto, registrado, elegida })); } catch {}
+  }, [listo, charla, f, contacto, registrado, elegida]);
 
   function reiniciar() {
     setPaso("libre");
@@ -74,12 +76,14 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     setBuscando(false);
   }
 
-  async function enviarLibre(e) {
-    e.preventDefault();
-    const m = texto.trim();
+  async function enviarLibre(e, extra) {
+    if (e && e.preventDefault) e.preventDefault();
+    const m = (extra?.texto || texto).trim();
+    const idSel = extra?.id ? String(extra.id) : elegida;
+    if (extra?.id) setElegida(String(extra.id));
     if (!m || pensando) return;
     setPensando(true); setError("");
-    const historial = charla.slice(-8).map(x => ({ rol: x.rol, texto: String(x.texto || "").slice(0, 400) }));
+    const historial = charla.slice(-8).map(x => ({ rol: x.rol, texto: (String(x.texto || "") + (x.props?.length ? ` [Mostré: ${x.props.map(p => p.titulo).join(" | ")}]` : "")).slice(0, 400) }));
     setCharla(c => [...c, { rol: "usuario", texto: m }]);
     setTexto("");
     try {
@@ -88,7 +92,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mensaje: m, historial, filtros: f, contacto,
-          propiedad_id: propiedadId ? String(propiedadId) : undefined,
+          propiedad_id: idSel || (propiedadId ? String(propiedadId) : undefined),
           ya_registrado: registrado, web: trampa
         })
       });
@@ -97,7 +101,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
       setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "", props: j.resultados || [] }]);
       if (j.filtros) setF(prev => ({ ...prev, ...j.filtros }));
       if (j.contacto) setContacto(j.contacto);
-      if (j.lead_creado) setRegistrado(true);
+      if (j.lead_creado) { setRegistrado(true); setElegida(""); }
     } catch { setPaso("operacion"); }
     setPensando(false);
   }
@@ -185,7 +189,10 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                             <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
                             <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
                             <p className="text-base font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
-                            <Link href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="mt-1 block rounded-full bg-brand-700 px-3 py-2 text-center text-xs font-semibold text-white">Ver más detalles</Link>
+                            <div className="mt-1 flex gap-2">
+                              <button type="button" disabled={pensando} onClick={() => enviarLibre(null, { texto: `Me interesa: ${p.titulo}`.slice(0, 400), id: p.id })} className="flex-1 rounded-full bg-[#00a884] px-3 py-2 text-center text-xs font-semibold text-white disabled:opacity-50">{String(elegida) === String(p.id) ? "Elegida ✓" : "Me interesa"}</button>
+                              <Link href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-full border border-brand-700 px-3 py-2 text-center text-xs font-semibold text-brand-700">Ver detalles</Link>
+                            </div>
                           </div>
                         </div>
                       ))}
