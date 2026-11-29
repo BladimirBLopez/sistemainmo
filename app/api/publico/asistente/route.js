@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MODELO = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODELOS = [...new Set([MODELO, "gemini-3.5-flash", "gemini-3-flash-preview"])];
 const TIPOS = ["Casa", "Departamento", "Terreno", "Local comercial", "Oficina", "Galpon", "Quinta", "Otro"];
 const OPS = ["venta", "alquiler", "anticretico"];
 const LEADS_POR_HORA = 5;
@@ -180,8 +181,8 @@ ${JSON.stringify({
         apiVersion: "v1beta",
         httpOptions: { timeout: 20000, retryOptions: { attempts: 1 } }
       });
-      const resp = await ai.models.generateContent({
-        model: MODELO,
+      const llamar = (modelo) => ai.models.generateContent({
+        model: modelo,
         contents: prompt,
         config: {
           responseMimeType: "application/json",
@@ -190,6 +191,12 @@ ${JSON.stringify({
           maxOutputTokens: 1500
         }
       });
+      let resp;
+      for (const m of MODELOS) {
+        try { resp = await llamar(m); break; }
+        catch (e) { console.error("asistente gemini reintento", m, e?.status || ""); if (![429, 500, 503, 504].includes(Number(e?.status))) throw e; }
+      }
+      if (!resp) throw new Error("ningún modelo disponible");
       g = JSON.parse(resp.text?.trim() || "");
     } catch (e) {
       console.error("asistente gemini", MODELO, e?.status || "", String(e?.message || e).slice(0, 300));
@@ -308,7 +315,8 @@ ${JSON.stringify({
     }
 
     return salir({ filtros, contacto: { nombre, telefono }, resultados, respuesta, lead_creado });
-  } catch {
+  } catch (e) {
+    console.error("asistente ruta", String(e?.message || e).slice(0, 300));
     return salir({ error: "No se pudo procesar.", respaldo: true }, 500);
   }
 }
