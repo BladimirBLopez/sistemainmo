@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FiMessageCircle, FiX, FiSend, FiMapPin } from "react-icons/fi";
@@ -18,7 +18,7 @@ const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleStri
 
 export default function ChatPublico({ propiedadId = null, titulo = "" }) {
   const [abierto, setAbierto] = useState(false);
-  const [paso, setPaso] = useState(propiedadId ? "datos" : "libre");
+  const [paso, setPaso] = useState("libre");
   const [f, setF] = useState({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
   const [zonaTxt, setZonaTxt] = useState("");
   const [resultados, setResultados] = useState([]);
@@ -31,9 +31,16 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
   const [texto, setTexto] = useState("");
   const [charla, setCharla] = useState([]);
   const [pensando, setPensando] = useState(false);
+  const [contacto, setContacto] = useState({ nombre: "", telefono: "" });
+  const [registrado, setRegistrado] = useState(false);
+  const listaChat = useRef(null);
+  useEffect(() => {
+    const el = listaChat.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [charla, resultados, pensando, paso]);
 
   function reiniciar() {
-    setPaso(propiedadId ? "datos" : "libre");
+    setPaso("libre");
     setF({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
     setZonaTxt(""); setResultados([]); setError(""); setCharla([]); setTexto("");
   }
@@ -55,20 +62,25 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     const m = texto.trim();
     if (!m || pensando) return;
     setPensando(true); setError("");
-    const historial = charla.slice(-4);
+    const historial = charla.slice(-8).map(x => ({ rol: x.rol, texto: String(x.texto || "").slice(0, 400) }));
     setCharla(c => [...c, { rol: "usuario", texto: m }]);
     setTexto("");
     try {
       const r = await fetch("/api/publico/asistente", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensaje: m, historial })
+        body: JSON.stringify({
+          mensaje: m, historial, filtros: f, contacto,
+          propiedad_id: propiedadId ? String(propiedadId) : undefined,
+          ya_registrado: registrado, web: trampa
+        })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.respaldo) { setPaso("operacion"); setPensando(false); return; }
-      setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "" }]);
-      setF(prev => ({ ...prev, ...j.filtros }));
-      setResultados(j.resultados || []);
+      setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "", props: j.resultados || [] }]);
+      if (j.filtros) setF(prev => ({ ...prev, ...j.filtros }));
+      if (j.contacto) setContacto(j.contacto);
+      if (j.lead_creado) setRegistrado(true);
     } catch { setPaso("operacion"); }
     setPensando(false);
   }
@@ -132,33 +144,46 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
             </button>
           </header>
 
-          <div className="space-y-3 overflow-y-auto p-4">
-            {paso === "libre" && (<>
-              <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">¡Hola! Cuéntame qué buscas: operación, tipo de inmueble, zona y presupuesto.</p>
-              {charla.map((m, i) => (
-                <p key={i} className={m.rol === "usuario" ? "ml-8 rounded-xl bg-brand-50 p-3 text-sm text-brand-900" : "mr-8 rounded-xl bg-slate-100 p-3 text-sm text-slate-700"}>{m.texto}</p>
-              ))}
-              {pensando && <p className="text-sm text-slate-500">Pensando...</p>}
-              {resultados.map(p => (
-                <Link key={p.id} href={`/propiedad/${p.id}`} className="flex gap-3 rounded-xl border border-slate-200 p-2 transition hover:shadow-soft">
-                  <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                    {p.portada_url && <Image src={p.portada_url} alt={p.titulo} fill sizes="80px" className="object-cover" />}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
-                    <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
-                    <p className="text-sm font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
-                  </div>
-                </Link>
-              ))}
-              {charla.length > 0 && <button className="btn-primary w-full" onClick={() => setPaso("datos")}>Quiero que me contacten</button>}
-              <form onSubmit={enviarLibre} className="flex gap-2">
-                <input className="input" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder="Ej. Casa en venta en Zona Sur" aria-label="Tu consulta" />
-                <button className="btn-primary px-4" disabled={pensando} aria-label="Enviar"><FiSend /></button>
-              </form>
-              <p className="text-xs text-slate-500">Tu mensaje se procesa con IA de Google. No escribas datos personales aquí; los pedimos aparte.</p>
-              <button className="btn-ghost w-full" onClick={() => setPaso("operacion")}>Prefiero usar botones</button>
-            </>)}
+          <div className={paso === "libre" ? "overflow-hidden" : "space-y-3 overflow-y-auto p-4"}>
+            {paso === "libre" && (
+              <div className="flex flex-col">
+                <div ref={listaChat} className="h-[60vh] space-y-2 overflow-y-auto bg-[#efeae2] p-3 sm:h-96">
+                  <p className="mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm">
+                    {propiedadId
+                      ? `¡Hola! 👋 Veo que te interesa "${titulo}". ¿Quieres saber algo o que un asesor te contacte?`
+                      : "¡Hola! 👋 Soy el asistente virtual. Cuéntame qué buscas y te ayudo a encontrarlo."}
+                  </p>
+                  {charla.map((m, i) => (
+                    <div key={i} className="space-y-2">
+                      <p className={m.rol === "usuario"
+                        ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-sm text-slate-800 shadow-sm"
+                        : "mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm"}>{m.texto}</p>
+                      {(m.props || []).map(p => (
+                        <Link key={p.id} href={`/propiedad/${p.id}`} className="mr-auto flex max-w-[92%] gap-3 rounded-2xl rounded-tl-sm bg-white p-2 shadow-sm transition hover:shadow-soft">
+                          <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                            {p.portada_url && <Image src={p.portada_url} alt={p.titulo} fill sizes="80px" className="object-cover" />}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
+                            <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
+                            <p className="text-sm font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  ))}
+                  {pensando && <p className="mr-auto w-fit rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm italic text-slate-500 shadow-sm">escribiendo…</p>}
+                </div>
+                <form onSubmit={enviarLibre} className="flex items-center gap-2 bg-[#f0f2f5] p-2">
+                  <input type="text" name="web" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={e => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", height: 0, width: 0, opacity: 0 }} />
+                  <input className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder="Escribe un mensaje" aria-label="Tu mensaje" />
+                  <button disabled={pensando} aria-label="Enviar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white disabled:opacity-50"><FiSend /></button>
+                </form>
+                <p className="bg-[#f0f2f5] px-3 pb-2 text-[11px] leading-tight text-slate-500">
+                  Tu mensaje se procesa con IA de Google. Tus datos solo se usan para que un asesor te contacte. <a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline">Prefiero WhatsApp</a>
+                </p>
+              </div>
+            )}
 
             {paso === "operacion" && (<>
               <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">¡Hola! ¿Qué estás buscando?</p>
