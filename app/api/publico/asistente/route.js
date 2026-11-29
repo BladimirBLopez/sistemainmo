@@ -187,11 +187,12 @@ ${JSON.stringify({
           responseMimeType: "application/json",
           responseJsonSchema: ESQUEMA,
           thinkingConfig: { thinkingLevel: "low" },
-          maxOutputTokens: 500
+          maxOutputTokens: 1500
         }
       });
       g = JSON.parse(resp.text?.trim() || "");
-    } catch {
+    } catch (e) {
+      console.error("asistente gemini", MODELO, e?.status || "", String(e?.message || e).slice(0, 300));
       return salir({ error: "El asistente no respondió.", respaldo: true }, 503);
     }
 
