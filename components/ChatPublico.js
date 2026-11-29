@@ -176,16 +176,18 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                         ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-sm text-slate-800 shadow-sm"
                         : "mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm"}>{m.texto}</p>
                       {(m.props || []).map(p => (
-                        <Link key={p.id} href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="mr-auto flex max-w-[92%] gap-3 rounded-2xl rounded-tl-sm bg-white p-2 shadow-sm transition hover:shadow-soft">
-                          <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                            {p.portada_url && <Image src={p.portada_url} alt={p.titulo} fill sizes="80px" className="object-cover" />}
+                        <div key={p.id} className="mr-auto w-[92%] max-w-[300px] overflow-hidden rounded-2xl rounded-tl-sm bg-white shadow-sm">
+                          <div className="relative h-32 w-full bg-slate-100">
+                            {p.portada_url && <Image src={p.portada_url} alt={p.titulo} fill sizes="300px" className="object-cover" />}
+                            <span className="absolute left-2 top-2 rounded-full bg-brand-700 px-2 py-0.5 text-[11px] font-semibold text-white">{[p.tipo, p.tipo_operacion].filter(Boolean).join(" en ")}</span>
                           </div>
-                          <div className="min-w-0">
+                          <div className="space-y-1 p-3">
                             <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
                             <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
-                            <p className="text-sm font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
+                            <p className="text-base font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
+                            <Link href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="mt-1 block rounded-full bg-brand-700 px-3 py-2 text-center text-xs font-semibold text-white">Ver más detalles</Link>
                           </div>
-                        </Link>
+                        </div>
                       ))}
                     </div>
                   ))}
