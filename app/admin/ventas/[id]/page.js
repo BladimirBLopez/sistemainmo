@@ -207,6 +207,12 @@ export default async function DetalleVentaPage({ params }) {
                         Ver comprobante
                       </a>
                     )}
+                    {g.estado === "registrado" && (
+                      <Link href={`/admin/ventas/${venta.id}/recibo/${g.id}`}
+                        className="mr-3 mt-1 inline-block text-xs font-semibold text-slate-700 underline">
+                        Recibo
+                      </Link>
+                    )}
                     {g.estado === "registrado" && !g.comprobante && venta.estado !== "anulada" && (
                       <BotonComprobante id={g.id} />
                     )}
