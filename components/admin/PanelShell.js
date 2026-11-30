@@ -2,24 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { FiMenu, FiX, FiBell, FiHome } from "react-icons/fi";
+import { FiMenu, FiX, FiHome } from "react-icons/fi";
 import MenuAdmin from "./MenuAdmin";
 import BotonSalir from "./BotonSalir";
 
 const TITULOS = {
   propiedades: "Propiedades",
   clientes: "Clientes",
-  leads: "Leads",
+  leads: "Interesados",
   agentes: "Agentes",
   marketing: "Marketing",
   visitas: "Visitas",
   ventas: "Ventas y reservas",
-  cobranza: "Cobranza"
+  cobranza: "Cobranza",
+  proyectos: "Proyectos"
 };
 
 function tituloDe(pathname) {
   const seccion = (pathname || "").split("/")[2];
-  return TITULOS[seccion] || "Resumen general";
+  return TITULOS[seccion] || "Inicio";
 }
 
 export default function PanelShell({ children }) {
@@ -100,12 +101,6 @@ export default function PanelShell({ children }) {
             </div>
           </div>
 
-          <button
-            aria-label="Notificaciones"
-            className="relative rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 transition hover:bg-slate-50 hover:text-brand-700"
-          >
-            <FiBell size={19} />
-          </button>
         </header>
 
         <main className="p-4 md:p-6">{children}</main>

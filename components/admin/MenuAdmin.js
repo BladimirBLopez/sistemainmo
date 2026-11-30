@@ -4,17 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar,
-  FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag
+  FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck
 } from "react-icons/fi";
 
 const secciones = [
   {
     titulo: "Comercial",
     items: [
+      { nombre: "Interesados", Icono: FiTarget, href: "/admin/leads" },
+      { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
+      { nombre: "Clientes", Icono: FiUsers, href: "/admin/clientes" }
+    ]
+  },
+  {
+    titulo: "Inventario",
+    items: [
       { nombre: "Propiedades", Icono: FiHome, href: "/admin/propiedades" },
-      { nombre: "Clientes", Icono: FiUsers, href: "/admin/clientes" },
-      { nombre: "Leads", Icono: FiTarget, href: "/admin/leads" },
-      { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" }
+      { nombre: "Proyectos", Icono: FiBriefcase, href: "/admin/proyectos" }
     ]
   },
   {
@@ -26,16 +32,22 @@ const secciones = [
     ]
   },
   {
-    titulo: "Constructora",
+    titulo: "Obras",
     items: [
-      { nombre: "Proyectos", Icono: FiBriefcase, href: "/admin/proyectos" }
+      { nombre: "Gastos de obra", Icono: FiDollarSign },
+      { nombre: "Proveedores", Icono: FiTruck }
     ]
   },
   {
-    titulo: "Gestión",
+    titulo: "Promoción",
     items: [
-      { nombre: "Agentes", Icono: FiUserCheck, href: "/admin/agentes" },
       { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" }
+    ]
+  },
+  {
+    titulo: "Equipo",
+    items: [
+      { nombre: "Agentes", Icono: FiUserCheck, href: "/admin/agentes" }
     ]
   }
 ];
@@ -66,7 +78,7 @@ export default function MenuAdmin() {
         aria-current={ruta === "/admin" ? "page" : undefined}
         className={`${base} ${ruta === "/admin" ? activo : inactivo}`}
       >
-        <FiGrid size={18} /> Dashboard
+        <FiGrid size={18} /> Inicio
       </Link>
 
       {secciones.map(({ titulo, items }) => (
