@@ -87,10 +87,11 @@ export default async function VentasPage({ searchParams }) {
           <p className="mt-2 text-sm text-slate-500">
             Reservas con anticipo, ventas, saldo por cobrar y cuotas vencidas.
           </p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
             <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
             <Link href="/admin/ventas/reservar" className="btn-primary px-4 py-2 text-sm">Reservar</Link>
+            <Link href="/admin/ventas/vender" className="btn-primary px-4 py-2 text-sm">Vender</Link>
           </div>
         </section>
 
