@@ -17,9 +17,9 @@ export async function POST(request) {
     const resultados = await sql.transaction([
       sql`
         INSERT INTO public.reservas
-          (propiedad_id, cliente_id, agente_id, anticipo, moneda, vence_en, notas)
+          (propiedad_id, cliente_id, agente_id, anticipo, moneda, vence_en, notas, metodo_anticipo)
         SELECT p.id, ${p.cliente_id}::bigint, ${p.agente_id}::bigint,
-               ${p.anticipo}::numeric, p.moneda, ${p.vence_en}::date, ${p.notas}
+               ${p.anticipo}::numeric, p.moneda, ${p.vence_en}::date, ${p.notas}, ${p.metodo_anticipo}
         FROM public.propiedades p
         WHERE p.id = ${p.propiedad_id}::bigint
           AND p.estado_comercial = 'disponible'

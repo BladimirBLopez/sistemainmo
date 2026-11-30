@@ -30,16 +30,20 @@ export async function POST(request) {
         ? "La propiedad no está reservada"
         : "La propiedad no está disponible (si está reservada, usa su reserva)", 409);
 
-    let anticipo = "0";
+    let anticipo = "0", fechaReserva = hoy, metodoAnticipo = "efectivo", agenteId = p.agente_id;
     if (p.reserva_id) {
       const [r] = await sql`
         SELECT propiedad_id::text AS propiedad_id, cliente_id::text AS cliente_id,
-               anticipo::text AS anticipo, estado
+               anticipo::text AS anticipo, estado, agente_id::text AS agente_id,
+               fecha_reserva::text AS fecha_reserva, metodo_anticipo
         FROM public.reservas WHERE id = ${p.reserva_id}::bigint`;
       if (!r || r.estado !== "activa" || r.propiedad_id !== p.propiedad_id
           || r.cliente_id !== p.cliente_id)
         return fallo("La reserva no está activa o no es de este cliente y propiedad", 409);
       anticipo = r.anticipo;
+      fechaReserva = r.fecha_reserva;
+      metodoAnticipo = r.metodo_anticipo;
+      agenteId = p.agente_id || r.agente_id;
     }
     const precio = p.precio_total || prop.precio;
     const plan = planCuotas({
@@ -48,7 +52,8 @@ export async function POST(request) {
       fechaVenta: hoy, primerVencimiento: p.primer_vencimiento
     });
     if (plan.error) return fallo(plan.error, 400);
-    const items = JSON.stringify(plan.items);
+    const items = JSON.stringify(plan.items.map(i =>
+      i.concepto === "anticipo" ? { ...i, vence_en: fechaReserva } : i));
 
     const resultados = await sql.transaction([
       sql`
@@ -71,7 +76,7 @@ export async function POST(request) {
           (propiedad_id, cliente_id, agente_id, reserva_id, modalidad,
            precio_total, moneda, fecha_venta, comision_porcentaje, notas)
         VALUES (${p.propiedad_id}::bigint, ${p.cliente_id}::bigint,
-                ${p.agente_id}::bigint, ${p.reserva_id}::bigint, ${p.modalidad},
+                ${agenteId}::bigint, ${p.reserva_id}::bigint, ${p.modalidad},
                 ${precio}::numeric, ${prop.moneda}, ${hoy}::date,
                 ${p.comision_porcentaje}::numeric, ${p.notas})
         RETURNING id`,
@@ -86,14 +91,14 @@ export async function POST(request) {
       sql`
         INSERT INTO public.pagos
           (venta_id, cuota_id, monto, moneda, metodo, fecha_pago, notas)
-        SELECT c.venta_id, c.id, c.monto, v.moneda, ${p.metodo_anticipo},
-               ${hoy}::date, 'Anticipo de la reserva'
+        SELECT c.venta_id, c.id, c.monto, v.moneda, ${metodoAnticipo}::text,
+               ${fechaReserva}::date, 'Anticipo de la reserva'
         FROM public.cuotas c JOIN public.ventas v ON v.id = c.venta_id
         WHERE v.propiedad_id = ${p.propiedad_id}::bigint
           AND v.estado IN ('activa','completada')
           AND c.concepto = 'anticipo'`,
       sql`
-        UPDATE public.reservas SET estado = 'convertida'
+        UPDATE public.reservas SET estado = 'convertida', estado_anticipo = 'aplicado', actualizado_en = NOW()
         WHERE id = ${p.reserva_id}::bigint AND estado = 'activa'`,
       sql`
         UPDATE public.propiedades SET
