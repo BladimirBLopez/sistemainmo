@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
 
 export const dynamic = "force-dynamic";
 
@@ -127,6 +128,7 @@ export default async function DetalleVentaPage({ params }) {
                 {venta.comision ? ` · Comisión ${venta.comision}%` : ""}
               </p>
               {venta.notas && <p className="mt-2 text-sm text-slate-700">{venta.notas}</p>}
+              {venta.estado !== "anulada" && <AnularVenta id={venta.id} />}
               {venta.motivo_anulacion && (
                 <p className="mt-2 text-sm text-red-700">Motivo de anulación: {venta.motivo_anulacion}</p>
               )}
@@ -151,6 +153,11 @@ export default async function DetalleVentaPage({ params }) {
                       <span className="font-medium text-slate-900">
                         {dinero(q.pagado, venta.moneda)} / {dinero(q.monto, venta.moneda)}
                       </span>
+                      {saldo > 0 && venta.estado === "activa" && (
+                        <div className="w-full">
+                          <RegistrarPago ventaId={venta.id} cuotaId={q.id} saldo={saldo} />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -173,6 +180,9 @@ export default async function DetalleVentaPage({ params }) {
                       <span className="font-medium text-slate-900">{dinero(g.monto, venta.moneda)}</span>
                     </div>
                     {g.notas && <p className="text-xs text-slate-500">{g.notas}</p>}
+                    {g.estado === "registrado" && venta.estado !== "anulada" && (
+                      <AnularPago id={g.id} />
+                    )}
                     {g.motivo_anulacion && (
                       <p className="text-xs text-red-700">Anulado: {g.motivo_anulacion}</p>
                     )}
