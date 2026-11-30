@@ -35,7 +35,10 @@ export function RegistrarPago({ ventaId, cuotaId, saldo }) {
     setEnviando(true);
     try {
       const d = Object.fromEntries(new FormData(evento.currentTarget).entries());
-      d.monto = String(d.monto || "").trim().replace(",", ".");
+      const t = String(d.monto || "").trim();
+      if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))
+        throw new Error("Escribe el monto sin punto de miles, por ejemplo 1500 o 1500,50");
+      d.monto = t.replace(",", ".");
       const r = await enviar("/api/admin/pagos", "POST",
         { ...d, venta_id: ventaId, cuota_id: cuotaId },
         "No se pudo registrar el pago");

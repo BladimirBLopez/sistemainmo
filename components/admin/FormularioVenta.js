@@ -17,7 +17,11 @@ const conceptos = {
   desembolso_banco: "Desembolso del banco", cuota: "Cuota"
 };
 const montoOk = v => /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(v);
-const num = v => String(v || "").trim().replace(",", ".");
+const num = v => {
+  const t = String(v || "").trim();
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) return "x";
+  return t.replace(",", ".");
+};
 const fecha = v => v.split("-").reverse().join("/");
 const dinero = (v, m) =>
   `${m === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
