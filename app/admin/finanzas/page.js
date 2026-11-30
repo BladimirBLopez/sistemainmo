@@ -228,7 +228,11 @@ export default async function FinanzasPage({ searchParams }) {
             r.id::text,
             p.titulo::text,
             c.nombre_completo::text,
-            r.estado_anticipo::text
+            CASE
+              WHEN mr.tipo = 'ingreso_anticipo' THEN 'registrado'
+              WHEN mr.tipo = 'devolucion_anticipo' THEN 'devuelto'
+              ELSE r.estado_anticipo
+            END::text
 
           FROM public.movimientos_reserva mr
           JOIN public.reservas r ON r.id = mr.reserva_id
