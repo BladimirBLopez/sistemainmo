@@ -204,7 +204,16 @@ export async function PUT(request, { params }) {
       mensaje: "Propiedad actualizada correctamente"
     });
 
-  } catch {
+  } catch (e) {
+    const bloqueo = {
+      PG010: "No se puede marcar reservada sin una reserva activa",
+      PG011: "No se puede marcar vendida sin una venta vigente",
+      PG012: "Cancela la reserva antes de cambiar el estado",
+      PG013: "Anula la venta antes de cambiar el estado",
+      PG014: "Precio, moneda y operación están bloqueados por una reserva o venta"
+    };
+    if (bloqueo[e?.code])
+      return NextResponse.json({ error: bloqueo[e.code] }, { status: 409 });
     return NextResponse.json(
       { error: "No se pudo actualizar la propiedad" },
       { status: 503 }
