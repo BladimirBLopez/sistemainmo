@@ -16,7 +16,7 @@ const modulos = [
   { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
   { nombre: "Ventas", Icono: FiShoppingBag, href: "/admin/ventas" },
   { nombre: "Contratos", Icono: FiFileText },
-  { nombre: "Pagos", Icono: FiCreditCard }
+  { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" }
 ];
 
 const base =
