@@ -31,7 +31,10 @@ function enlaceWhatsApp(f, vencida) {
 function Tarjeta({ f, vencida }) {
   const wa = enlaceWhatsApp(f, vencida);
   return (
-    <article className="rounded-2xl bg-white p-5 shadow-sm">
+    <article className={`rounded-2xl border-l-4 bg-white p-5 shadow-sm ${
+      vencida
+        ? (f.dias <= -30 ? "border-red-700" : "border-red-400")
+        : (f.dias <= 2 ? "border-amber-500" : "border-amber-300")}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-slate-900">{f.titulo}</p>
@@ -58,6 +61,9 @@ function Tarjeta({ f, vencida }) {
         <Link href={`/admin/ventas/${f.venta_id}`} className="btn-primary px-4 py-2 text-sm">
           Pagar
         </Link>
+        {!wa && (
+          <span className="self-center text-xs text-slate-400">Sin teléfono válido</span>
+        )}
         {wa && (
           <a href={wa} target="_blank" rel="noopener noreferrer"
             className="btn-ghost px-4 py-2 text-sm">
@@ -102,6 +108,14 @@ export default async function CobranzaPage() {
 
   const vencidas = filas.filter(f => f.dias < 0);
   const porVencer = filas.filter(f => f.dias >= 0);
+  const sumar = lista => {
+    const t = {};
+    for (const f of lista)
+      t[f.moneda] = (t[f.moneda] || 0) + Math.round(Number(f.saldo) * 100);
+    return Object.entries(t).map(([m, cent]) => dinero(cent / 100, m));
+  };
+  const totalVencido = sumar(vencidas);
+  const totalSemana = sumar(porVencer);
 
   return (
     <PanelShell>
@@ -117,6 +131,25 @@ export default async function CobranzaPage() {
             Cuotas vencidas y las que vencen en los próximos 7 días.
           </p>
         </section>
+
+        {!fallo && filas.length > 0 && (
+          <section className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border-l-4 border-red-500 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">Vencido</p>
+              {totalVencido.length > 0
+                ? totalVencido.map(t => <p key={t} className="text-lg font-bold text-red-700">{t}</p>)
+                : <p className="text-lg font-bold text-slate-400">—</p>}
+              <p className="text-xs text-slate-500">{vencidas.length} cuota(s)</p>
+            </div>
+            <div className="rounded-2xl border-l-4 border-amber-400 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">Vence en 7 días</p>
+              {totalSemana.length > 0
+                ? totalSemana.map(t => <p key={t} className="text-lg font-bold text-amber-700">{t}</p>)
+                : <p className="text-lg font-bold text-slate-400">—</p>}
+              <p className="text-xs text-slate-500">{porVencer.length} cuota(s)</p>
+            </div>
+          </section>
+        )}
 
         {fallo && (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
