@@ -21,6 +21,7 @@ const clases =
 export default function FormularioCliente({ cliente = null, modo = "admin" }) {
   const router = useRouter();
   const [guardando, setGuardando] = useState(false);
+  const [duplicadoAvisado, setDuplicadoAvisado] = useState(false);
 
   async function guardar(evento) {
     evento.preventDefault();
@@ -35,6 +36,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
 
       datos.roles = formulario.getAll("roles");
       datos.estado = formulario.get("estado") || "activo";
+      if (duplicadoAvisado) datos.confirmar_duplicado = true;
 
       const baseApi = modo === "agente" ? "/api/agente/clientes" : "/api/admin/clientes";
 
@@ -48,6 +50,10 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
       );
 
       const resultado = await respuesta.json();
+
+      if (respuesta.status === 409 && resultado.duplicado) {
+        setDuplicadoAvisado(true);
+      }
 
       if (!respuesta.ok) {
         throw new Error(resultado.error || "No se pudo guardar");

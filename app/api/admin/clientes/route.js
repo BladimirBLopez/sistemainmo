@@ -65,6 +65,36 @@ export async function POST(request) {
   const p = validacion.data;
 
   try {
+    if (datos.confirmar_duplicado !== true) {
+      const digitosTel = p.telefono.replace(/\D/g, "");
+      const documento = p.numero_documento
+        ? p.numero_documento.replace(/\s/g, "").toUpperCase()
+        : null;
+
+      const repetidos = await sql`
+        SELECT nombre_completo,
+          (regexp_replace(telefono, '[^0-9]', '', 'g') = ${digitosTel}) AS mismo_telefono
+        FROM public.clientes
+        WHERE regexp_replace(telefono, '[^0-9]', '', 'g') = ${digitosTel}
+          OR (${documento}::text IS NOT NULL
+              AND upper(regexp_replace(coalesce(numero_documento, ''), '[[:space:]]', '', 'g')) = ${documento}::text)
+        LIMIT 1
+      `;
+
+      if (repetidos.length > 0) {
+        const r = repetidos[0];
+        const motivo = r.mismo_telefono ? "este telefono" : "este documento";
+
+        return NextResponse.json(
+          {
+            error: "Ya existe un cliente con " + motivo + ": " + r.nombre_completo + ". Si es otra persona, toca Guardar otra vez.",
+            duplicado: true
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const [cliente] = await sql`
       INSERT INTO public.clientes (
         nombre_completo, telefono, telefono_secundario,
