@@ -13,12 +13,18 @@ const dinero = (v, moneda) =>
   `${moneda === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
     minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
-const colores = {
-  activa: "bg-blue-50 text-blue-700",
-  completada: "bg-emerald-50 text-emerald-700",
-  anulada: "bg-red-50 text-red-700",
-  registrado: "bg-emerald-50 text-emerald-700",
-  anulado: "bg-red-50 text-red-700"
+const badges = {
+  activa: "badge-brand",
+  completada: "badge-ok",
+  anulada: "badge-bad",
+  registrado: "badge-ok",
+  anulado: "badge-bad"
+};
+const metodos = {
+  efectivo: "Efectivo",
+  qr: "QR",
+  transferencia: "Transferencia",
+  deposito: "Depósito"
 };
 const modalidades = {
   contado: "Contado",
@@ -85,10 +91,24 @@ export default async function DetalleVentaPage({ params }) {
 
   if (!fallo && !venta) notFound();
 
+  const pct = venta
+    ? Math.min(100, Math.round((Number(venta.pagado) / Number(venta.precio)) * 100))
+    : 0;
+  const estadoBadge = e => (
+    <span className={`${badges[e] || "badge-neutral"} capitalize`}>{e}</span>
+  );
+  const dato = (etiqueta, valor) => (
+    <div>
+      <dt className="text-xs text-slate-500">{etiqueta}</dt>
+      <dd className="font-semibold text-slate-900">{valor}</dd>
+    </div>
+  );
+
   return (
     <PanelShell>
-      <div className="mx-auto max-w-4xl space-y-5">
-        <Link href="/admin/ventas" className="text-sm font-semibold text-slate-600">
+      <div className="animate-entrada mx-auto max-w-4xl space-y-5">
+        <Link href="/admin/ventas"
+          className="text-sm font-semibold text-slate-600 hover:text-brand-700">
           ← Volver a ventas
         </Link>
 
@@ -100,131 +120,153 @@ export default async function DetalleVentaPage({ params }) {
 
         {venta && (
           <>
-            <section className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">{venta.titulo}</h2>
-                  <p className="text-sm text-slate-500">{venta.cliente}</p>
+            <section className="card space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="page-title">{venta.titulo}</h2>
+                  <p className="page-sub">{venta.cliente}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${colores[venta.estado] || ""}`}>
-                  {venta.estado}
-                </span>
+                {estadoBadge(venta.estado)}
               </div>
-              <div className="mt-4">
+
+              <div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.round((Number(venta.pagado) / Number(venta.precio)) * 100))}%` }} />
+                  <div className="h-full rounded-full bg-emerald-500"
+                    style={{ width: `${pct}%` }} />
                 </div>
-                <p className="mt-1 text-xs text-slate-500">{Math.min(100, Math.round((Number(venta.pagado) / Number(venta.precio)) * 100))}% cobrado</p>
+                <p className="mt-1 text-xs text-slate-500">{pct}% cobrado</p>
               </div>
-              <dl className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-sm">
-                <div>
-                  <dt className="text-slate-500">Precio</dt>
-                  <dd className="font-medium text-slate-900">{dinero(venta.precio, venta.moneda)}</dd>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl bg-slate-50 p-4">
+                  <p className="kpi-label">Precio</p>
+                  <p className="num mt-1 font-display text-xl font-bold text-slate-900">
+                    {dinero(venta.precio, venta.moneda)}
+                  </p>
                 </div>
-                <div>
-                  <dt className="text-slate-500">Pagado</dt>
-                  <dd className="font-medium text-slate-900">{dinero(venta.pagado, venta.moneda)}</dd>
+                <div className="rounded-xl bg-emerald-50 p-4">
+                  <p className="kpi-label">Pagado</p>
+                  <p className="num mt-1 font-display text-xl font-bold text-emerald-700">
+                    {dinero(venta.pagado, venta.moneda)}
+                  </p>
                 </div>
-                <div>
-                  <dt className="text-slate-500">Saldo</dt>
-                  <dd className="font-medium text-slate-900">
+                <div className="rounded-xl bg-brand-50 p-4">
+                  <p className="kpi-label">Saldo</p>
+                  <p className="num mt-1 font-display text-xl font-bold text-brand-800">
                     {dinero(Number(venta.precio) - Number(venta.pagado), venta.moneda)}
-                  </dd>
+                  </p>
                 </div>
+              </div>
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+                {dato("Modalidad", modalidades[venta.modalidad] || venta.modalidad)}
+                {dato("Fecha de venta", fecha(venta.fecha_venta))}
+                {dato("Agente", venta.agente || "—")}
+                {dato("Comisión", venta.comision ? `${venta.comision}%` : "—")}
               </dl>
-              <p className="mt-3 text-xs text-slate-500">
-                {modalidades[venta.modalidad] || venta.modalidad} · Venta del {fecha(venta.fecha_venta)}
-                {venta.agente ? ` · Agente: ${venta.agente}` : ""}
-                {venta.comision ? ` · Comisión ${venta.comision}%` : ""}
-              </p>
-              {venta.notas && <p className="mt-2 text-sm text-slate-700">{venta.notas}</p>}
+
+              {venta.notas && <p className="text-sm text-slate-700">{venta.notas}</p>}
               {venta.estado !== "anulada" && <AnularVenta id={venta.id} />}
               {venta.motivo_anulacion && (
-                <p className="mt-2 text-sm text-red-700">Motivo de anulación: {venta.motivo_anulacion}</p>
+                <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                  Motivo de anulación: {venta.motivo_anulacion}
+                </p>
               )}
             </section>
 
-            <section className="rounded-2xl bg-white p-5 shadow-sm">
-              <h3 className="mb-3 text-lg font-bold text-slate-900">Cuotas</h3>
-              <div className="space-y-2 text-sm">
+            <section className="card">
+              <h3 className="section-title mb-4">Cuotas</h3>
+              <div className="space-y-3">
                 {cuotas.map(q => {
                   const saldo = Number(q.monto) - Number(q.pagado);
                   const vencida = saldo > 0 && q.vence_en < hoy;
+                  const parcial = saldo > 0 && !vencida && Number(q.pagado) > 0;
+                  const dias = Math.round((new Date(hoy) - new Date(q.vence_en)) / 86400000);
+                  const borde =
+                    saldo <= 0 ? "border-l-emerald-500"
+                    : vencida ? "border-l-red-500"
+                    : parcial ? "border-l-amber-400"
+                    : "border-l-slate-200";
                   return (
-                    <div key={q.id} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-2">
-                      <span>
-                        {q.numero}. {conceptos[q.concepto] || q.concepto} · {fecha(q.vence_en)}
-                        {saldo <= 0 && (
-                          <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">pagada</span>
-                        )}
-                        {saldo > 0 && !vencida && Number(q.pagado) > 0 && (
-                          <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">parcial</span>
-                        )}
-                        {vencida && (
-                          <span className="ml-2 text-xs text-red-700">
-                            {Math.round((new Date(hoy) - new Date(q.vence_en)) / 86400000)} d de atraso
-                          </span>
-                        )}
-                        {vencida && (
-                          <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
-                            vencida
-                          </span>
-                        )}
-                      </span>
-                      <span className="font-medium text-slate-900">
-                        {dinero(q.pagado, venta.moneda)} / {dinero(q.monto, venta.moneda)}
-                      </span>
+                    <div key={q.id}
+                      className={`rounded-xl border border-l-4 border-slate-200/70 ${borde} p-4`}>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-slate-900">
+                            {q.numero}. {conceptos[q.concepto] || q.concepto}
+                          </p>
+                          <p className="text-xs text-slate-500">Vence el {fecha(q.vence_en)}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="num text-sm font-semibold text-slate-900">
+                            {dinero(q.pagado, venta.moneda)} / {dinero(q.monto, venta.moneda)}
+                          </p>
+                          <div className="mt-1">
+                            {saldo <= 0 && <span className="badge-ok">Pagada</span>}
+                            {vencida && <span className="badge-bad">Vencida hace {dias} d</span>}
+                            {parcial && <span className="badge-warn">Parcial</span>}
+                          </div>
+                        </div>
+                      </div>
                       {saldo > 0 && venta.estado === "activa" && (
-                        <div className="w-full">
+                        <div className="mt-3">
                           <RegistrarPago ventaId={venta.id} cuotaId={q.id} saldo={saldo} />
                         </div>
                       )}
                     </div>
                   );
                 })}
-                {cuotas.length === 0 && <p className="text-slate-500">Sin cuotas.</p>}
+                {cuotas.length === 0 && <div className="vacio">Sin cuotas.</div>}
               </div>
             </section>
 
-            <section className="rounded-2xl bg-white p-5 shadow-sm">
-              <h3 className="mb-3 text-lg font-bold text-slate-900">Pagos</h3>
-              <div className="space-y-2 text-sm">
+            <section className="card">
+              <h3 className="section-title mb-4">Pagos</h3>
+              <div className="space-y-3">
                 {pagos.map(g => (
-                  <div key={g.id} className="border-b border-slate-100 pb-2">
-                    <div className="flex flex-wrap justify-between gap-2">
-                      <span>
-                        {fecha(g.fecha_pago)}{g.hora ? ` ${g.hora}` : ""} · {g.metodo}
-                        <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${colores[g.estado] || ""}`}>
-                          {g.estado}
-                        </span>
-                      </span>
-                      <span className="font-medium text-slate-900">{dinero(g.monto, venta.moneda)}</span>
+                  <div key={g.id}
+                    className={`rounded-xl border border-slate-200/70 p-4 ${g.estado === "anulado" ? "bg-slate-50" : ""}`}>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {fecha(g.fecha_pago)}{g.hora ? ` · ${g.hora}` : ""}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-2">
+                          <span className="badge-neutral">{metodos[g.metodo] || g.metodo}</span>
+                          {estadoBadge(g.estado)}
+                        </div>
+                      </div>
+                      <p className={`num text-sm font-semibold ${g.estado === "anulado" ? "text-slate-400 line-through" : "text-slate-900"}`}>
+                        {dinero(g.monto, venta.moneda)}
+                      </p>
                     </div>
-                    {g.notas && <p className="text-xs text-slate-500">{g.notas}</p>}
-                    {g.comprobante && (
-                      <a href={g.comprobante} target="_blank" rel="noopener noreferrer"
-                        className="mt-1 inline-block text-xs font-semibold text-slate-700 underline">
-                        Ver comprobante
-                      </a>
-                    )}
-                    {g.estado === "registrado" && (
-                      <Link href={`/admin/ventas/${venta.id}/recibo/${g.id}`}
-                        className="mr-3 mt-1 inline-block text-xs font-semibold text-slate-700 underline">
-                        Recibo
-                      </Link>
-                    )}
-                    {g.estado === "registrado" && !g.comprobante && venta.estado !== "anulada" && (
-                      <BotonComprobante id={g.id} />
-                    )}
-                    {g.estado === "registrado" && venta.estado !== "anulada" && (
-                      <AnularPago id={g.id} />
-                    )}
+                    {g.notas && <p className="mt-2 text-xs text-slate-500">{g.notas}</p>}
+                    <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                      {g.comprobante && (
+                        <a href={g.comprobante} target="_blank" rel="noopener noreferrer"
+                          className="font-semibold text-brand-700 hover:underline">
+                          Ver comprobante
+                        </a>
+                      )}
+                      {g.estado === "registrado" && (
+                        <Link href={`/admin/ventas/${venta.id}/recibo/${g.id}`}
+                          className="font-semibold text-brand-700 hover:underline">
+                          Recibo
+                        </Link>
+                      )}
+                      {g.estado === "registrado" && !g.comprobante && venta.estado !== "anulada" && (
+                        <BotonComprobante id={g.id} />
+                      )}
+                      {g.estado === "registrado" && venta.estado !== "anulada" && (
+                        <AnularPago id={g.id} />
+                      )}
+                    </div>
                     {g.motivo_anulacion && (
-                      <p className="text-xs text-red-700">Anulado: {g.motivo_anulacion}</p>
+                      <p className="mt-2 text-xs text-red-700">Anulado: {g.motivo_anulacion}</p>
                     )}
                   </div>
                 ))}
-                {pagos.length === 0 && <p className="text-slate-500">Sin pagos registrados.</p>}
+                {pagos.length === 0 && <div className="vacio">Sin pagos registrados.</div>}
               </div>
             </section>
           </>
