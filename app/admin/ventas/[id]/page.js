@@ -5,6 +5,7 @@ import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
+import BotonComprobante from "@/components/admin/BotonComprobante";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,9 @@ export default async function DetalleVentaPage({ params }) {
       sql`
         SELECT pg.id::text AS id, pg.monto::text AS monto, pg.metodo,
                pg.fecha_pago::text AS fecha_pago, pg.estado,
-               pg.notas, pg.motivo_anulacion
+               pg.notas, pg.motivo_anulacion,
+               (SELECT pc.url FROM public.pago_comprobantes pc
+                 WHERE pc.pago_id = pg.id) AS comprobante
         FROM public.pagos pg
         WHERE pg.venta_id = ${id}::bigint
         ORDER BY pg.fecha_pago DESC, pg.id DESC`
@@ -180,6 +183,15 @@ export default async function DetalleVentaPage({ params }) {
                       <span className="font-medium text-slate-900">{dinero(g.monto, venta.moneda)}</span>
                     </div>
                     {g.notas && <p className="text-xs text-slate-500">{g.notas}</p>}
+                    {g.comprobante && (
+                      <a href={g.comprobante} target="_blank" rel="noopener noreferrer"
+                        className="mt-1 inline-block text-xs font-semibold text-slate-700 underline">
+                        Ver comprobante
+                      </a>
+                    )}
+                    {g.estado === "registrado" && !g.comprobante && venta.estado !== "anulada" && (
+                      <BotonComprobante id={g.id} />
+                    )}
                     {g.estado === "registrado" && venta.estado !== "anulada" && (
                       <AnularPago id={g.id} />
                     )}
