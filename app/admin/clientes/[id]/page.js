@@ -4,6 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import EstadoCuentaCliente from "@/components/admin/EstadoCuentaCliente";
 
 export const dynamic = "force-dynamic";
 
@@ -195,6 +196,9 @@ export default async function DetalleCliente({ params }) {
             </div>
           )}
         </section>
+      </div>
+    <div className="mx-auto mt-5 max-w-5xl">
+        <EstadoCuentaCliente clienteId={id} />
       </div>
     </PanelShell>
   );

@@ -75,6 +75,43 @@ export default async function VentasPage({ searchParams }) {
     fallo = true;
   }
 
+  let porCobrar = [];
+  let vencido = [];
+  let porVencer = 0;
+  try {
+    const [a, b, c] = await Promise.all([
+      sql`
+        SELECT t.moneda, SUM(t.precio - t.pagado)::text AS por_cobrar
+        FROM (
+          SELECT v.moneda, v.precio_total AS precio,
+                 COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
+                   WHERE pg.venta_id = v.id AND pg.estado = 'registrado'), 0) AS pagado
+          FROM public.ventas v WHERE v.estado = 'activa'
+        ) t
+        GROUP BY t.moneda ORDER BY t.moneda`,
+      sql`
+        SELECT t.moneda, SUM(t.saldo)::text AS vencido
+        FROM (
+          SELECT v.moneda,
+                 cu.monto - COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
+                   WHERE pg.cuota_id = cu.id AND pg.estado = 'registrado'), 0) AS saldo
+          FROM public.cuotas cu
+          JOIN public.ventas v ON v.id = cu.venta_id
+          WHERE v.estado = 'activa'
+            AND cu.vence_en < (NOW() AT TIME ZONE 'America/La_Paz')::date
+        ) t
+        WHERE t.saldo > 0
+        GROUP BY t.moneda ORDER BY t.moneda`,
+      sql`
+        SELECT COUNT(*)::int AS n FROM public.reservas
+        WHERE estado = 'activa'
+          AND vence_en >= (NOW() AT TIME ZONE 'America/La_Paz')::date
+          AND vence_en <= (NOW() AT TIME ZONE 'America/La_Paz')::date + 3`
+    ]);
+    porCobrar = a;
+    vencido = b;
+    porVencer = c[0]?.n || 0;
+  } catch {}
   const tab = v =>
     `rounded-xl px-4 py-2 text-sm font-semibold ${
       vista === v ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`;
@@ -90,10 +127,49 @@ export default async function VentasPage({ searchParams }) {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
             <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
-            <Link href="/admin/ventas/reservar" className="btn-primary px-4 py-2 text-sm">Reservar</Link>
-            <Link href="/admin/ventas/vender" className="btn-primary px-4 py-2 text-sm">Vender</Link>
+            <Link href="/admin/cobranza" className={tab("cobranza")}>Cobranza</Link>
+            <details className="relative ml-auto">
+              <summary className="btn-primary cursor-pointer list-none px-4 py-2 text-sm [&::-webkit-details-marker]:hidden">
+                + Nuevo
+              </summary>
+              <div className="absolute right-0 z-10 mt-2 w-44 space-y-1 rounded-xl bg-white p-2 shadow-lg ring-1 ring-slate-100">
+                <Link href="/admin/ventas/reservar" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                  Nueva reserva
+                </Link>
+                <Link href="/admin/ventas/vender" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                  Nueva venta
+                </Link>
+              </div>
+            </details>
           </div>
         </section>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">Por cobrar</p>
+            {porCobrar.length === 0 ? (
+              <p className="mt-1 text-xl font-bold text-slate-900">—</p>
+            ) : porCobrar.map(x => (
+              <p key={x.moneda} className="mt-1 text-xl font-bold text-slate-900">
+                {dinero(x.por_cobrar, x.moneda)}
+              </p>
+            ))}
+          </div>
+          <Link href="/admin/cobranza" className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">Vencido</p>
+            {vencido.length === 0 ? (
+              <p className="mt-1 text-xl font-bold text-slate-900">—</p>
+            ) : vencido.map(x => (
+              <p key={x.moneda} className="mt-1 text-xl font-bold text-red-700">
+                {dinero(x.vencido, x.moneda)}
+              </p>
+            ))}
+          </Link>
+          <Link href="/admin/ventas?vista=reservas" className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">Reservas por vencer (3 días)</p>
+            <p className="mt-1 text-xl font-bold text-slate-900">{porVencer}</p>
+          </Link>
+        </div>
 
         {fallo && (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">

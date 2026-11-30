@@ -12,7 +12,9 @@ const TITULOS = {
   leads: "Leads",
   agentes: "Agentes",
   marketing: "Marketing",
-  visitas: "Visitas"
+  visitas: "Visitas",
+  ventas: "Ventas y reservas",
+  cobranza: "Cobranza"
 };
 
 function tituloDe(pathname) {

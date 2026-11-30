@@ -106,6 +106,11 @@ export default async function CobranzaPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-6">
+        <nav className="flex flex-wrap gap-2">
+          <Link href="/admin/ventas" className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Ventas</Link>
+          <Link href="/admin/ventas?vista=reservas" className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">Reservas</Link>
+          <Link href="/admin/cobranza" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Cobranza</Link>
+        </nav>
         <section className="rounded-2xl bg-white p-6 shadow-sm">
           <h2 className="text-2xl font-bold text-slate-900">Cobranza</h2>
           <p className="mt-2 text-sm text-slate-500">

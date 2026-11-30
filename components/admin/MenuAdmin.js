@@ -3,20 +3,41 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  FiGrid, FiHome, FiUsers, FiUserCheck,
-  FiTarget, FiCalendar, FiFileText, FiCreditCard,
-  FiBarChart2, FiBriefcase, FiShoppingBag
+  FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar,
+  FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag
 } from "react-icons/fi";
 
-const modulos = [
-  { nombre: "Propiedades", Icono: FiHome, href: "/admin/propiedades" },
-  { nombre: "Clientes", Icono: FiUsers, href: "/admin/clientes" },
-  { nombre: "Agentes", Icono: FiUserCheck, href: "/admin/agentes" },
-  { nombre: "Leads", Icono: FiTarget, href: "/admin/leads" },
-  { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
-  { nombre: "Ventas", Icono: FiShoppingBag, href: "/admin/ventas" },
-  { nombre: "Contratos", Icono: FiFileText },
-  { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" }
+const secciones = [
+  {
+    titulo: "Comercial",
+    items: [
+      { nombre: "Propiedades", Icono: FiHome, href: "/admin/propiedades" },
+      { nombre: "Clientes", Icono: FiUsers, href: "/admin/clientes" },
+      { nombre: "Leads", Icono: FiTarget, href: "/admin/leads" },
+      { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" }
+    ]
+  },
+  {
+    titulo: "Ventas y cobros",
+    items: [
+      { nombre: "Ventas y reservas", Icono: FiShoppingBag, href: "/admin/ventas" },
+      { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" },
+      { nombre: "Contratos", Icono: FiFileText }
+    ]
+  },
+  {
+    titulo: "Constructora",
+    items: [
+      { nombre: "Proyectos", Icono: FiBriefcase, href: "/admin/proyectos" }
+    ]
+  },
+  {
+    titulo: "Gestión",
+    items: [
+      { nombre: "Agentes", Icono: FiUserCheck, href: "/admin/agentes" },
+      { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" }
+    ]
+  }
 ];
 
 const base =
@@ -48,55 +69,36 @@ export default function MenuAdmin() {
         <FiGrid size={18} /> Dashboard
       </Link>
 
-      <Titulo>Gestion inmobiliaria</Titulo>
-
-      {modulos.map(({ nombre, Icono, href }) =>
-        href ? (
-          <Link
-            key={nombre}
-            href={href}
-            aria-current={esActivo(href) ? "page" : undefined}
-            className={`${base} ${esActivo(href) ? activo : inactivo}`}
-          >
-            <Icono size={18} />
-            <span>{nombre}</span>
-          </Link>
-        ) : (
-          <div
-            key={nombre}
-            aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-brand-100/40"
-          >
-            <Icono size={18} />
-            <span className="flex-1">{nombre}</span>
-            <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-brand-200/60">
-              Pronto
-            </span>
-          </div>
-        )
-      )}
-
-      <Titulo>Constructora</Titulo>
-
-      <Link
-        href="/admin/proyectos"
-        aria-current={esActivo("/admin/proyectos") ? "page" : undefined}
-        className={`${base} ${esActivo("/admin/proyectos") ? activo : inactivo}`}
-      >
-        <FiBriefcase size={18} />
-        <span>Proyectos</span>
-      </Link>
-
-      <Titulo>Marketing y crecimiento</Titulo>
-
-      <Link
-        href="/admin/marketing"
-        aria-current={esActivo("/admin/marketing") ? "page" : undefined}
-        className={`${base} ${esActivo("/admin/marketing") ? activo : inactivo}`}
-      >
-        <FiBarChart2 size={18} />
-        <span>Marketing</span>
-      </Link>
+      {secciones.map(({ titulo, items }) => (
+        <div key={titulo} className="space-y-1">
+          <Titulo>{titulo}</Titulo>
+          {items.map(({ nombre, Icono, href }) =>
+            href ? (
+              <Link
+                key={nombre}
+                href={href}
+                aria-current={esActivo(href) ? "page" : undefined}
+                className={`${base} ${esActivo(href) ? activo : inactivo}`}
+              >
+                <Icono size={18} />
+                <span>{nombre}</span>
+              </Link>
+            ) : (
+              <div
+                key={nombre}
+                aria-disabled="true"
+                className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-brand-100/40"
+              >
+                <Icono size={18} />
+                <span className="flex-1">{nombre}</span>
+                <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-brand-200/60">
+                  Pronto
+                </span>
+              </div>
+            )
+          )}
+        </div>
+      ))}
     </nav>
   );
 }
