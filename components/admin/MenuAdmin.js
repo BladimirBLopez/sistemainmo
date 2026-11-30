@@ -32,6 +32,12 @@ const secciones = [
     ]
   },
   {
+    titulo: "Finanzas",
+    items: [
+      { nombre: "Historial financiero", Icono: FiDollarSign, href: "/admin/finanzas" }
+    ]
+  },
+  {
     titulo: "Obras",
     items: [
       { nombre: "Gastos de obra", Icono: FiDollarSign },

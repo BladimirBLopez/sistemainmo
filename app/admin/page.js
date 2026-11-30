@@ -134,11 +134,37 @@ export default async function AdminPage() {
   try {
     const [a, b, d, e] = await Promise.all([
       sql`
-        SELECT moneda, SUM(monto)::text AS total
-        FROM public.pagos
-        WHERE estado = 'registrado'
-          AND fecha_pago >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
-        GROUP BY moneda ORDER BY moneda`,
+        SELECT t.moneda, SUM(t.monto)::text AS total
+        FROM (
+          SELECT pg.moneda, pg.monto AS monto
+          FROM public.pagos pg
+          LEFT JOIN public.cuotas cu ON cu.id = pg.cuota_id
+          WHERE pg.estado = 'registrado'
+            AND pg.fecha_pago >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
+            AND NOT (
+              COALESCE(cu.concepto, '') = 'anticipo'
+              AND EXISTS (
+                SELECT 1
+                FROM public.ventas v
+                JOIN public.movimientos_reserva mr
+                  ON mr.reserva_id = v.reserva_id
+                WHERE v.id = pg.venta_id
+                  AND mr.tipo = 'ingreso_anticipo'
+              )
+            )
+
+          UNION ALL
+
+          SELECT mr.moneda,
+                 CASE
+                   WHEN mr.tipo = 'ingreso_anticipo' THEN mr.monto
+                   WHEN mr.tipo = 'devolucion_anticipo' THEN -mr.monto
+                 END AS monto
+          FROM public.movimientos_reserva mr
+          WHERE mr.tipo IN ('ingreso_anticipo', 'devolucion_anticipo')
+            AND mr.fecha_movimiento >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
+        ) t
+        GROUP BY t.moneda ORDER BY t.moneda`,
       sql`
         SELECT t.moneda, SUM(t.precio - t.pagado)::text AS total
         FROM (

@@ -15,6 +15,7 @@ const TITULOS = {
   visitas: "Visitas",
   ventas: "Ventas y reservas",
   cobranza: "Cobranza",
+  finanzas: "Finanzas",
   proyectos: "Proyectos"
 };
 
