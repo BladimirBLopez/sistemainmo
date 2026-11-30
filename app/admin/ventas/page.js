@@ -5,6 +5,7 @@ import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import PanelShell from "@/components/admin/PanelShell";
+import PestanasVentas from "@/components/admin/PestanasVentas";
 import BotonCancelarReserva from "@/components/admin/BotonCancelarReserva";
 
 export const dynamic = "force-dynamic";
@@ -129,11 +130,6 @@ export default async function VentasPage({ searchParams }) {
     const s = p.toString();
     return "/admin/ventas" + (s ? "?" + s : "");
   };
-  const tab = v =>
-    `rounded-lg px-4 py-2 text-sm font-semibold transition ${
-      vista === v
-        ? "bg-white text-brand-700 shadow-sm"
-        : "text-slate-600 hover:text-slate-900"}`;
   const chip = activo =>
     `rounded-full px-3 py-1.5 text-xs font-semibold transition ${
       activo
@@ -200,11 +196,7 @@ export default async function VentasPage({ searchParams }) {
               </div>
             </details>
           </div>
-          <div className="inline-flex gap-1 rounded-xl bg-slate-100 p-1">
-            <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
-            <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
-            <Link href="/admin/cobranza" className={tab("cobranza")}>Cobranza</Link>
-          </div>
+          <PestanasVentas activa={vista} />
         </section>
 
         <div className="grid gap-3 sm:grid-cols-3">
