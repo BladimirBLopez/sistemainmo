@@ -71,6 +71,7 @@ export default async function DetalleVentaPage({ params }) {
       sql`
         SELECT pg.id::text AS id, pg.monto::text AS monto, pg.metodo,
                pg.fecha_pago::text AS fecha_pago, pg.estado,
+               to_char(pg.creado_en AT TIME ZONE 'America/La_Paz', 'HH24:MI') AS hora,
                pg.notas, pg.motivo_anulacion,
                (SELECT pc.url FROM public.pago_comprobantes pc
                  WHERE pc.pago_id = pg.id) AS comprobante
@@ -109,7 +110,13 @@ export default async function DetalleVentaPage({ params }) {
                   {venta.estado}
                 </span>
               </div>
-              <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+              <div className="mt-4">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.round((Number(venta.pagado) / Number(venta.precio)) * 100))}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-slate-500">{Math.min(100, Math.round((Number(venta.pagado) / Number(venta.precio)) * 100))}% cobrado</p>
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-sm">
                 <div>
                   <dt className="text-slate-500">Precio</dt>
                   <dd className="font-medium text-slate-900">{dinero(venta.precio, venta.moneda)}</dd>
@@ -147,6 +154,17 @@ export default async function DetalleVentaPage({ params }) {
                     <div key={q.id} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-2">
                       <span>
                         {q.numero}. {conceptos[q.concepto] || q.concepto} · {fecha(q.vence_en)}
+                        {saldo <= 0 && (
+                          <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">pagada</span>
+                        )}
+                        {saldo > 0 && !vencida && Number(q.pagado) > 0 && (
+                          <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">parcial</span>
+                        )}
+                        {vencida && (
+                          <span className="ml-2 text-xs text-red-700">
+                            {Math.round((new Date(hoy) - new Date(q.vence_en)) / 86400000)} d de atraso
+                          </span>
+                        )}
                         {vencida && (
                           <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
                             vencida
@@ -175,7 +193,7 @@ export default async function DetalleVentaPage({ params }) {
                   <div key={g.id} className="border-b border-slate-100 pb-2">
                     <div className="flex flex-wrap justify-between gap-2">
                       <span>
-                        {fecha(g.fecha_pago)} · {g.metodo}
+                        {fecha(g.fecha_pago)}{g.hora ? ` ${g.hora}` : ""} · {g.metodo}
                         <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${colores[g.estado] || ""}`}>
                           {g.estado}
                         </span>
