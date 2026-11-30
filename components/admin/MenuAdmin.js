@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   FiGrid, FiHome, FiUsers, FiUserCheck,
   FiTarget, FiCalendar, FiFileText, FiCreditCard,
-  FiBarChart2, FiBriefcase
+  FiBarChart2, FiBriefcase, FiShoppingBag
 } from "react-icons/fi";
 
 const modulos = [
@@ -14,6 +14,7 @@ const modulos = [
   { nombre: "Agentes", Icono: FiUserCheck, href: "/admin/agentes" },
   { nombre: "Leads", Icono: FiTarget, href: "/admin/leads" },
   { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
+  { nombre: "Ventas", Icono: FiShoppingBag, href: "/admin/ventas" },
   { nombre: "Contratos", Icono: FiFileText },
   { nombre: "Pagos", Icono: FiCreditCard }
 ];

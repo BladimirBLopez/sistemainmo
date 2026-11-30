@@ -1,0 +1,161 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { sql } from "@/lib/db";
+import { liberarReservasVencidas } from "@/lib/liberar-reservas";
+import PanelShell from "@/components/admin/PanelShell";
+
+export const dynamic = "force-dynamic";
+
+const dinero = (v, moneda) =>
+  `${moneda === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
+
+const colores = {
+  activa: "bg-blue-50 text-blue-700",
+  completada: "bg-emerald-50 text-emerald-700",
+  convertida: "bg-emerald-50 text-emerald-700",
+  cancelada: "bg-slate-100 text-slate-600",
+  vencida: "bg-amber-50 text-amber-700",
+  anulada: "bg-red-50 text-red-700"
+};
+const modalidades = {
+  contado: "Contado",
+  cuotas: "Cuotas",
+  reserva_anticipo: "Reserva + cuotas",
+  credito_bancario: "Crédito bancario"
+};
+
+export default async function VentasPage({ searchParams }) {
+  const cookieStore = await cookies();
+  if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
+    redirect("/admin/login");
+
+  const parametros = searchParams ? await searchParams : {};
+  const vista = parametros.vista === "reservas" ? "reservas" : "ventas";
+
+  let filas = [];
+  let fallo = false;
+  try {
+    if (vista === "reservas") {
+      await liberarReservasVencidas();
+      filas = await sql`
+        SELECT r.id::text AS id, p.titulo, c.nombre_completo AS cliente,
+               r.anticipo::text AS anticipo, r.moneda, r.estado,
+               r.vence_en::text AS vence_en
+        FROM public.reservas r
+        JOIN public.propiedades p ON p.id = r.propiedad_id
+        JOIN public.clientes c ON c.id = r.cliente_id
+        ORDER BY r.creado_en DESC
+        LIMIT 200`;
+    } else {
+      filas = await sql`
+        SELECT v.id::text AS id, p.titulo, c.nombre_completo AS cliente,
+               v.modalidad, v.moneda, v.estado,
+               v.precio_total::text AS precio,
+               COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
+                 WHERE pg.venta_id = v.id AND pg.estado = 'registrado'), 0)::text AS pagado,
+               (v.precio_total - COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
+                 WHERE pg.venta_id = v.id AND pg.estado = 'registrado'), 0))::text AS saldo,
+               (SELECT COUNT(*) FROM public.cuotas cu
+                 WHERE cu.venta_id = v.id
+                   AND cu.vence_en < (NOW() AT TIME ZONE 'America/La_Paz')::date
+                   AND cu.monto > COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
+                     WHERE pg.cuota_id = cu.id AND pg.estado = 'registrado'), 0))::int AS vencidas
+        FROM public.ventas v
+        JOIN public.propiedades p ON p.id = v.propiedad_id
+        JOIN public.clientes c ON c.id = v.cliente_id
+        ORDER BY v.creado_en DESC
+        LIMIT 200`;
+    }
+  } catch {
+    fallo = true;
+  }
+
+  const tab = v =>
+    `rounded-xl px-4 py-2 text-sm font-semibold ${
+      vista === v ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`;
+
+  return (
+    <PanelShell>
+      <div className="mx-auto max-w-6xl space-y-6">
+        <section className="rounded-2xl bg-white p-6 shadow-sm">
+          <h2 className="text-2xl font-bold text-slate-900">Ventas y reservas</h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Reservas con anticipo, ventas, saldo por cobrar y cuotas vencidas.
+          </p>
+          <div className="mt-4 flex gap-2">
+            <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
+            <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
+          </div>
+        </section>
+
+        {fallo && (
+          <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
+            No se pudo cargar la lista.
+          </p>
+        )}
+        {!fallo && filas.length === 0 && (
+          <p className="rounded-2xl bg-white p-6 text-sm text-slate-500 shadow-sm">
+            Todavía no hay {vista === "ventas" ? "ventas" : "reservas"} registradas.
+          </p>
+        )}
+
+        <div className="grid gap-3">
+          {filas.map(f => (
+            <article key={f.id} className="rounded-2xl bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-slate-900">{f.titulo}</p>
+                  <p className="text-sm text-slate-500">{f.cliente}</p>
+                </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${colores[f.estado] || ""}`}>
+                  {f.estado}
+                </span>
+              </div>
+              {vista === "reservas" ? (
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <dt className="text-slate-500">Anticipo</dt>
+                    <dd className="font-medium text-slate-900">{dinero(f.anticipo, f.moneda)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Vence</dt>
+                    <dd className="font-medium text-slate-900">{fecha(f.vence_en)}</dd>
+                  </div>
+                </dl>
+              ) : (
+                <>
+                  <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                    <div>
+                      <dt className="text-slate-500">Precio</dt>
+                      <dd className="font-medium text-slate-900">{dinero(f.precio, f.moneda)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-slate-500">Pagado</dt>
+                      <dd className="font-medium text-slate-900">{dinero(f.pagado, f.moneda)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-slate-500">Saldo</dt>
+                      <dd className="font-medium text-slate-900">{dinero(f.saldo, f.moneda)}</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-3 text-xs text-slate-500">
+                    {modalidades[f.modalidad] || f.modalidad}
+                    {f.vencidas > 0 && (
+                      <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700">
+                        {f.vencidas} cuota(s) vencida(s)
+                      </span>
+                    )}
+                  </p>
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </PanelShell>
+  );
+}
