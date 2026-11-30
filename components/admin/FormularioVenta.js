@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { planCuotas } from "@/lib/plan-cuotas";
+import Campo from "./Campo";
 
-const etiqueta = "mb-2 block text-sm font-semibold";
 const modalidades = [
   ["contado", "Contado"],
   ["cuotas", "Cuotas"],
@@ -117,14 +117,18 @@ export default function FormularioVenta({
     }
   }
 
+  const errPrecio = aviso.startsWith("El precio") ? aviso : "";
+  const errInicial = aviso.startsWith("La inicial") ? aviso : "";
+  const errPlan = aviso && !errPrecio && !errInicial ? aviso : "";
+
   return (
     <form onSubmit={guardar} className="space-y-6">
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-4 text-lg font-bold text-slate-900">Venta</h3>
+      <section className="card space-y-4">
+        <h3 className="section-title">1. Qué se vende</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label className={etiqueta}>Propiedad o reserva *</label>
-            <select required className="input" value={origen}
+          <Campo id="v-origen" etiqueta="Propiedad o reserva *" className="sm:col-span-2"
+            ayuda="Si eliges una reserva, el cliente y el anticipo se cargan solos.">
+            <select id="v-origen" required className="input" value={origen}
               onChange={e => elegirOrigen(e.target.value)}>
               <option value="">Elige una opción</option>
               {reservas.length > 0 && (
@@ -146,106 +150,133 @@ export default function FormularioVenta({
                 </optgroup>
               )}
             </select>
-          </div>
-          <div className="sm:col-span-2">
-            <label className={etiqueta}>Cliente (comprador) *</label>
-            <select required className="input" value={clienteId} disabled={!!reserva}
-              onChange={e => setClienteId(e.target.value)}>
+          </Campo>
+          <Campo id="v-cliente" etiqueta="Cliente (comprador) *" className="sm:col-span-2">
+            <select id="v-cliente" required className="input" value={clienteId}
+              disabled={!!reserva} onChange={e => setClienteId(e.target.value)}>
               <option value="">Elige un cliente</option>
               {clientes.map(c => (
                 <option key={c.id} value={c.id}>{c.nombre_completo}</option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className={etiqueta}>Modalidad *</label>
-            <select className="input" value={modalidad}
+          </Campo>
+        </div>
+      </section>
+
+      <section className="card space-y-4">
+        <h3 className="section-title">2. Cómo se paga</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo id="v-modalidad" etiqueta="Forma de pago *">
+            <select id="v-modalidad" className="input" value={modalidad}
               onChange={e => setModalidad(e.target.value)}>
               {modalidades
                 .filter(([v]) => v !== "reserva_anticipo" || reserva)
                 .map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
-          </div>
-          <div>
-            <label className={etiqueta}>Precio negociado ({moneda === "USD" ? "$us" : "Bs"})</label>
-            <input inputMode="decimal" className="input" value={precio}
+          </Campo>
+          <Campo id="v-precio" error={errPrecio}
+            etiqueta={`Precio negociado (${moneda === "USD" ? "$us" : "Bs"})`}
+            ayuda="Déjalo vacío para usar el precio de lista.">
+            <input id="v-precio" inputMode="decimal" className="input num" value={precio}
+              aria-invalid={errPrecio ? "true" : undefined}
               placeholder={propiedad ? propiedad.precio : "Precio de lista"}
               onChange={e => setPrecio(e.target.value)} />
-          </div>
+          </Campo>
           {usaInicial && (
-            <div>
-              <label className={etiqueta}>Inicial</label>
-              <input inputMode="decimal" className="input" value={inicial}
+            <Campo id="v-inicial" etiqueta="Inicial" error={errInicial}>
+              <input id="v-inicial" inputMode="decimal" className="input num" value={inicial}
+                aria-invalid={errInicial ? "true" : undefined}
                 placeholder="0.00" onChange={e => setInicial(e.target.value)} />
-            </div>
+            </Campo>
           )}
           {usaCuotas && (
-            <div>
-              <label className={etiqueta}>Cantidad de cuotas *</label>
-              <input inputMode="numeric" required className="input" value={cuotas}
-                onChange={e => setCuotas(e.target.value)} />
-            </div>
+            <Campo id="v-cuotas" etiqueta="Cantidad de cuotas *">
+              <input id="v-cuotas" inputMode="numeric" required className="input num"
+                value={cuotas} onChange={e => setCuotas(e.target.value)} />
+            </Campo>
           )}
-          <div>
-            <label className={etiqueta}>
-              {modalidad === "contado" ? "Fecha del pago *"
-                : modalidad === "credito_bancario" ? "Desembolso estimado *"
-                : "Primera cuota vence *"}
-            </label>
-            <input type="date" required className="input" value={primer}
+          <Campo id="v-primer"
+            etiqueta={modalidad === "contado" ? "Fecha del pago *"
+              : modalidad === "credito_bancario" ? "Desembolso estimado *"
+              : "Primera cuota vence *"}>
+            <input id="v-primer" type="date" required className="input" value={primer}
               onChange={e => setPrimer(e.target.value)} />
+          </Campo>
+        </div>
+
+        {(plan || errPlan) && (
+          <div className="space-y-3 border-t border-slate-100 pt-4">
+            <h4 className="kpi-label">Plan de cobro</h4>
+            {errPlan && (
+              <p role="alert" className="text-sm font-medium text-red-700">{errPlan}</p>
+            )}
+            {plan && plan.length === 0 && (
+              <p className="text-sm text-slate-500">Sin cuotas pendientes.</p>
+            )}
+            {plan && plan.length > 0 && (
+              <div className="tabla-wrap">
+                <table className="tabla">
+                  <thead>
+                    <tr>
+                      <th>N°</th>
+                      <th>Concepto</th>
+                      <th>Vence</th>
+                      <th className="text-right">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {plan.map(i => (
+                      <tr key={i.numero}>
+                        <td>{i.numero}</td>
+                        <td>{conceptos[i.concepto] || i.concepto}</td>
+                        <td>{fecha(i.vence_en)}</td>
+                        <td className="num text-right">{dinero(i.monto, moneda)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colSpan={3} className="font-semibold text-slate-900">Total de la venta</td>
+                      <td className="num text-right font-semibold text-slate-900">
+                        {dinero(precioFinal, moneda)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
           </div>
-          <div>
-            <label className={etiqueta}>Agente</label>
-            <select className="input" value={agenteId}
+        )}
+      </section>
+
+      <section className="card space-y-4">
+        <h3 className="section-title">3. Detalles</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo id="v-agente" etiqueta="Agente">
+            <select id="v-agente" className="input" value={agenteId}
               onChange={e => setAgenteId(e.target.value)}>
               <option value="">Sin agente</option>
               {agentes.map(a => (
                 <option key={a.id} value={a.id}>{a.nombre_completo}</option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className={etiqueta}>Comisión (%)</label>
-            <input inputMode="decimal" className="input" value={comision}
+          </Campo>
+          <Campo id="v-comision" etiqueta="Comisión (%)">
+            <input id="v-comision" inputMode="decimal" className="input num" value={comision}
               placeholder="Opcional" onChange={e => setComision(e.target.value)} />
-          </div>
-          <div className="sm:col-span-2">
-            <label className={etiqueta}>Notas</label>
-            <textarea rows={3} maxLength={1000} className="input" value={notas}
+          </Campo>
+          <Campo id="v-notas" etiqueta="Notas" className="sm:col-span-2">
+            <textarea id="v-notas" rows={3} maxLength={1000} className="input" value={notas}
               onChange={e => setNotas(e.target.value)} />
-          </div>
+          </Campo>
         </div>
       </section>
 
-      {(plan || aviso) && (
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
-          <h3 className="mb-3 text-lg font-bold text-slate-900">Plan de cobro</h3>
-          {aviso && <p className="text-sm text-red-700">{aviso}</p>}
-          {plan && plan.length === 0 && (
-            <p className="text-sm text-slate-500">Sin cuotas pendientes.</p>
-          )}
-          {plan && plan.length > 0 && (
-            <div className="space-y-2 text-sm">
-              {plan.map(i => (
-                <div key={i.numero} className="flex justify-between gap-2 border-b border-slate-100 pb-2">
-                  <span>{i.numero}. {conceptos[i.concepto] || i.concepto} · {fecha(i.vence_en)}</span>
-                  <span className="font-medium text-slate-900">{dinero(i.monto, moneda)}</span>
-                </div>
-              ))}
-              <p className="pt-1 font-semibold text-slate-900">
-                Total: {dinero(precioFinal, moneda)}
-              </p>
-            </div>
-          )}
-        </section>
-      )}
-
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={guardando} className="btn-primary px-6 py-3">
+        <button type="submit" disabled={guardando} className="btn-primary btn-lg">
           {guardando ? "Guardando..." : "Registrar venta"}
         </button>
-        <button type="button" onClick={() => router.back()} className="btn-ghost px-6 py-3">
+        <button type="button" onClick={() => router.back()} className="btn-ghost btn-lg">
           Cancelar
         </button>
       </div>
