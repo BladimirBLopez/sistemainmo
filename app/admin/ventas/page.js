@@ -14,13 +14,13 @@ const dinero = (v, moneda) =>
     minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 
-const colores = {
-  activa: "bg-blue-50 text-blue-700",
-  completada: "bg-emerald-50 text-emerald-700",
-  convertida: "bg-emerald-50 text-emerald-700",
-  cancelada: "bg-slate-100 text-slate-600",
-  vencida: "bg-amber-50 text-amber-700",
-  anulada: "bg-red-50 text-red-700"
+const badges = {
+  activa: "badge-brand",
+  completada: "badge-ok",
+  convertida: "badge-ok",
+  cancelada: "badge-neutral",
+  vencida: "badge-warn",
+  anulada: "badge-bad"
 };
 const modalidades = {
   contado: "Contado",
@@ -130,26 +130,67 @@ export default async function VentasPage({ searchParams }) {
     return "/admin/ventas" + (s ? "?" + s : "");
   };
   const tab = v =>
-    `rounded-xl px-4 py-2 text-sm font-semibold ${
-      vista === v ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`;
+    `rounded-lg px-4 py-2 text-sm font-semibold transition ${
+      vista === v
+        ? "bg-white text-brand-700 shadow-sm"
+        : "text-slate-600 hover:text-slate-900"}`;
+  const chip = activo =>
+    `rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+      activo
+        ? "bg-brand-700 text-white shadow-sm"
+        : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`;
+  const estado = e => (
+    <span className={`${badges[e] || "badge-neutral"} capitalize`}>{e}</span>
+  );
+  const avance = f =>
+    Number(f.precio) > 0
+      ? Math.min(100, Math.round((Number(f.pagado) / Number(f.precio)) * 100))
+      : 0;
+  const plazo = f =>
+    f.estado === "activa" && f.dias != null ? (
+      <span className={`ml-2 text-xs ${f.dias <= 3 ? "font-semibold text-amber-700" : "text-slate-500"}`}>
+        {f.dias < 0 ? "vencida" : f.dias === 0 ? "vence hoy" : `faltan ${f.dias} d`}
+      </span>
+    ) : null;
+  const vencidasTxt = f =>
+    f.vencidas > 0 ? (
+      <span className="badge-bad">{f.vencidas} cuota(s) vencida(s)</span>
+    ) : null;
+  const barra = f => (
+    <div className="flex items-center gap-2">
+      <div className="h-2 w-full min-w-[4rem] overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${avance(f)}%` }} />
+      </div>
+      <span className="num text-xs text-slate-500">{avance(f)}%</span>
+    </div>
+  );
+  const montos = (lista, campo, color) =>
+    lista.length === 0 ? (
+      <p className="mt-1.5 font-display text-xl font-bold text-slate-300">—</p>
+    ) : (
+      lista.map(x => (
+        <p key={x.moneda} className={`mt-1.5 font-display text-xl font-bold num sm:text-2xl ${color}`}>
+          {dinero(x[campo], x.moneda)}
+        </p>
+      ))
+    );
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-6xl space-y-6">
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="text-2xl font-bold text-slate-900">Ventas y reservas</h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Reservas con anticipo, ventas, saldo por cobrar y cuotas vencidas.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
-            <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
-            <Link href="/admin/cobranza" className={tab("cobranza")}>Cobranza</Link>
-            <details className="relative ml-auto">
-              <summary className="btn-primary cursor-pointer list-none px-4 py-2 text-sm [&::-webkit-details-marker]:hidden">
+      <div className="animate-entrada mx-auto max-w-6xl space-y-6">
+        <section className="space-y-4">
+          <div className="page-head">
+            <div>
+              <h2 className="page-title">Ventas y reservas</h2>
+              <p className="page-sub">
+                Reservas con anticipo, ventas, saldo por cobrar y cuotas vencidas.
+              </p>
+            </div>
+            <details className="relative">
+              <summary className="btn-primary cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                 + Nuevo
               </summary>
-              <div className="absolute right-0 z-10 mt-2 w-44 space-y-1 rounded-xl bg-white p-2 shadow-lg ring-1 ring-slate-100">
+              <div className="absolute right-0 z-10 mt-2 w-48 space-y-1 rounded-xl bg-white p-2 shadow-lift ring-1 ring-slate-100">
                 <Link href="/admin/ventas/reservar" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                   Nueva reserva
                 </Link>
@@ -159,49 +200,40 @@ export default async function VentasPage({ searchParams }) {
               </div>
             </details>
           </div>
+          <div className="inline-flex gap-1 rounded-xl bg-slate-100 p-1">
+            <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
+            <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
+            <Link href="/admin/cobranza" className={tab("cobranza")}>Cobranza</Link>
+          </div>
         </section>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">Por cobrar</p>
-            {porCobrar.length === 0 ? (
-              <p className="mt-1 text-xl font-bold text-slate-900">—</p>
-            ) : porCobrar.map(x => (
-              <p key={x.moneda} className="mt-1 text-xl font-bold text-slate-900">
-                {dinero(x.por_cobrar, x.moneda)}
-              </p>
-            ))}
+          <div className="card border-l-4 border-l-brand-500">
+            <p className="kpi-label">Por cobrar</p>
+            {montos(porCobrar, "por_cobrar", "text-slate-900")}
           </div>
-          <Link href="/admin/cobranza" className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">Vencido</p>
-            {vencido.length === 0 ? (
-              <p className="mt-1 text-xl font-bold text-slate-900">—</p>
-            ) : vencido.map(x => (
-              <p key={x.moneda} className="mt-1 text-xl font-bold text-red-700">
-                {dinero(x.vencido, x.moneda)}
-              </p>
-            ))}
+          <Link href="/admin/cobranza" className="card border-l-4 border-l-red-500 transition hover:shadow-lift">
+            <p className="kpi-label">Vencido</p>
+            {montos(vencido, "vencido", "text-red-700")}
           </Link>
-          <Link href="/admin/ventas?vista=reservas" className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">Reservas por vencer (3 días)</p>
-            <p className="mt-1 text-xl font-bold text-slate-900">{porVencer}</p>
+          <Link href="/admin/ventas?vista=reservas" className="card border-l-4 border-l-gold-500 transition hover:shadow-lift">
+            <p className="kpi-label">Reservas por vencer (3 días)</p>
+            <p className="kpi-valor">{porVencer}</p>
           </Link>
         </div>
 
-        <form method="get" className="flex flex-wrap gap-2">
+        <form method="get" className="flex gap-2">
           {vista === "reservas" && <input type="hidden" name="vista" value="reservas" />}
           {vista === "ventas" && estadoFiltro && <input type="hidden" name="estado" value={estadoFiltro} />}
           <input name="q" defaultValue={q} maxLength={60}
             placeholder="Buscar propiedad o cliente" className="input flex-1" />
-          <button type="submit" className="btn-ghost px-4 py-2 text-sm">Buscar</button>
+          <button type="submit" className="btn-primary">Buscar</button>
         </form>
         {vista === "ventas" && (
           <div className="flex flex-wrap gap-2">
-            {[["", "Todas"], ["activa", "Activas"], ["completada", "Completadas"], ["anulada", "Anuladas"]].map(([e, t]) => (
-              <Link key={e} href={enlace(e)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  estadoFiltro === e ? "bg-slate-900 text-white" : "bg-white text-slate-700 shadow-sm"}`}>
-                {t}
+            {[["", "Todas"], ["activa", "Activas"], ["completada", "Completadas"], ["anulada", "Anuladas"]].map(([e, tx]) => (
+              <Link key={e} href={enlace(e)} className={chip(estadoFiltro === e)}>
+                {tx}
               </Link>
             ))}
           </div>
@@ -213,87 +245,143 @@ export default async function VentasPage({ searchParams }) {
           </p>
         )}
         {!fallo && filas.length === 0 && (
-          <p className="rounded-2xl bg-white p-6 text-sm text-slate-500 shadow-sm">
+          <div className="vacio">
             {q || estadoFiltro
               ? "Sin resultados para ese filtro."
               : `Todavía no hay ${vista === "ventas" ? "ventas" : "reservas"} registradas.`}
-          </p>
+          </div>
         )}
 
-        <div className="grid gap-3">
-          {filas.map(f => (
-            <article key={f.id} className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
+        {!fallo && filas.length > 0 && (
+          <>
+            <div className="tabla-wrap hidden md:block">
+              <table className="tabla">
+                <thead>
                   {vista === "ventas" ? (
-                    <Link href={`/admin/ventas/${f.id}`} className="block font-semibold text-slate-900 hover:underline">
-                      {f.titulo}
-                    </Link>
+                    <tr>
+                      <th>Propiedad</th>
+                      <th>Cliente</th>
+                      <th>Modalidad</th>
+                      <th className="!text-right">Precio</th>
+                      <th className="!text-right">Pagado</th>
+                      <th className="!text-right">Saldo</th>
+                      <th>Avance</th>
+                      <th>Estado</th>
+                    </tr>
                   ) : (
-                    <p className="font-semibold text-slate-900">{f.titulo}</p>
+                    <tr>
+                      <th>Propiedad</th>
+                      <th>Cliente</th>
+                      <th className="!text-right">Anticipo</th>
+                      <th>Vence</th>
+                      <th>Estado</th>
+                      <th></th>
+                    </tr>
                   )}
-                  <p className="text-sm text-slate-500">{f.cliente}</p>
-                </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${colores[f.estado] || ""}`}>
-                  {f.estado}
-                </span>
-              </div>
-              {vista === "reservas" ? (
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                  <div>
-                    <dt className="text-slate-500">Anticipo</dt>
-                    <dd className="font-medium text-slate-900">{dinero(f.anticipo, f.moneda)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-500">Vence</dt>
-                    <dd className="font-medium text-slate-900">
-                      {fecha(f.vence_en)}
-                      {f.estado === "activa" && f.dias != null && (
-                        <span className={`ml-2 text-xs ${f.dias <= 3 ? "text-amber-700" : "text-slate-500"}`}>
-                          {f.dias < 0 ? "vencida" : f.dias === 0 ? "vence hoy" : `faltan ${f.dias} d`}
-                        </span>
+                </thead>
+                <tbody>
+                  {filas.map(f =>
+                    vista === "ventas" ? (
+                      <tr key={f.id}>
+                        <td>
+                          <Link href={`/admin/ventas/${f.id}`} className="font-semibold text-slate-900 hover:text-brand-700">
+                            {f.titulo}
+                          </Link>
+                        </td>
+                        <td>{f.cliente}</td>
+                        <td>
+                          <div>{modalidades[f.modalidad] || f.modalidad}</div>
+                          <div className="mt-1">{vencidasTxt(f)}</div>
+                        </td>
+                        <td className="num whitespace-nowrap text-right">{dinero(f.precio, f.moneda)}</td>
+                        <td className="num whitespace-nowrap text-right">{dinero(f.pagado, f.moneda)}</td>
+                        <td className="num whitespace-nowrap text-right font-semibold text-slate-900">{dinero(f.saldo, f.moneda)}</td>
+                        <td className="min-w-[8rem]">{barra(f)}</td>
+                        <td>{estado(f.estado)}</td>
+                      </tr>
+                    ) : (
+                      <tr key={f.id}>
+                        <td className="font-semibold text-slate-900">{f.titulo}</td>
+                        <td>{f.cliente}</td>
+                        <td className="num whitespace-nowrap text-right">{dinero(f.anticipo, f.moneda)}</td>
+                        <td className="whitespace-nowrap">
+                          {fecha(f.vence_en)}
+                          {plazo(f)}
+                        </td>
+                        <td>{estado(f.estado)}</td>
+                        <td>
+                          {f.estado === "activa" && <BotonCancelarReserva id={f.id} />}
+                        </td>
+                      </tr>
+                    )
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="grid gap-3 md:hidden">
+              {filas.map(f => (
+                <article key={f.id} className="card">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      {vista === "ventas" ? (
+                        <Link href={`/admin/ventas/${f.id}`} className="block font-semibold text-slate-900 hover:text-brand-700">
+                          {f.titulo}
+                        </Link>
+                      ) : (
+                        <p className="font-semibold text-slate-900">{f.titulo}</p>
                       )}
-                    </dd>
+                      <p className="text-sm text-slate-500">{f.cliente}</p>
+                    </div>
+                    {estado(f.estado)}
                   </div>
-                </dl>
-              ) : (
-                <>
-                  {Number(f.precio) > 0 && (
-                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-emerald-500"
-                        style={{ width: `${Math.min(100, Math.round((Number(f.pagado) / Number(f.precio)) * 100))}%` }} />
+                  {vista === "reservas" ? (
+                    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <dt className="text-xs text-slate-500">Anticipo</dt>
+                        <dd className="num font-semibold text-slate-900">{dinero(f.anticipo, f.moneda)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-slate-500">Vence</dt>
+                        <dd className="font-semibold text-slate-900">
+                          {fecha(f.vence_en)}
+                          {plazo(f)}
+                        </dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <>
+                      <div className="mt-4">{barra(f)}</div>
+                      <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                        <div>
+                          <dt className="text-xs text-slate-500">Precio</dt>
+                          <dd className="num font-semibold text-slate-900">{dinero(f.precio, f.moneda)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-slate-500">Pagado</dt>
+                          <dd className="num font-semibold text-slate-900">{dinero(f.pagado, f.moneda)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-slate-500">Saldo</dt>
+                          <dd className="num font-semibold text-slate-900">{dinero(f.saldo, f.moneda)}</dd>
+                        </div>
+                      </dl>
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span>{modalidades[f.modalidad] || f.modalidad}</span>
+                        {vencidasTxt(f)}
+                      </div>
+                    </>
+                  )}
+                  {vista === "reservas" && f.estado === "activa" && (
+                    <div className="mt-3">
+                      <BotonCancelarReserva id={f.id} />
                     </div>
                   )}
-                  <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                    <div>
-                      <dt className="text-slate-500">Precio</dt>
-                      <dd className="font-medium text-slate-900">{dinero(f.precio, f.moneda)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-slate-500">Pagado</dt>
-                      <dd className="font-medium text-slate-900">{dinero(f.pagado, f.moneda)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-slate-500">Saldo</dt>
-                      <dd className="font-medium text-slate-900">{dinero(f.saldo, f.moneda)}</dd>
-                    </div>
-                  </dl>
-                  <p className="mt-3 text-xs text-slate-500">
-                    {modalidades[f.modalidad] || f.modalidad}
-                    {f.vencidas > 0 && (
-                      <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700">
-                        {f.vencidas} cuota(s) vencida(s)
-                      </span>
-                    )}
-                  </p>
-                </>
-              )}
-            {vista === "reservas" && f.estado === "activa" && (
-                <BotonCancelarReserva id={f.id} />
-              )}
-            </article>
-          ))}
-        </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </PanelShell>
   );

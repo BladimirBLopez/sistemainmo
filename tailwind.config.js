@@ -40,6 +40,15 @@ module.exports = {
       boxShadow: {
         soft: "0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06)",
         lift: "0 8px 30px rgba(15,23,42,.12)"
+      },
+      keyframes: {
+        entrada: {
+          from: { opacity: "0", transform: "translateY(6px)" },
+          to: { opacity: "1", transform: "none" }
+        }
+      },
+      animation: {
+        entrada: "entrada .25s ease-out both"
       }
     }
   },
