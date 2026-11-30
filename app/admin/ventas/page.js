@@ -111,7 +111,13 @@ export default async function VentasPage({ searchParams }) {
             <article key={f.id} className="rounded-2xl bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-slate-900">{f.titulo}</p>
+                  {vista === "ventas" ? (
+                    <Link href={`/admin/ventas/${f.id}`} className="block font-semibold text-slate-900 hover:underline">
+                      {f.titulo}
+                    </Link>
+                  ) : (
+                    <p className="font-semibold text-slate-900">{f.titulo}</p>
+                  )}
                   <p className="text-sm text-slate-500">{f.cliente}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${colores[f.estado] || ""}`}>
