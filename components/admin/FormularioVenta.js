@@ -150,6 +150,11 @@ export default function FormularioVenta({
                 </optgroup>
               )}
             </select>
+            {reservas.length === 0 && propiedades.length === 0 && (
+              <p className="mt-1.5 text-xs font-medium text-amber-700">
+                No hay propiedades disponibles para venta ni reservas activas.
+              </p>
+            )}
           </Campo>
           <Campo id="v-cliente" etiqueta="Cliente (comprador) *" className="sm:col-span-2">
             <select id="v-cliente" required className="input" value={clienteId}
