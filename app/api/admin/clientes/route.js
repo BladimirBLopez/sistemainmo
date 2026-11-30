@@ -65,29 +65,42 @@ export async function POST(request) {
   const p = validacion.data;
 
   try {
-    if (datos.confirmar_duplicado !== true) {
-      const digitosTel = p.telefono.replace(/\D/g, "");
-      const documento = p.numero_documento
-        ? p.numero_documento.replace(/\s/g, "").toUpperCase()
-        : null;
+    const documento = p.numero_documento
+      ? p.numero_documento.replace(/\s/g, "").toUpperCase()
+      : null;
 
-      const repetidos = await sql`
-        SELECT nombre_completo,
-          (regexp_replace(telefono, '[^0-9]', '', 'g') = ${digitosTel}) AS mismo_telefono
+    if (documento) {
+      const mismoDoc = await sql`
+        SELECT nombre_completo
         FROM public.clientes
-        WHERE regexp_replace(telefono, '[^0-9]', '', 'g') = ${digitosTel}
-          OR (${documento}::text IS NOT NULL
-              AND upper(regexp_replace(coalesce(numero_documento, ''), '[[:space:]]', '', 'g')) = ${documento}::text)
+        WHERE upper(regexp_replace(coalesce(numero_documento, ''), '[[:space:]]', '', 'g')) = ${documento}::text
         LIMIT 1
       `;
 
-      if (repetidos.length > 0) {
-        const r = repetidos[0];
-        const motivo = r.mismo_telefono ? "este telefono" : "este documento";
-
+      if (mismoDoc.length > 0) {
         return NextResponse.json(
           {
-            error: "Ya existe un cliente con " + motivo + ": " + r.nombre_completo + ". Si es otra persona, toca Guardar otra vez.",
+            error: "Ya existe un cliente con este documento: " + mismoDoc[0].nombre_completo + ". No se puede registrar dos veces; busca ese cliente en la lista."
+          },
+          { status: 409 }
+        );
+      }
+    }
+
+    if (datos.confirmar_duplicado !== true) {
+      const digitosTel = p.telefono.replace(/\D/g, "");
+
+      const mismoTel = await sql`
+        SELECT nombre_completo
+        FROM public.clientes
+        WHERE regexp_replace(telefono, '[^0-9]', '', 'g') = ${digitosTel}
+        LIMIT 1
+      `;
+
+      if (mismoTel.length > 0) {
+        return NextResponse.json(
+          {
+            error: "Este telefono ya lo tiene " + mismoTel[0].nombre_completo + ". A veces un numero pasa a otra persona. Si es otra, toca Guardar otra vez.",
             duplicado: true
           },
           { status: 409 }
