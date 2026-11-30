@@ -36,6 +36,10 @@ export default async function VentasPage({ searchParams }) {
 
   const parametros = searchParams ? await searchParams : {};
   const vista = parametros.vista === "reservas" ? "reservas" : "ventas";
+  const q = String(parametros.q || "").trim().slice(0, 60);
+  const qLike = q.replace(/[\\%_]/g, "\\$&");
+  const estadoFiltro = ["activa", "completada", "anulada"].includes(parametros.estado)
+    ? parametros.estado : "";
 
   let filas = [];
   let fallo = false;
@@ -45,10 +49,13 @@ export default async function VentasPage({ searchParams }) {
       filas = await sql`
         SELECT r.id::text AS id, p.titulo, c.nombre_completo AS cliente,
                r.anticipo::text AS anticipo, r.moneda, r.estado,
-               r.vence_en::text AS vence_en
+               r.vence_en::text AS vence_en,
+               (r.vence_en - (NOW() AT TIME ZONE 'America/La_Paz')::date)::int AS dias
         FROM public.reservas r
         JOIN public.propiedades p ON p.id = r.propiedad_id
         JOIN public.clientes c ON c.id = r.cliente_id
+        WHERE (${q}::text = '' OR p.titulo ILIKE '%' || ${qLike}::text || '%'
+               OR c.nombre_completo ILIKE '%' || ${qLike}::text || '%')
         ORDER BY r.creado_en DESC
         LIMIT 200`;
     } else {
@@ -68,6 +75,9 @@ export default async function VentasPage({ searchParams }) {
         FROM public.ventas v
         JOIN public.propiedades p ON p.id = v.propiedad_id
         JOIN public.clientes c ON c.id = v.cliente_id
+        WHERE (${q}::text = '' OR p.titulo ILIKE '%' || ${qLike}::text || '%'
+               OR c.nombre_completo ILIKE '%' || ${qLike}::text || '%')
+          AND (${estadoFiltro}::text = '' OR v.estado::text = ${estadoFiltro}::text)
         ORDER BY v.creado_en DESC
         LIMIT 200`;
     }
@@ -112,6 +122,13 @@ export default async function VentasPage({ searchParams }) {
     vencido = b;
     porVencer = c[0]?.n || 0;
   } catch {}
+  const enlace = e => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (e) p.set("estado", e);
+    const s = p.toString();
+    return "/admin/ventas" + (s ? "?" + s : "");
+  };
   const tab = v =>
     `rounded-xl px-4 py-2 text-sm font-semibold ${
       vista === v ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`;
@@ -171,6 +188,25 @@ export default async function VentasPage({ searchParams }) {
           </Link>
         </div>
 
+        <form method="get" className="flex flex-wrap gap-2">
+          {vista === "reservas" && <input type="hidden" name="vista" value="reservas" />}
+          {vista === "ventas" && estadoFiltro && <input type="hidden" name="estado" value={estadoFiltro} />}
+          <input name="q" defaultValue={q} maxLength={60}
+            placeholder="Buscar propiedad o cliente" className="input flex-1" />
+          <button type="submit" className="btn-ghost px-4 py-2 text-sm">Buscar</button>
+        </form>
+        {vista === "ventas" && (
+          <div className="flex flex-wrap gap-2">
+            {[["", "Todas"], ["activa", "Activas"], ["completada", "Completadas"], ["anulada", "Anuladas"]].map(([e, t]) => (
+              <Link key={e} href={enlace(e)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  estadoFiltro === e ? "bg-slate-900 text-white" : "bg-white text-slate-700 shadow-sm"}`}>
+                {t}
+              </Link>
+            ))}
+          </div>
+        )}
+
         {fallo && (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
             No se pudo cargar la lista.
@@ -178,7 +214,9 @@ export default async function VentasPage({ searchParams }) {
         )}
         {!fallo && filas.length === 0 && (
           <p className="rounded-2xl bg-white p-6 text-sm text-slate-500 shadow-sm">
-            Todavía no hay {vista === "ventas" ? "ventas" : "reservas"} registradas.
+            {q || estadoFiltro
+              ? "Sin resultados para ese filtro."
+              : `Todavía no hay ${vista === "ventas" ? "ventas" : "reservas"} registradas.`}
           </p>
         )}
 
@@ -208,11 +246,24 @@ export default async function VentasPage({ searchParams }) {
                   </div>
                   <div>
                     <dt className="text-slate-500">Vence</dt>
-                    <dd className="font-medium text-slate-900">{fecha(f.vence_en)}</dd>
+                    <dd className="font-medium text-slate-900">
+                      {fecha(f.vence_en)}
+                      {f.estado === "activa" && f.dias != null && (
+                        <span className={`ml-2 text-xs ${f.dias <= 3 ? "text-amber-700" : "text-slate-500"}`}>
+                          {f.dias < 0 ? "vencida" : f.dias === 0 ? "vence hoy" : `faltan ${f.dias} d`}
+                        </span>
+                      )}
+                    </dd>
                   </div>
                 </dl>
               ) : (
                 <>
+                  {Number(f.precio) > 0 && (
+                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-emerald-500"
+                        style={{ width: `${Math.min(100, Math.round((Number(f.pagado) / Number(f.precio)) * 100))}%` }} />
+                    </div>
+                  )}
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
                     <div>
                       <dt className="text-slate-500">Precio</dt>
