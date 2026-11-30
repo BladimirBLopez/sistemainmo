@@ -5,6 +5,7 @@ import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import PanelShell from "@/components/admin/PanelShell";
+import BotonCancelarReserva from "@/components/admin/BotonCancelarReserva";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,7 @@ export default async function VentasPage({ searchParams }) {
           <div className="mt-4 flex gap-2">
             <Link href="/admin/ventas" className={tab("ventas")}>Ventas</Link>
             <Link href="/admin/ventas?vista=reservas" className={tab("reservas")}>Reservas</Link>
+            <Link href="/admin/ventas/reservar" className="btn-primary px-4 py-2 text-sm">Reservar</Link>
           </div>
         </section>
 
@@ -151,6 +153,9 @@ export default async function VentasPage({ searchParams }) {
                     )}
                   </p>
                 </>
+              )}
+            {vista === "reservas" && f.estado === "activa" && (
+                <BotonCancelarReserva id={f.id} />
               )}
             </article>
           ))}
