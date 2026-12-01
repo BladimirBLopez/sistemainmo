@@ -16,7 +16,8 @@ const TITULOS = {
   ventas: "Ventas y reservas",
   cobranza: "Cobranza",
   finanzas: "Finanzas",
-  proyectos: "Proyectos"
+  proyectos: "Proyectos",
+  contratos: "Contratos"
 };
 
 function tituloDe(pathname) {

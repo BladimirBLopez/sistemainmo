@@ -28,7 +28,7 @@ const secciones = [
     items: [
       { nombre: "Ventas y reservas", Icono: FiShoppingBag, href: "/admin/ventas" },
       { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" },
-      { nombre: "Contratos", Icono: FiFileText }
+      { nombre: "Contratos", Icono: FiFileText, href: "/admin/contratos" }
     ]
   },
   {
