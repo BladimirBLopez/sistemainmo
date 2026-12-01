@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import AnularContrato from "@/components/admin/AnularContrato";
 
 export default function AccionesContrato({ id, estado }) {
   const router = useRouter();
@@ -55,6 +56,7 @@ export default function AccionesContrato({ id, estado }) {
           </button>
         </form>
       )}
+      {estado !== "anulado" && <AnularContrato id={id} />}
     </div>
   );
 }
