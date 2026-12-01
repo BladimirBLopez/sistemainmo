@@ -230,7 +230,7 @@ export default async function AdminPage() {
             </Link>
             <Link href="/admin/propiedades/nueva"
               className="btn border border-white/30 text-white hover:bg-white/10">
-              <FiPlus /> Nueva propiedad
+              <FiPlus /> Nuevo inmueble
             </Link>
             <Link href="/admin/clientes/nuevo"
               className="btn border border-white/30 text-white hover:bg-white/10">

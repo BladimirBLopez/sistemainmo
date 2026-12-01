@@ -164,7 +164,7 @@ export default async function PropiedadesPage({ searchParams }) {
             href="/admin/propiedades/nueva"
             className="btn-primary inline-flex items-center justify-center gap-2"
           >
-            <FiPlus size={18} /> Nueva propiedad
+            <FiPlus size={18} /> Nuevo inmueble
           </Link>
         </section>
 
@@ -277,7 +277,7 @@ export default async function PropiedadesPage({ searchParams }) {
               href="/admin/propiedades/nueva"
               className="btn-primary mt-6 inline-flex items-center gap-2"
             >
-              <FiPlus size={18} /> Nueva propiedad
+              <FiPlus size={18} /> Nuevo inmueble
             </Link>
           </section>
         ) : propiedades.length === 0 ? (
