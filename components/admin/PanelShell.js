@@ -88,29 +88,33 @@ export default function PanelShell({ children }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/70 bg-white/85 px-4 py-3.5 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-brand-950 px-4 py-3.5 md:px-6 lg:border-slate-200/70 lg:bg-white/85 lg:backdrop-blur">
           <div className="flex items-center gap-3">
             <button
               aria-label="Abrir menú"
               aria-expanded={abierto}
               aria-controls="menu-admin"
               onClick={() => setAbierto(true)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="hidden"
             >
               <FiMenu size={22} />
             </button>
             <div className="leading-tight">
-              <p className="text-xs font-medium uppercase tracking-wider text-gold-600">
+              <div className="flex items-center gap-2.5 lg:hidden">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-white shadow-soft"><FiHome size={16} /></span>
+              <span className="font-display text-base font-bold text-white">Sistemainmo</span>
+            </div>
+              <p className="hidden text-xs font-medium uppercase tracking-wider text-gold-600 lg:block">
                 Panel administrativo
               </p>
-              <h1 className="font-display text-lg font-bold text-slate-900">
+              <h1 className="hidden font-display text-lg font-bold text-slate-900 lg:block">
                 {tituloDe(pathname)}
               </h1>
             </div>
           </div>
 
         <div className="flex items-center gap-3">
-            <p suppressHydrationWarning className="hidden text-sm text-slate-500 first-letter:uppercase md:block">
+            <p suppressHydrationWarning className="hidden text-sm text-brand-200 first-letter:uppercase md:block lg:text-slate-500">
               {new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "America/La_Paz" })}
             </p>
             <div className="relative">
@@ -121,6 +125,7 @@ export default function PanelShell({ children }) {
               >
                 <FiPlus size={16} /> Nuevo
               </button>
+              {nuevo && <button aria-label="Cerrar" onClick={() => setNuevo(false)} className="fixed inset-0 z-40 cursor-default" />}
               {nuevo && (
                 <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lift">
                   {[
@@ -128,7 +133,7 @@ export default function PanelShell({ children }) {
                     ["Nueva reserva", "/admin/ventas/reservar"],
                     ["Nueva venta", "/admin/ventas/vender"],
                     ["Nuevo interesado", "/admin/leads/nuevo"],
-                    ["Nueva propiedad", "/admin/propiedades/nueva"]
+                    ["Nuevo inmueble", "/admin/propiedades/nueva"]
                   ].map(([t, h]) => (
                     <Link key={h} href={h} className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                       {t}
