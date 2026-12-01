@@ -182,19 +182,6 @@ export default async function VentasPage({ searchParams }) {
                 Reservas con anticipo, ventas, saldo por cobrar y cuotas vencidas.
               </p>
             </div>
-            <details className="relative">
-              <summary className="btn-primary cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                + Nuevo
-              </summary>
-              <div className="absolute right-0 z-10 mt-2 w-48 space-y-1 rounded-xl bg-white p-2 shadow-lift ring-1 ring-slate-100">
-                <Link href="/admin/ventas/reservar" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                  Nueva reserva
-                </Link>
-                <Link href="/admin/ventas/vender" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                  Nueva venta
-                </Link>
-              </div>
-            </details>
           </div>
           <PestanasVentas activa={vista} />
         </section>
