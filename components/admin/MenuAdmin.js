@@ -19,7 +19,7 @@ const secciones = [
   {
     titulo: "Inventario",
     items: [
-      { nombre: "Propiedades", Icono: FiHome, href: "/admin/propiedades" },
+      { nombre: "Inmuebles", Icono: FiHome, href: "/admin/propiedades" },
       { nombre: "Proyectos", Icono: FiBriefcase, href: "/admin/proyectos" }
     ]
   },
@@ -28,7 +28,7 @@ const secciones = [
     items: [
       { nombre: "Ventas y reservas", Icono: FiShoppingBag, href: "/admin/ventas" },
       { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" },
-      { nombre: "Contratos", Icono: FiFileText, href: "/admin/contratos" }
+      { nombre: "Minutas y contratos", Icono: FiFileText, href: "/admin/contratos" }
     ]
   },
   {
@@ -53,7 +53,7 @@ const secciones = [
   {
     titulo: "Equipo",
     items: [
-      { nombre: "Agentes", Icono: FiUserCheck, href: "/admin/agentes" }
+      { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" }
     ]
   }
 ];

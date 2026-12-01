@@ -8,17 +8,17 @@ import MenuAdmin from "./MenuAdmin";
 import BotonSalir from "./BotonSalir";
 
 const TITULOS = {
-  propiedades: "Propiedades",
+  propiedades: "Inmuebles",
   clientes: "Clientes",
   leads: "Interesados",
-  agentes: "Agentes",
+  agentes: "Asesores",
   marketing: "Marketing",
   visitas: "Visitas",
   ventas: "Ventas y reservas",
   cobranza: "Cobranza",
   finanzas: "Finanzas",
   proyectos: "Proyectos",
-  contratos: "Contratos"
+  contratos: "Minutas y contratos"
 };
 
 function tituloDe(pathname) {
