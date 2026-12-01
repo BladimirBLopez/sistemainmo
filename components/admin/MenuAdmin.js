@@ -59,14 +59,14 @@ const secciones = [
 ];
 
 const base =
-  "group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition";
+  "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-all duration-150";
 const activo =
-  "bg-white/10 font-semibold text-white shadow-[inset_3px_0_0_0_#c8923a]";
-const inactivo = "text-brand-100/80 hover:bg-white/5 hover:text-white";
+  "bg-gradient-to-r from-white/15 to-white/5 font-semibold text-white shadow-[inset_3px_0_0_0_#d6aa45] [&_svg]:text-gold-300";
+const inactivo = "text-brand-100/70 hover:bg-white/5 hover:text-white [&_svg]:text-brand-300/70 hover:[&_svg]:text-white";
 
 function Titulo({ children }) {
   return (
-    <p className="px-4 pb-1 pt-6 text-[11px] font-semibold uppercase tracking-widest text-brand-300/70">
+    <p className="px-3 pb-1.5 pt-6 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brand-300/50">
       {children}
     </p>
   );
@@ -78,7 +78,7 @@ export default function MenuAdmin() {
   const esActivo = (href) => ruta === href || ruta.startsWith(`${href}/`);
 
   return (
-    <nav className="space-y-1" aria-label="Menu administrativo">
+    <nav className="space-y-0.5" aria-label="Menu administrativo">
       <Link
         href="/admin"
         aria-current={ruta === "/admin" ? "page" : undefined}
@@ -105,7 +105,7 @@ export default function MenuAdmin() {
               <div
                 key={nombre}
                 aria-disabled="true"
-                className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-brand-100/40"
+                className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] text-brand-100/40"
               >
                 <Icono size={18} />
                 <span className="flex-1">{nombre}</span>
