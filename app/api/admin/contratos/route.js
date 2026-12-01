@@ -54,9 +54,9 @@ export async function POST(request) {
                v.reserva_id::text AS reserva_id,
                v.precio_total::text AS precio, v.moneda,
                COALESCE((SELECT SUM(c.monto) FROM public.cuotas c
-                         WHERE c.venta_id = v.id AND c.concepto = 'anticipo'), 0)::text AS anticipo,
+                         WHERE c.venta_id = v.id AND c.concepto IN ('anticipo','inicial')), 0)::text AS anticipo,
                (v.precio_total - COALESCE((SELECT SUM(c.monto) FROM public.cuotas c
-                         WHERE c.venta_id = v.id AND c.concepto = 'anticipo'), 0))::text AS saldo,
+                         WHERE c.venta_id = v.id AND c.concepto IN ('anticipo','inicial')), 0))::text AS saldo,
                pr.id::text AS propiedad_id, pr.titulo, pr.tipo AS tipo_propiedad,
                pr.departamento, pr.ciudad, pr.zona, pr.direccion_privada,
                pr.superficie_terreno_m2::text AS terreno,
