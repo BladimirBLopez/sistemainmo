@@ -5,6 +5,7 @@ import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
+import CrearContrato from "@/components/admin/CrearContrato";
 import BotonComprobante from "@/components/admin/BotonComprobante";
 
 export const dynamic = "force-dynamic";
@@ -167,6 +168,7 @@ export default async function DetalleVentaPage({ params }) {
 
               {venta.notas && <p className="text-sm text-slate-700">{venta.notas}</p>}
               {venta.estado !== "anulada" && <AnularVenta id={venta.id} />}
+              {venta.estado === "activa" && <CrearContrato ventaId={venta.id} />}
               {venta.motivo_anulacion && (
                 <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
                   Motivo de anulación: {venta.motivo_anulacion}
