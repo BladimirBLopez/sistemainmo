@@ -53,6 +53,7 @@ export async function POST(request) {
       { ok: true, id: String(pago.id), mensaje: "Pago registrado correctamente" },
       { status: 201 });
   } catch (e) {
+    if (e?.code === "PG009") return fallo("El pago supera el saldo pendiente de la cuota", 409, { campo: "monto" });
     if (e?.code === "PG001") return fallo("La venta no admite pagos", 409);
     if (e?.code === "PG002") return fallo("La moneda del pago no coincide con la venta", 409);
     if (e?.code === "PG003") return fallo("El pago supera el saldo de la venta", 409, { campo: "monto" });
