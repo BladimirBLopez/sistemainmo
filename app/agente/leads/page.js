@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
 import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { Phone, MessageCircle } from "lucide-react";
+import { EtiquetaEstado, PuntoPrioridad, AlertaSeguimiento, linkWhatsapp } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +40,7 @@ export default async function MisLeads({ searchParams }) {
       SELECT l.id, l.nombre_contacto, l.telefono, l.email,
         l.origen, l.estado, l.prioridad, l.tipo_operacion,
         l.tipo_inmueble, l.ciudad, l.zona, l.presupuesto_min,
-        l.presupuesto_max, l.moneda, l.actualizado_en,
+        l.presupuesto_max, l.moneda, l.actualizado_en, l.proximo_seguimiento_en,
         (SELECT COUNT(*)::int FROM public.lead_actividades la
           WHERE la.lead_id = l.id) AS actividades
       FROM public.leads l
@@ -125,35 +127,47 @@ export default async function MisLeads({ searchParams }) {
           </div>
 
           {leads.map(l => (
-            <article key={String(l.id)} className="py-5">
-              <div className="flex flex-wrap justify-between gap-3">
-                <div>
-                  <Link href={`/agente/leads/${l.id}`} className="font-bold text-brand-700 hover:underline">{l.nombre_contacto}</Link>
-                  <p className="mt-1 text-sm text-slate-500">
-                    {l.telefono}{l.email ? ` · ${l.email}` : ""}
+            <article key={String(l.id)} className="py-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link href={`/agente/leads/${l.id}`} className="text-base font-bold text-brand-700 hover:underline">
+                    {l.nombre_contacto}
+                  </Link>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <Phone size={14} /> {l.telefono}
+                    </span>
+                    {l.email ? <span>{l.email}</span> : null}
                   </p>
                   <p className="mt-2 text-sm text-slate-600">
                     {[l.tipo_operacion, l.tipo_inmueble, l.ciudad, l.zona]
-                      .filter(Boolean).join(" · ")}
+                      .filter(Boolean).join(" · ") || "Sin preferencias registradas"}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <span className="h-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                    {estados[l.estado] || l.estado}
-                  </span>
-                  <span className="h-fit rounded-full bg-slate-100 px-3 py-1 text-xs">
-                    {l.prioridad}
-                  </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <EtiquetaEstado estado={l.estado} />
+                  <PuntoPrioridad prioridad={l.prioridad} />
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
-                <span>Origen: {l.origen}</span>
-                <span>Actividades: {l.actividades}</span>
-                <span>Moneda: {l.moneda}</span>
-                {l.presupuesto_max != null && (
-                  <span>Presupuesto máximo: {l.presupuesto_max}</span>
-                )}
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <AlertaSeguimiento
+                  fecha={["ganado", "perdido", "pausado"].includes(l.estado) ? null : l.proximo_seguimiento_en}
+                />
+                {linkWhatsapp(l.telefono) ? (
+                  <a href={linkWhatsapp(l.telefono)} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
+                    <MessageCircle size={14} /> WhatsApp
+                  </a>
+                ) : null}
               </div>
+
+              <p className="mt-3 text-xs text-slate-400">
+                Origen: {l.origen} · Actividades: {l.actividades}
+                {l.presupuesto_min != null || l.presupuesto_max != null
+                  ? ` · Presupuesto: ${l.presupuesto_min ?? "—"} - ${l.presupuesto_max ?? "—"} ${l.moneda}`
+                  : ""}
+              </p>
             </article>
           ))}
 

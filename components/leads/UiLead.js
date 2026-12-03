@@ -89,3 +89,10 @@ export function AlertaSeguimiento({ fecha }) {
     </span>
   );
 }
+
+export function linkWhatsapp(tel, texto) {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.length === 8) d = "591" + d;
+  if (d.length < 11) return null;
+  return `https://wa.me/${d}` + (texto ? `?text=${encodeURIComponent(texto)}` : "");
+}
