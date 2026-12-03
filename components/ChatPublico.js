@@ -80,8 +80,9 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
   async function enviarLibre(e, extra) {
     if (e && e.preventDefault) e.preventDefault();
     const m = (extra?.texto || texto).trim();
-    const idSel = extra?.id ? String(extra.id) : elegida;
+    const idSel = extra?.id ? String(extra.id) : extra?.limpiar ? "" : elegida;
     if (extra?.id) setElegida(String(extra.id));
+    if (extra?.limpiar) setElegida("");
     if (!m || pensando) return;
     setPensando(true); setError("");
     const historial = charla.slice(-8).map(x => ({ rol: x.rol, texto: (String(x.texto || "") + (x.props?.length ? ` [Mostré: ${x.props.map(p => p.titulo).join(" | ")}]` : "")).slice(0, 400) }));
@@ -207,6 +208,9 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                   ))}
                   {pensando && <p className="mr-auto w-fit rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm italic text-slate-500 shadow-sm">escribiendo…</p>}
                 </div>
+                {elegida && (
+                  <button type="button" disabled={pensando} onClick={() => enviarLibre(null, { texto: "Quiero ver otras opciones", limpiar: true })} className="bg-[#f0f2f5] px-3 pt-2 text-left text-xs font-semibold text-[#00a884] disabled:opacity-50">Ver otras opciones</button>
+                )}
                 <form onSubmit={enviarLibre} className="flex items-center gap-2 bg-[#f0f2f5] p-2">
                   <input type="text" name="web" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={e => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", height: 0, width: 0, opacity: 0 }} />
                   <input className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder={pideTel ? "Tu número de WhatsApp" : pideNombre ? "Tu nombre" : "Escribe un mensaje"} aria-label="Tu mensaje" />

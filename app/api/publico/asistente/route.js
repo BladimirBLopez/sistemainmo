@@ -326,7 +326,8 @@ ${JSON.stringify({
     }
 
     let resultados = [];
-    if (cambio && (filtros.operacion || filtros.tipo || filtros.zona || filtros.max)) {
+    const pideVer = /\b(otras?|m[aá]s|ver)\b.*\b(opciones?|propiedades|inmuebles)\b/i.test(d.mensaje);
+    if (!interes && (cambio || pideVer) && (filtros.operacion || filtros.tipo || filtros.zona || filtros.max)) {
       const zona = filtros.zona === "cualquiera" ? "" : filtros.zona;
       const patron = `%${zona.replace(/[\\%_]/g, "\\$&")}%`;
       const op = filtros.operacion;
