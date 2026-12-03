@@ -111,13 +111,13 @@ export default function FormularioLead({
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <section hidden={!edicion} className="rounded-2xl bg-white p-5 shadow-sm">
         <h3 className="mb-4 font-bold text-slate-900">Clasificación comercial</h3>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm font-semibold">Origen del prospecto</label>
-            <select name="origen" defaultValue={lead?.origen || "otro"} className={clase}>
+            <select name="origen" defaultValue={lead?.origen || (modo === "agente" ? "oficina" : "otro")} className={clase}>
               <option value="portal">Portal inmobiliario</option>
               <option value="web">Página web</option>
               <option value="whatsapp">WhatsApp</option>
@@ -192,7 +192,7 @@ export default function FormularioLead({
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <section hidden={!edicion} className="rounded-2xl bg-white p-5 shadow-sm">
         <h3 className="mb-4 font-bold text-slate-900">Presupuesto estimado</h3>
 
         <div className="grid gap-4 sm:grid-cols-3">
