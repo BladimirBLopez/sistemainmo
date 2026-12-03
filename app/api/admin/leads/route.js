@@ -3,6 +3,8 @@ import { sql } from "@/lib/db";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { leerJsonLimitado } from "@/lib/autorizacion-agente";
 import { validarLead } from "@/lib/validacion-lead";
+import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
+import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -178,7 +180,7 @@ export async function POST(request) {
 
   const p = validacion.data;
 
-  const agenteId =
+  let agenteId =
     datos.agente_id == null || datos.agente_id === ""
       ? null
       : String(datos.agente_id);
@@ -236,6 +238,23 @@ export async function POST(request) {
           { status: 404 }
         );
       }
+    }
+
+    const existente = await buscarLeadAbierto(p.telefono);
+    if (existente) {
+      await sumarContactoRepetido(
+        existente.id,
+        `El administrador intentó registrarlo de nuevo: ${p.nombre_contacto}`
+      );
+      return NextResponse.json(
+        { error: "Ya existe un prospecto abierto con ese teléfono" },
+        { status: 409 }
+      );
+    }
+
+    if (!agenteId) {
+      const elegido = await elegirAgenteReparto();
+      agenteId = elegido ? String(elegido) : null;
     }
 
     const [lead] = await sql`
@@ -303,6 +322,12 @@ export async function POST(request) {
       )
       SELECT id FROM nuevo
     `;
+
+    try {
+      await programarPrimerContacto(lead.id, 1440);
+    } catch (e) {
+      console.error("No se pudo programar el primer contacto", e);
+    }
 
     return NextResponse.json({
       ok: true,
