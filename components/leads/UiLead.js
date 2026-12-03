@@ -96,3 +96,19 @@ export function linkWhatsapp(tel, texto) {
   if (d.length < 11) return null;
   return `https://wa.me/${d}` + (texto ? `?text=${encodeURIComponent(texto)}` : "");
 }
+
+export function franjaLead(estado, prioridad) {
+  if (prioridad === "urgente") return "border-l-red-500";
+  if (prioridad === "alta") return "border-l-amber-500";
+  const m = {
+    nuevo: "border-l-blue-400",
+    contactado: "border-l-sky-400",
+    calificado: "border-l-indigo-400",
+    visita_programada: "border-l-violet-500",
+    negociacion: "border-l-amber-400",
+    ganado: "border-l-emerald-500",
+    perdido: "border-l-red-300",
+    pausado: "border-l-slate-300"
+  };
+  return m[estado] || "border-l-slate-300";
+}
