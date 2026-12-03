@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Phone, MessageCircle } from "lucide-react";
+import { EtiquetaEstado, PuntoPrioridad, AvatarAgente, AlertaSeguimiento } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,12 @@ const estados = {
 };
 
 const prioridades = ["baja", "media", "alta", "urgente"];
+
+function linkWhatsapp(tel) {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.length === 8) d = "591" + d;
+  return d.length >= 11 ? `https://wa.me/${d}` : null;
+}
 
 export default async function LeadsPage({ searchParams }) {
   const store = await cookies();
@@ -175,12 +183,17 @@ export default async function LeadsPage({ searchParams }) {
           ) : (
             <div className="divide-y divide-slate-100">
               {leads.map(l => (
-                <article key={String(l.id)} className="py-5">
+                <article key={String(l.id)} className="py-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <Link href={`/admin/leads/${l.id}`} className="font-bold text-brand-700 hover:underline">{l.nombre_contacto}</Link>
-                      <p className="mt-1 text-sm text-slate-500">
-                        {l.telefono}{l.email ? ` · ${l.email}` : ""}
+                    <div className="min-w-0">
+                      <Link href={`/admin/leads/${l.id}`} className="text-base font-bold text-brand-700 hover:underline">
+                        {l.nombre_contacto}
+                      </Link>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                        <span className="inline-flex items-center gap-1">
+                          <Phone size={14} /> {l.telefono}
+                        </span>
+                        {l.email ? <span>{l.email}</span> : null}
                       </p>
                       <p className="mt-2 text-sm text-slate-600">
                         {[l.tipo_operacion, l.tipo_inmueble, l.ciudad, l.zona]
@@ -188,31 +201,33 @@ export default async function LeadsPage({ searchParams }) {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                        {estados[l.estado] || l.estado}
-                      </span>
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        l.prioridad === "urgente" ? "bg-red-50 text-red-700" :
-                        l.prioridad === "alta" ? "bg-orange-50 text-orange-700" :
-                        "bg-slate-100 text-slate-600"
-                      }`}>
-                        {l.prioridad}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <EtiquetaEstado estado={l.estado} />
+                      <PuntoPrioridad prioridad={l.prioridad} />
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
-                    <span>Responsable: {l.agente_nombre || "Sin asignar"}</span>
-                    <span>Origen: {l.origen}</span>
-                    <span>Actividades: {l.actividades}</span>
-                    <span>Moneda: {l.moneda}</span>
-                    {l.presupuesto_min != null || l.presupuesto_max != null ? (
-                      <span>
-                        Presupuesto: {l.presupuesto_min ?? "—"} - {l.presupuesto_max ?? "—"}
-                      </span>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <AvatarAgente nombre={l.agente_nombre} />
+                      <AlertaSeguimiento
+                        fecha={["ganado", "perdido", "pausado"].includes(l.estado) ? null : l.proximo_seguimiento_en}
+                      />
+                    </div>
+                    {linkWhatsapp(l.telefono) ? (
+                      <a href={linkWhatsapp(l.telefono)} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
+                        <MessageCircle size={14} /> WhatsApp
+                      </a>
                     ) : null}
                   </div>
+
+                  <p className="mt-3 text-xs text-slate-400">
+                    Origen: {l.origen} · Actividades: {l.actividades}
+                    {l.presupuesto_min != null || l.presupuesto_max != null
+                      ? ` · Presupuesto: ${l.presupuesto_min ?? "—"} - ${l.presupuesto_max ?? "—"} ${l.moneda}`
+                      : ""}
+                  </p>
                 </article>
               ))}
             </div>
