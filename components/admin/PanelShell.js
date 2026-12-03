@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard } from "react-icons/fi";
 import MenuAdmin from "./MenuAdmin";
 import BotonSalir from "./BotonSalir";
+import Campanita from "@/components/Campanita";
 
 const TITULOS = {
   propiedades: "Inmuebles",
@@ -114,6 +115,7 @@ export default function PanelShell({ children }) {
           </div>
 
         <div className="flex items-center gap-3">
+            <Campanita tipo="admin" className="text-white lg:text-slate-600" />
             <p suppressHydrationWarning className="hidden text-sm text-brand-200 first-letter:uppercase md:block lg:text-slate-500">
               {new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "America/La_Paz" })}
             </p>

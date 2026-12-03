@@ -14,6 +14,7 @@ import {
   FiBriefcase
 } from "react-icons/fi";
 import BotonSalir from "./BotonSalir";
+import Campanita from "@/components/Campanita";
 
 const enlaces = [
   { nombre: "Dashboard", href: "/agente", Icono: FiGrid },
@@ -143,6 +144,7 @@ export default function PanelShellAgente({ children }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <Campanita tipo="agente" className="text-slate-600" />
             <span className="hidden text-xs font-medium text-slate-500 sm:block">
               Área comercial
             </span>
