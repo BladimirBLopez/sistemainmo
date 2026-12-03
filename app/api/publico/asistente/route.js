@@ -4,6 +4,8 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { sql } from "@/lib/db";
 import { hashIp, reservarMensajeIA } from "@/lib/asistente-limites";
+import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
+import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +14,8 @@ const MODELO = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MODELOS = [MODELO];
 const TIPOS = ["Casa", "Departamento", "Terreno", "Local comercial", "Oficina", "Galpon", "Quinta", "Otro"];
 const OPS = ["venta", "alquiler", "anticretico"];
-const LEADS_POR_HORA = 5;
+const LEADS_POR_HORA = 15;
+const MINUTOS_PRIMER_CONTACTO = 30;
 const TEL = /^\+?[0-9\s().-]{7,25}$/;
 
 const entrada = z.object({
@@ -245,7 +248,7 @@ ${JSON.stringify({
     if (quiereContacto) {
       try {
         const hash = createHash("sha256")
-          .update(`${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
+          .update(`chat|${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
           .digest("hex");
         const [lm] = await sql`
           INSERT INTO public.lead_captacion_limites AS l
@@ -259,7 +262,11 @@ ${JSON.stringify({
             actualizado_en = NOW()
           RETURNING intentos
         `;
-        if (Number(lm.intentos) <= LEADS_POR_HORA) {
+        const existente = Number(lm.intentos) <= LEADS_POR_HORA ? await buscarLeadAbierto(telefono) : null;
+        if (existente) {
+          await sumarContactoRepetido(existente.id, `Chat IA: ${String(g.resumen || "").trim().slice(0, 600)}`);
+          lead_creado = true;
+        } else if (Number(lm.intentos) <= LEADS_POR_HORA) {
           const partes = [
             filtros.operacion && `Operación: ${filtros.operacion}`,
             filtros.tipo && `Inmueble: ${filtros.tipo}`,
@@ -269,7 +276,7 @@ ${JSON.stringify({
           ].filter(Boolean);
           const mensaje = ["Consulta desde el chat IA de la web", ...partes].join(" | ").slice(0, 1000);
           const maxNum = filtros.max ? Number(filtros.max) : null;
-          await sql`
+          const [nuevoLead] = await sql`
             INSERT INTO public.leads (
               propiedad_id, agente_id, nombre_contacto, telefono,
               origen, origen_detalle, estado, prioridad,
@@ -290,8 +297,24 @@ ${JSON.stringify({
               ${maxNum}, ${filtros.moneda}, ${mensaje},
               'sistema', 'chat-web'
             )
+          RETURNING id, agente_id
           `;
           lead_creado = true;
+          try {
+            if (!nuevoLead.agente_id) {
+              const agenteId = await elegirAgenteReparto();
+              if (agenteId) {
+                await sql`
+                  UPDATE public.leads
+                  SET agente_id = ${agenteId}, actualizado_en = NOW()
+                  WHERE id = ${nuevoLead.id}
+                `;
+              }
+            }
+            await programarPrimerContacto(nuevoLead.id, MINUTOS_PRIMER_CONTACTO);
+          } catch (e2) {
+            console.error("asistente post-alta", e2?.message);
+          }
         }
       } catch (e) {
         console.error("asistente lead", e?.code, e?.constraint, e?.message);
