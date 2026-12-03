@@ -154,6 +154,16 @@ export async function PATCH(request, { params }) {
                 AND u.completado_en IS NOT NULL
             ) c
           ),
+          estado = CASE
+            WHEN u.tipo = 'visita' AND u.estado = 'pendiente'
+              AND l.estado IN ('nuevo', 'contactado', 'calificado')
+              THEN 'visita_programada'
+            WHEN u.estado = 'completada'
+              AND u.tipo IN ('llamada', 'whatsapp', 'correo', 'reunion', 'visita')
+              AND l.estado = 'nuevo'
+              THEN 'contactado'
+            ELSE l.estado
+          END,
           actualizado_en = NOW()
         FROM actualizada u
         WHERE l.id = u.lead_id

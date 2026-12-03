@@ -154,6 +154,16 @@ export async function POST(request, { params }) {
               THEN COALESCE(n.completado_en, NOW())
             ELSE l.ultimo_contacto_en
           END,
+          estado = CASE
+            WHEN n.tipo = 'visita' AND n.estado = 'pendiente'
+              AND l.estado IN ('nuevo', 'contactado', 'calificado')
+              THEN 'visita_programada'
+            WHEN n.estado = 'completada'
+              AND n.tipo IN ('llamada', 'whatsapp', 'correo', 'reunion', 'visita')
+              AND l.estado = 'nuevo'
+              THEN 'contactado'
+            ELSE l.estado
+          END,
           actualizado_en = NOW()
         FROM nueva n
         WHERE l.id = n.lead_id
