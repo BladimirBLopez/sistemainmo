@@ -14,6 +14,7 @@ const PRESUPUESTOS = {
 };
 
 const num = n => Number(n).toLocaleString("es-BO");
+const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
 export default function ChatPublico({ propiedadId = null, titulo = "" }) {
@@ -84,7 +85,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     if (!m || pensando) return;
     setPensando(true); setError("");
     const historial = charla.slice(-8).map(x => ({ rol: x.rol, texto: (String(x.texto || "") + (x.props?.length ? ` [Mostré: ${x.props.map(p => p.titulo).join(" | ")}]` : "")).slice(0, 400) }));
-    setCharla(c => [...c, { rol: "usuario", texto: m }]);
+    setCharla(c => [...c, { rol: "usuario", texto: m, hora: horaAhora() }]);
     setTexto("");
     try {
       const r = await fetch("/api/publico/asistente", {
@@ -101,7 +102,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
         setCharla(c => [...c, { rol: "asistente", texto: `Disculpa, tuve un problema técnico${j.codigo ? ` (código ${j.codigo})` : ""}. Intenta de nuevo en un momento o escríbenos por WhatsApp.`, props: [] }]);
         setPensando(false); return;
       }
-      setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "", props: j.resultados || [] }]);
+      setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "", props: j.resultados || [], hora: horaAhora() }]);
       if (j.filtros) setF(prev => ({ ...prev, ...j.filtros }));
       if (j.contacto) setContacto(j.contacto);
       if (j.lead_creado) { setRegistrado(true); setElegida(""); }
@@ -141,6 +142,9 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     setEnviando(false);
   }
 
+  const ultimoBot = [...charla].reverse().find(x => x.rol === "asistente")?.texto.toLowerCase() || "";
+  const pideTel = !contacto.telefono && /whatsapp|n[uú]mero|tel[eé]fono/.test(ultimoBot);
+  const pideNombre = !pideTel && !contacto.nombre && ultimoBot.includes("nombre");
   const op = f.operacion === "alquiler" ? "alquiler" : "venta";
   const boton = "w-full rounded-xl border border-brand-200 bg-white px-4 py-2.5 text-left text-sm font-medium text-brand-800 transition hover:bg-brand-50";
 
@@ -158,10 +162,10 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
 
       {abierto && (
         <div className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-96 sm:rounded-2xl">
-          <header className="flex items-center justify-between bg-brand-950 px-4 py-3 text-white">
-            <div className="leading-tight">
-              <p className="font-display font-bold">Asistente inmobiliario</p>
-              <p className="text-xs text-brand-300">Te ayudo a encontrar tu inmueble</p>
+          <header className="flex items-center gap-3 bg-[#075e54] px-3 py-3 text-white"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a24b] text-xs font-bold text-[#1a0505]">BM</div>
+            <div className="flex-1 leading-tight">
+              <p className="text-sm font-semibold leading-tight">Asistente inmobiliario</p>
+              <p className="text-[11px] leading-tight text-white/70">{pensando ? "escribiendo..." : "en línea"}</p>
             </div>
             <button onClick={() => setAbierto(false)} aria-label="Cerrar chat" className="rounded-lg p-1.5 hover:bg-white/10">
               <FiX size={20} />
@@ -181,7 +185,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                     <div key={i} className="space-y-2">
                       <p className={m.rol === "usuario"
                         ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-sm text-slate-800 shadow-sm"
-                        : "mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm"}>{m.texto}</p>
+                        : "mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm"}>{m.texto}{m.hora && <span className="mt-0.5 block text-right text-[10px] text-slate-500">{m.hora}</span>}</p>
                       {(m.props || []).map(p => (
                         <div key={p.id} className="mr-auto w-[92%] max-w-[300px] overflow-hidden rounded-2xl rounded-tl-sm bg-white shadow-sm">
                           <div className="relative h-32 w-full bg-slate-100">
@@ -205,7 +209,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                 </div>
                 <form onSubmit={enviarLibre} className="flex items-center gap-2 bg-[#f0f2f5] p-2">
                   <input type="text" name="web" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={e => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", height: 0, width: 0, opacity: 0 }} />
-                  <input className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder="Escribe un mensaje" aria-label="Tu mensaje" />
+                  <input className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder={pideTel ? "Tu número de WhatsApp" : pideNombre ? "Tu nombre" : "Escribe un mensaje"} aria-label="Tu mensaje" />
                   <button disabled={pensando} aria-label="Enviar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white disabled:opacity-50"><FiSend /></button>
                 </form>
                 <p className="bg-[#f0f2f5] px-3 pb-2 text-[11px] leading-tight text-slate-500">
