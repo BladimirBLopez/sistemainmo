@@ -216,7 +216,7 @@ ${JSON.stringify({
       g = JSON.parse(resp.text?.trim() || "");
     } catch (e) {
       console.error("asistente gemini", MODELO, e?.status || "", String(e?.message || e).slice(0, 300));
-      return salir({ error: "El asistente no respondió.", respaldo: true }, 503);
+      return salir({ error: "El asistente no respondió.", respaldo: true, codigo: String(e?.status || "") }, 503);
     }
 
     const zg = String(g.zona || "").trim();

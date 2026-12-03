@@ -97,12 +97,15 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
         })
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || j.respaldo) { setPaso("operacion"); setPensando(false); return; }
+      if (!r.ok || j.respaldo) {
+        setCharla(c => [...c, { rol: "asistente", texto: `Disculpa, tuve un problema técnico${j.codigo ? ` (código ${j.codigo})` : ""}. Intenta de nuevo en un momento o escríbenos por WhatsApp.`, props: [] }]);
+        setPensando(false); return;
+      }
       setCharla(c => [...c, { rol: "asistente", texto: j.respuesta || "", props: j.resultados || [] }]);
       if (j.filtros) setF(prev => ({ ...prev, ...j.filtros }));
       if (j.contacto) setContacto(j.contacto);
       if (j.lead_creado) { setRegistrado(true); setElegida(""); }
-    } catch { setPaso("operacion"); }
+    } catch { setCharla(c => [...c, { rol: "asistente", texto: "Disculpa, se cortó la conexión. Intenta de nuevo o escríbenos por WhatsApp.", props: [] }]); }
     setPensando(false);
   }
 
