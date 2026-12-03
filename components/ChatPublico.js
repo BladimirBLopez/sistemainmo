@@ -161,7 +161,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
       )}
 
       {abierto && (
-        <div className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-96 sm:rounded-2xl">
+        <div className="fixed bottom-4 right-[5vw] z-50 flex max-h-[80vh] w-[90vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-[#d1d7db] bg-white shadow-2xl sm:bottom-6 sm:right-6">
           <header className="flex items-center gap-3 bg-[#075e54] px-3 py-3 text-white"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a24b] text-xs font-bold text-[#1a0505]">BM</div>
             <div className="flex-1 leading-tight">
               <p className="text-sm font-semibold leading-tight">Asistente inmobiliario</p>
@@ -175,7 +175,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
           <div className={paso === "libre" ? "overflow-hidden" : "space-y-3 overflow-y-auto p-4"}>
             {paso === "libre" && (
               <div className="flex flex-col">
-                <div ref={listaChat} className="h-[60vh] space-y-2 overflow-y-auto bg-[#efeae2] p-3 sm:h-96">
+                <div ref={listaChat} className="h-[50vh] space-y-2 overflow-y-auto bg-[#e5ddd5] p-3 sm:h-96" style={{ backgroundImage: "radial-gradient(circle at 15% 20%, rgba(0,0,0,0.035) 1.5px, transparent 1.5px), radial-gradient(circle at 55% 65%, rgba(0,0,0,0.035) 1.5px, transparent 1.5px)", backgroundSize: "60px 60px, 80px 80px" }}>
                   <p className="mr-auto w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-800 shadow-sm">
                     {propiedadId
                       ? `¡Hola! 👋 Veo que te interesa "${titulo}". ¿Quieres saber algo o que un asesor te contacte?`
