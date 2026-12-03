@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { z } from "zod";
 import { sql } from "@/lib/db";
+import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,6 +87,16 @@ export async function POST(request) {
     ].filter(Boolean);
     const mensaje = ["Consulta desde el chat de la web", ...partes].join(" | ").slice(0, 1000);
     const pid = d.propiedad_id || null;
+
+    // Si ya hay un lead abierto con este teléfono, se suma una nota y no se crea otro.
+    const existente = await buscarLeadAbierto(d.telefono);
+    if (existente) {
+      await sumarContactoRepetido(
+        existente.id,
+        pid ? `${mensaje} | Propiedad id: ${pid}` : mensaje
+      );
+      return NextResponse.json({ ok: true, id: String(existente.id) }, { status: 201 });
+    }
 
     const [lead] = await sql`
       INSERT INTO public.leads (
