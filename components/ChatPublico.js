@@ -212,9 +212,6 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
                   <input className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder={pideTel ? "Tu número de WhatsApp" : pideNombre ? "Tu nombre" : "Escribe un mensaje"} aria-label="Tu mensaje" />
                   <button disabled={pensando} aria-label="Enviar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white disabled:opacity-50"><FiSend /></button>
                 </form>
-                <p className="bg-[#f0f2f5] px-3 pb-2 text-[11px] leading-tight text-slate-500">
-                  Tu mensaje se procesa con IA de Google. Tus datos solo se usan para que un asesor te contacte. <a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline">Prefiero WhatsApp</a>
-                </p>
               </div>
             )}
 
