@@ -3,11 +3,13 @@ import { createHash } from "crypto";
 import { z } from "zod";
 import { sql } from "@/lib/db";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
+import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const LIMITE_POR_HORA = 5;
+const LIMITE_POR_HORA = 15;
+const MINUTOS_PRIMER_CONTACTO = 30;
 
 const esquema = z.object({
   nombre: z.string().trim().min(2).max(150),
@@ -119,11 +121,29 @@ export async function POST(request) {
         ${d.presupuesto_max ?? null}, ${d.moneda || "USD"}, ${mensaje},
         'sistema', 'chat-web'
       )
-      RETURNING id
+      RETURNING id, agente_id
     `;
 
+    // Reparto y tarea de primer contacto: si fallan, el lead ya quedó guardado.
+    try {
+      if (!lead.agente_id) {
+        const agenteId = await elegirAgenteReparto();
+        if (agenteId) {
+          await sql`
+            UPDATE public.leads
+            SET agente_id = ${agenteId}, actualizado_en = NOW()
+            WHERE id = ${lead.id}
+          `;
+        }
+      }
+      await programarPrimerContacto(lead.id, MINUTOS_PRIMER_CONTACTO);
+    } catch (e) {
+      console.error("publico/lead post-alta:", e);
+    }
+
     return NextResponse.json({ ok: true, id: String(lead.id) }, { status: 201 });
-  } catch {
+  } catch (e) {
+    console.error("publico/lead:", e);
     return NextResponse.json({ error: "No se pudo enviar. Intenta de nuevo." }, { status: 500 });
   }
 }
