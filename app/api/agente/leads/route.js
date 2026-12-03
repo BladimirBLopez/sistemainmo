@@ -7,6 +7,8 @@ import {
   leerJsonLimitado
 } from "@/lib/autorizacion-agente";
 import { validarLead } from "@/lib/validacion-lead";
+import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
+import { programarPrimerContacto } from "@/lib/leads-alta";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -188,6 +190,18 @@ export async function POST(request) {
       );
     }
 
+    const existente = await buscarLeadAbierto(p.telefono);
+    if (existente) {
+      await sumarContactoRepetido(
+        existente.id,
+        `Un agente intentó registrarlo de nuevo: ${p.nombre_contacto}`
+      );
+      return NextResponse.json(
+        { error: "Ya existe un prospecto abierto con ese teléfono" },
+        { status: 409 }
+      );
+    }
+
     const [lead] = await sql`
       WITH nuevo AS (
         INSERT INTO public.leads (
@@ -259,6 +273,12 @@ export async function POST(request) {
       )
       SELECT id FROM nuevo
     `;
+
+    try {
+      await programarPrimerContacto(lead.id, 1440);
+    } catch (e) {
+      console.error("No se pudo programar el primer contacto", e);
+    }
 
     return NextResponse.json({
       ok: true,
