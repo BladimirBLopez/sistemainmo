@@ -117,6 +117,39 @@ export async function POST(request, { params }) {
     );
   }
 
+  if (tipo === "visita" && estado === "pendiente") {
+    if (programado.getTime() < Date.now() - 5 * 60 * 1000) {
+      return NextResponse.json(
+        { error: "La visita no puede ser en una fecha pasada" },
+        { status: 400 }
+      );
+    }
+    try {
+      const fechaIso = programado.toISOString();
+      const [choque] = await sql`
+        SELECT 1
+        FROM public.lead_actividades v
+        JOIN public.leads lv ON lv.id = v.lead_id
+        WHERE lv.agente_id = (SELECT agente_id FROM public.leads WHERE id = ${id})
+          AND v.tipo = 'visita' AND v.estado = 'pendiente'
+          AND v.programado_en > ${fechaIso}::timestamptz - INTERVAL '60 minutes'
+          AND v.programado_en < ${fechaIso}::timestamptz + INTERVAL '60 minutes'
+        LIMIT 1
+      `;
+      if (choque) {
+        return NextResponse.json(
+          { error: "El agente ya tiene otra visita a esa hora (margen de 60 min)" },
+          { status: 409 }
+        );
+      }
+    } catch {
+      return NextResponse.json(
+        { error: "No se pudo validar el horario" },
+        { status: 503 }
+      );
+    }
+  }
+
   try {
     const [actividad] = await sql`
       WITH nueva AS (
