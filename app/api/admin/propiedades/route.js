@@ -143,6 +143,8 @@ export async function POST(request) {
     );
   }
 
+  if (datos.proyecto_id === undefined) datos.proyecto_id = "";
+
   const validacion = validarPropiedad.safeParse(datos);
 
   if (!validacion.success) {
