@@ -32,12 +32,12 @@ const estados = {
 };
 
 const colores = {
-  borrador: "bg-slate-100 text-slate-600",
-  programada: "bg-brand-100 text-brand-700",
-  activa: "bg-emerald-100 text-emerald-700",
-  pausada: "bg-amber-100 text-amber-700",
-  finalizada: "bg-slate-200 text-slate-700",
-  cancelada: "bg-red-100 text-red-700"
+  borrador: "badge-neutral",
+  programada: "badge-brand",
+  activa: "badge-ok",
+  pausada: "badge-warn",
+  finalizada: "badge-neutral",
+  cancelada: "badge-bad"
 };
 
 export default async function MarketingPage() {
@@ -150,15 +150,15 @@ export default async function MarketingPage() {
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="animate-entrada mx-auto max-w-7xl space-y-6">
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-brand-600">
                 Marketing empresarial
               </p>
-              <h2 className="mt-2 text-2xl font-black text-slate-900">
+              <h2 className="page-title mt-2">
                 Centro de Marketing
               </h2>
               <p className="mt-2 text-sm text-slate-500">
@@ -167,27 +167,27 @@ export default async function MarketingPage() {
             </div>
 
             <Link href="/admin/marketing/nueva"
-              className="btn-primary px-5 py-3">
+              className="btn-primary">
               + Nueva campaña
             </Link>
 
             <Link href="/admin/marketing/calendario"
-              className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">
+              className="btn-ghost">
               Calendario editorial
             </Link>
 
             <Link href="/admin/marketing/contenidos"
-              className="rounded-xl border border-brand-200 bg-brand-50 px-5 py-3 text-sm font-semibold text-brand-700">
+              className="btn-ghost">
               Gestionar contenidos
             </Link>
 
             <Link href="/admin/marketing/gastos"
-              className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">
+              className="btn-ghost">
               Controlar gastos
             </Link>
 
             <Link href="/admin/leads"
-              className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
+              className="btn-gold">
               Ver leads del CRM
             </Link>
           </div>
@@ -196,12 +196,12 @@ export default async function MarketingPage() {
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {indicadores.map(item => (
             <article key={item.nombre}
-              className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">{item.nombre}</p>
-              <p className={`mt-3 text-3xl font-black ${item.color}`}>
+              className="card">
+              <p className="kpi-label">{item.nombre}</p>
+              <p className={`mt-3 font-display text-3xl font-bold ${item.color}`}>
                 {formatoNumero(item.valor)}
               </p>
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="kpi-detalle">
                 {item.detalle}
               </p>
             </article>
@@ -209,7 +209,7 @@ export default async function MarketingPage() {
         </section>
 
         <section className="grid gap-4 lg:grid-cols-2">
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
+          <article className="card">
             <h3 className="font-bold text-slate-900">
               Presupuesto planificado
             </h3>
@@ -233,7 +233,7 @@ export default async function MarketingPage() {
             </div>
           </article>
 
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
+          <article className="card">
             <h3 className="font-bold text-slate-900">
               Gastos de marketing
             </h3>
@@ -258,7 +258,7 @@ export default async function MarketingPage() {
           </article>
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div>
             <h3 className="font-bold text-slate-900">
               Rendimiento publicitario
@@ -286,7 +286,7 @@ export default async function MarketingPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="font-bold text-slate-900">
@@ -302,7 +302,7 @@ export default async function MarketingPage() {
           </div>
 
           {recientes.length === 0 ? (
-            <div className="mt-5 rounded-xl bg-slate-50 p-8 text-center">
+            <div className="vacio mt-5">
               <p className="font-semibold text-slate-700">
                 Todavía no hay campañas.
               </p>
@@ -333,8 +333,8 @@ export default async function MarketingPage() {
                       {campana.moneda === "BOB" ? "Bs " : "USD "}
                       {formatoDinero(campana.presupuesto)}
                     </strong>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      colores[campana.estado] || "bg-slate-100 text-slate-600"
+                    <span className={`${
+                      colores[campana.estado] || "badge-neutral"
                     }`}>
                       {estados[campana.estado] || campana.estado}
                     </span>
