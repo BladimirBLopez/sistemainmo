@@ -158,6 +158,22 @@ export async function PATCH(request, { params }) {
             WHEN u.tipo = 'visita' AND u.estado = 'pendiente'
               AND l.estado IN ('nuevo', 'contactado', 'calificado')
               THEN 'visita_programada'
+            WHEN u.tipo = 'visita' AND u.estado = 'cancelada'
+              AND l.estado = 'visita_programada'
+              AND NOT EXISTS (
+                SELECT 1 FROM public.lead_actividades v
+                WHERE v.lead_id = l.id AND v.id <> u.id
+                  AND v.tipo = 'visita' AND v.estado = 'pendiente'
+              )
+              THEN 'calificado'
+            WHEN u.tipo = 'visita' AND u.estado = 'completada'
+              AND l.estado = 'visita_programada'
+              AND NOT EXISTS (
+                SELECT 1 FROM public.lead_actividades v
+                WHERE v.lead_id = l.id AND v.id <> u.id
+                  AND v.tipo = 'visita' AND v.estado = 'pendiente'
+              )
+              THEN 'negociacion'
             WHEN u.estado = 'completada'
               AND u.tipo IN ('llamada', 'whatsapp', 'correo', 'reunion', 'visita')
               AND l.estado = 'nuevo'
