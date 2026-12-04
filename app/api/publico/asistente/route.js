@@ -5,6 +5,7 @@ import { z } from "zod";
 import { sql } from "@/lib/db";
 import { hashIp, reservarMensajeIA } from "@/lib/asistente-limites";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
+import { avisar } from "@/lib/notificaciones";
 import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
 
 export const runtime = "nodejs";
@@ -265,6 +266,9 @@ ${JSON.stringify({
         const existente = Number(lm.intentos) <= LEADS_POR_HORA ? await buscarLeadAbierto(telefono) : null;
         if (existente) {
           await sumarContactoRepetido(existente.id, `Chat IA: ${String(g.resumen || "").trim().slice(0, 600)}`);
+      if (existente.agente_id) {
+        await avisar(`agente:${existente.agente_id}`, "lead_repetido", "Un prospecto tuyo volvió a escribir. Respóndele pronto.", existente.id);
+      }
           lead_creado = true;
         } else if (Number(lm.intentos) <= LEADS_POR_HORA) {
           const partes = [

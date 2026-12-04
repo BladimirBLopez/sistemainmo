@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { z } from "zod";
 import { sql } from "@/lib/db";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
+import { avisar } from "@/lib/notificaciones";
 import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
 
 export const runtime = "nodejs";
@@ -97,6 +98,9 @@ export async function POST(request) {
         existente.id,
         pid ? `${mensaje} | Propiedad id: ${pid}` : mensaje
       );
+      if (existente.agente_id) {
+        await avisar(`agente:${existente.agente_id}`, "lead_repetido", "Un prospecto tuyo volvió a escribir. Respóndele pronto.", existente.id);
+      }
       return NextResponse.json({ ok: true, id: String(existente.id) }, { status: 201 });
     }
 
