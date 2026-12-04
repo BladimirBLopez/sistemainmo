@@ -11,9 +11,9 @@ const estados = {
 };
 
 const colores = {
-  pendiente: "bg-amber-100 text-amber-800",
-  completada: "bg-green-100 text-green-800",
-  cancelada: "bg-slate-200 text-slate-600"
+  pendiente: "badge-warn",
+  completada: "badge-ok",
+  cancelada: "badge-neutral"
 };
 
 const diasSemana = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -136,28 +136,28 @@ export default function AgendaVisitas({
       <form
         method="GET"
         action={esAdmin ? "/admin/visitas" : "/agente/visitas"}
-        className="flex flex-wrap items-end gap-3 rounded-2xl bg-white p-5 shadow-sm"
+        className="card flex flex-wrap items-end gap-3"
       >
         <label className="flex-1 min-w-36">
-          <span className="mb-2 block text-xs font-semibold text-slate-500">
+          <span className="label">
             MES
           </span>
           <input
             type="month"
             name="mes"
             defaultValue={mes}
-            className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+            className="input"
           />
         </label>
 
         <label className="flex-1 min-w-36">
-          <span className="mb-2 block text-xs font-semibold text-slate-500">
+          <span className="label">
             ESTADO
           </span>
           <select
             name="estado"
             defaultValue={estado}
-            className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+            className="input"
           >
             <option value="">Todos</option>
             <option value="pendiente">Pendientes</option>
@@ -168,13 +168,13 @@ export default function AgendaVisitas({
 
         {esAdmin && (
           <label className="flex-1 min-w-40">
-            <span className="mb-2 block text-xs font-semibold text-slate-500">
+            <span className="label">
               AGENTE
             </span>
             <select
               name="agente"
               defaultValue={agenteSeleccionado}
-              className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+              className="input"
             >
               <option value="">Todos los agentes</option>
               {agentes.map(a => (
@@ -188,14 +188,14 @@ export default function AgendaVisitas({
 
         <button
           type="submit"
-          className="rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white"
+          className="btn-primary"
         >
           Filtrar
         </button>
 
         <Link
           href={esAdmin ? "/admin/visitas" : "/agente/visitas"}
-          className="rounded-xl border px-5 py-3 text-sm font-semibold text-slate-600"
+          className="btn-ghost"
         >
           Limpiar
         </Link>
@@ -208,26 +208,26 @@ export default function AgendaVisitas({
           ["Completadas", completadas, "bg-green-50"],
           ["Canceladas", canceladas, "bg-slate-100"]
         ].map(([nombre, cantidad, fondo]) => (
-          <div key={nombre} className={`${fondo} rounded-2xl p-4`}>
-            <p className="text-xs font-medium text-slate-500">{nombre}</p>
-            <p className="mt-2 text-3xl font-bold text-slate-900">
+          <div key={nombre} className="card">
+            <p className="kpi-label">{nombre}</p>
+            <p className="kpi-valor mt-2">
               {cantidad}
             </p>
           </div>
         ))}
       </div>
 
-      <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+      <section className="card">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold capitalize text-slate-900">
+            <h2 className="font-display text-xl font-bold capitalize text-slate-900">
               {nombreMes}
             </h2>
             <p className="text-sm text-slate-500">
               Calendario de visitas comerciales
             </p>
           </div>
-          <span className="rounded-full bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700">
+          <span className="badge-brand">
             {visitas.length} visitas
           </span>
         </div>
@@ -289,8 +289,8 @@ export default function AgendaVisitas({
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-slate-900">
+      <section className="card">
+        <h2 className="section-title">
           Listado de visitas
         </h2>
 
@@ -307,7 +307,7 @@ export default function AgendaVisitas({
         )}
 
         {!visitas.length ? (
-          <p className="py-10 text-center text-sm text-slate-500">
+          <p className="vacio mt-4">
             No hay visitas programadas para los filtros seleccionados.
           </p>
         ) : (
@@ -348,7 +348,7 @@ export default function AgendaVisitas({
                     )}
                   </div>
 
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${colores[v.estado]}`}>
+                  <span className={colores[v.estado] || "badge-neutral"}>
                     {estados[v.estado]}
                   </span>
                 </div>
@@ -356,7 +356,7 @@ export default function AgendaVisitas({
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link
                     href={`${ruta}/${v.lead_id}`}
-                    className="rounded-lg border border-brand-200 px-3 py-2 text-xs font-semibold text-brand-700"
+                    className="btn-ghost btn-sm"
                   >
                     Ver ficha del lead
                   </Link>
@@ -367,7 +367,7 @@ export default function AgendaVisitas({
                         type="button"
                         disabled={actualizando !== ""}
                         onClick={() => cambiarEstado(v, "completada")}
-                        className="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                        className="btn-primary btn-sm disabled:opacity-50"
                       >
                         Completar
                       </button>
@@ -375,7 +375,7 @@ export default function AgendaVisitas({
                         type="button"
                         disabled={actualizando !== ""}
                         onClick={() => cambiarEstado(v, "cancelada")}
-                        className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"
+                        className="btn-danger btn-sm disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -385,7 +385,7 @@ export default function AgendaVisitas({
                       type="button"
                       disabled={actualizando !== ""}
                       onClick={() => cambiarEstado(v, "pendiente")}
-                      className="rounded-lg border border-brand-200 px-3 py-2 text-xs font-semibold text-brand-700 disabled:opacity-50"
+                      className="btn-ghost btn-sm disabled:opacity-50"
                     >
                       Reabrir visita
                     </button>

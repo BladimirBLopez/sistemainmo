@@ -92,15 +92,15 @@ export default async function AgendaAdmin({ searchParams }) {
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-7xl space-y-5">
+      <div className="animate-entrada mx-auto max-w-7xl space-y-5">
         <div>
           <Link href="/admin" className="text-sm font-semibold text-brand-600">
             ← Panel administrativo
           </Link>
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">
+          <h1 className="page-title mt-3">
             Agenda comercial
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="page-sub">
             Control general de visitas y actividades comerciales.
           </p>
         </div>
