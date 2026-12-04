@@ -307,13 +307,13 @@ export default async function PropiedadesPage({ searchParams }) {
               </span>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {propiedades.map((propiedad) => (
                 <TarjetaInteractiva
                   key={String(propiedad.id)}
                   id={String(propiedad.id)}
                   titulo={propiedad.titulo}
-                  className="block h-full rounded-2xl"
+                  className="block h-full min-w-0 rounded-2xl"
                   abiertaInicial={ficha === String(propiedad.id)}
                   paramUrl="ficha"
                 >
