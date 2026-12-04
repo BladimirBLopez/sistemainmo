@@ -47,18 +47,23 @@ export default async function ContratosPage() {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-6xl space-y-4">
-        <h1 className="text-xl font-bold">Contratos</h1>
-        {fallo && <p className="card">No se pudieron cargar los contratos.</p>}
-        {!fallo && filas.length === 0 && <p className="card">Aún no hay contratos.</p>}
+        <div className="page-head">
+          <div>
+            <h2 className="page-title">Contratos</h2>
+            <p className="page-sub">Contratos de reserva, promesas, compraventas y adendas.</p>
+          </div>
+        </div>
+        {fallo && <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">No se pudieron cargar los contratos.</p>}
+        {!fallo && filas.length === 0 && <div className="vacio">Aún no hay contratos.</div>}
         {filas.map(f => (
-          <Link key={f.id} href={`/admin/contratos/${f.id}`} className="card block space-y-1">
+          <Link key={f.id} href={`/admin/contratos/${f.id}`} className="card block space-y-1 transition hover:shadow-lift">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">{f.codigo}</span>
-              <span className={badges[f.estado]}>{estados[f.estado]}</span>
+              <span className="font-display font-bold text-slate-900">{f.codigo}</span>
+              <span className={badges[f.estado] || "badge-neutral"}>{estados[f.estado] || f.estado}</span>
             </div>
-            <p className="text-sm">{tipos[f.tipo]} · {f.titulo}</p>
-            <p className="text-sm">{f.comprador} · {dinero(f.precio, f.moneda)}</p>
-            <p className="text-xs opacity-70">Emitido: {fecha(f.emision)}</p>
+            <p className="text-sm text-slate-700">{tipos[f.tipo] || f.tipo} · {f.titulo}</p>
+            <p className="text-sm text-slate-500">{f.comprador} · <span className="num font-semibold text-slate-900">{dinero(f.precio, f.moneda)}</span></p>
+            <p className="text-xs text-slate-400">Emitido: {fecha(f.emision)}</p>
           </Link>
         ))}
       </div>
