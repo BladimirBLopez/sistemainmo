@@ -9,6 +9,25 @@ export async function GET(request) {
   try {
     if (!(await verificarSesion(request.cookies.get(COOKIE_NAME)?.value)))
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    try {
+      await sql`
+        INSERT INTO public.notificaciones (destino, tipo, texto, lead_id)
+        SELECT 'admin', 'sin_contactar',
+               'Sin contactar hace más de 60 min: ' || COALESCE(l.nombre_contacto, 'sin nombre'),
+               l.id
+        FROM public.leads l
+        JOIN public.lead_actividades a ON a.lead_id = l.id
+        WHERE l.estado = 'nuevo'
+          AND a.tipo = 'tarea' AND a.titulo = 'Contactar' AND a.estado = 'pendiente'
+          AND a.programado_en < NOW() - INTERVAL '60 minutes'
+          AND NOT EXISTS (
+            SELECT 1 FROM public.notificaciones n
+            WHERE n.destino = 'admin' AND n.tipo = 'sin_contactar' AND n.lead_id = l.id
+          )
+      `;
+    } catch (e) {
+      console.error("admin sin_contactar:", e);
+    }
     const items = await sql`
       SELECT id, tipo, texto, lead_id, leida, creado_en
       FROM public.notificaciones
