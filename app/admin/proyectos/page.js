@@ -12,11 +12,11 @@ const estados = {
   terminado: "Terminado", cancelado: "Cancelado"
 };
 const colores = {
-  planificacion: "bg-slate-100 text-slate-600",
-  en_obra: "bg-emerald-100 text-emerald-700",
-  pausado: "bg-amber-100 text-amber-700",
-  terminado: "bg-brand-100 text-brand-700",
-  cancelado: "bg-red-100 text-red-700"
+  planificacion: "badge-neutral",
+  en_obra: "badge-ok",
+  pausado: "badge-warn",
+  terminado: "badge-brand",
+  cancelado: "badge-bad"
 };
 const dinero = v => Number(v || 0).toLocaleString("es-BO",
   { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -36,20 +36,20 @@ export default async function ProyectosPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-brand-600">Constructora</p>
-              <h2 className="mt-2 text-2xl font-black text-slate-900">Proyectos y obras</h2>
-              <p className="mt-2 text-sm text-slate-500">Avance, presupuesto y unidades de cada proyecto.</p>
+              <h2 className="page-title mt-2">Proyectos y obras</h2>
+              <p className="page-sub">Avance, presupuesto y unidades de cada proyecto.</p>
             </div>
-            <Link href="/admin/proyectos/nuevo" className="btn-primary px-5 py-3">+ Nuevo proyecto</Link>
+            <Link href="/admin/proyectos/nuevo" className="btn-primary">+ Nuevo proyecto</Link>
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           {proyectos.length === 0 ? (
-            <div className="rounded-xl bg-slate-50 p-8 text-center">
+            <div className="vacio">
               <p className="font-semibold text-slate-700">Todavía no hay proyectos.</p>
               <p className="mt-2 text-sm text-slate-500">Registra el primero para empezar.</p>
             </div>
@@ -73,7 +73,7 @@ export default async function ProyectosPage() {
                     <strong className="text-sm text-slate-800">
                       {p.moneda === "BOB" ? "Bs " : "USD "}{dinero(p.presupuesto)}
                     </strong>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${colores[p.estado] || "bg-slate-100 text-slate-600"}`}>
+                    <span className={colores[p.estado] || "badge-neutral"}>
                       {estados[p.estado] || p.estado}
                     </span>
                   </div>
