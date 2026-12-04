@@ -30,6 +30,15 @@ const METODOS = {
   deposito: "Depósito"
 };
 
+const BADGE_ESTADO = {
+  registrado: "badge-ok",
+  anulado: "badge-bad",
+  retenido: "badge-warn",
+  aplicado: "badge-brand",
+  devuelto: "badge-gold",
+  perdido: "badge-neutral"
+};
+
 const ESTADOS = {
   registrado: "Registrado",
   anulado: "Anulado",
@@ -72,11 +81,11 @@ function Montos({ lista, campo, color }) {
   );
 
   if (!ordenados.length)
-    return <p className="mt-1.5 text-2xl font-bold text-slate-300">—</p>;
+    return <p className="mt-1.5 font-display text-2xl font-bold text-slate-300">—</p>;
 
   return ordenados.map(x => (
     <p key={`${campo}-${x.moneda}`}
-      className={`num mt-1.5 text-xl font-bold sm:text-2xl ${color}`}>
+      className={`num mt-1.5 font-display text-xl font-bold sm:text-2xl ${color}`}>
       {dinero(x[campo], x.moneda)}
     </p>
   ));
@@ -527,7 +536,7 @@ export default async function FinanzasPage({ searchParams }) {
                           <EfectoCaja f={f} />
                         </td>
                         <td>
-                          <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">
+                          <span className={BADGE_ESTADO[f.estado] || "badge-neutral"}>
                             {ESTADOS[f.estado] || f.estado}
                           </span>
                         </td>
@@ -551,7 +560,7 @@ export default async function FinanzasPage({ searchParams }) {
                           {fecha(f.fecha)}
                         </p>
                       </div>
-                      <span className="rounded-full bg-slate-100 px-2 py-1 text-xs">
+                      <span className={BADGE_ESTADO[f.estado] || "badge-neutral"}>
                         {ESTADOS[f.estado] || f.estado}
                       </span>
                     </div>
