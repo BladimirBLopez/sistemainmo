@@ -6,19 +6,9 @@ import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
 import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
 import PanelActividadesLead from "@/components/leads/PanelActividadesLead";
 import MatchingPropiedadesLead from "@/components/leads/MatchingPropiedadesLead";
+import { EtiquetaEstado } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
-
-const estados = {
-  nuevo: "Nuevo",
-  contactado: "Contactado",
-  calificado: "Calificado",
-  visita_programada: "Visita programada",
-  negociacion: "En negociación",
-  ganado: "Ganado",
-  perdido: "Perdido",
-  pausado: "Pausado"
-};
 
 function fecha(valor) {
   return valor
@@ -118,9 +108,7 @@ export default async function FichaLeadAgente({ params }) {
               {lead.nombre_contacto}
             </h1>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700">
-                {estados[lead.estado] || lead.estado}
-              </span>
+              <EtiquetaEstado estado={lead.estado} />
               <span className="rounded-full bg-slate-100 px-3 py-2 text-sm">
                 {lead.prioridad}
               </span>
