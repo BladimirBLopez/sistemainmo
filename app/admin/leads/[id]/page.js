@@ -1,3 +1,4 @@
+import BotonConvertirCliente from "@/components/leads/BotonConvertirCliente";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -205,6 +206,7 @@ export default async function FichaLeadAdmin({ params }) {
               {campo("Moneda", lead.moneda)}
               {campo("Conversión", fecha(lead.convertido_en))}
             </div>
+            <BotonConvertirCliente leadId={String(lead.id)} clienteId={lead.cliente_id ? String(lead.cliente_id) : null} />
             {lead.motivo_perdida && (
               <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
                 Motivo de pérdida: {lead.motivo_perdida}
