@@ -46,7 +46,7 @@ export default async function EditarLeadPage({ params }) {
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="animate-entrada mx-auto max-w-4xl space-y-5">
 
         <Link href={`/admin/leads/${id}`}
           className="text-sm font-semibold text-brand-600">
@@ -54,10 +54,10 @@ export default async function EditarLeadPage({ params }) {
         </Link>
 
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">
+          <h2 className="page-title">
             Editar prospecto
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="page-sub">
             Actualiza la información comercial, necesidades y responsable del prospecto.
           </p>
         </div>

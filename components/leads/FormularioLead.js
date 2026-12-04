@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
 
-const clase = "w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900";
+const clase = "input";
 
 export default function FormularioLead({
   modo = "admin",
@@ -85,38 +85,38 @@ export default function FormularioLead({
         </>
       )}
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-4 font-bold text-slate-900">Datos de contacto</h3>
+      <section className="card">
+        <h3 className="section-title mb-4">Datos de contacto</h3>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-2 block text-sm font-semibold">Nombre completo *</label>
+            <label className="label">Nombre completo *</label>
             <input name="nombre_contacto" required minLength={2} maxLength={150}
               defaultValue={lead?.nombre_contacto || ""}
               className={clase} placeholder="Nombre del prospecto" />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Teléfono *</label>
+            <label className="label">Teléfono *</label>
             <input name="telefono" type="tel" required minLength={7}
               maxLength={25} defaultValue={lead?.telefono || ""}
               className={clase} placeholder="+591 ..." />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Correo electrónico</label>
+            <label className="label">Correo electrónico</label>
             <input name="email" type="email" defaultValue={lead?.email || ""}
               className={clase} placeholder="correo@ejemplo.com" />
           </div>
         </div>
       </section>
 
-      <section hidden={!edicion} className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-4 font-bold text-slate-900">Clasificación comercial</h3>
+      <section hidden={!edicion} className="card">
+        <h3 className="section-title mb-4">Clasificación comercial</h3>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-semibold">Origen del prospecto</label>
+            <label className="label">Origen del prospecto</label>
             <select name="origen" defaultValue={lead?.origen || (modo === "agente" ? "oficina" : "otro")} className={clase}>
               <option value="portal">Portal inmobiliario</option>
               <option value="web">Página web</option>
@@ -131,7 +131,7 @@ export default function FormularioLead({
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Prioridad</label>
+            <label className="label">Prioridad</label>
             <select name="prioridad" defaultValue={lead?.prioridad || "media"} className={clase}>
               <option value="baja">Baja</option>
               <option value="media">Media</option>
@@ -141,7 +141,7 @@ export default function FormularioLead({
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Estado comercial</label>
+            <label className="label">Estado comercial</label>
             <select name="estado" value={estado}
               onChange={e => setEstado(e.target.value)} className={clase}>
               <option value="nuevo">Nuevo</option>
@@ -156,7 +156,7 @@ export default function FormularioLead({
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Tipo de operación</label>
+            <label className="label">Tipo de operación</label>
             <select name="tipo_operacion" defaultValue={lead?.tipo_operacion || ""} className={clase}>
               <option value="">Sin especificar</option>
               <option value="venta">Compra / Venta</option>
@@ -166,50 +166,50 @@ export default function FormularioLead({
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Tipo de inmueble</label>
+            <label className="label">Tipo de inmueble</label>
             <input name="tipo_inmueble" maxLength={100}
               defaultValue={lead?.tipo_inmueble || ""}
               className={clase} placeholder="Casa, terreno, departamento..." />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Departamento</label>
+            <label className="label">Departamento</label>
             <input name="departamento" maxLength={80}
               defaultValue={lead?.departamento || ""} className={clase} />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Ciudad</label>
+            <label className="label">Ciudad</label>
             <input name="ciudad" maxLength={100}
               defaultValue={lead?.ciudad || ""} className={clase} />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Zona</label>
+            <label className="label">Zona</label>
             <input name="zona" maxLength={120}
               defaultValue={lead?.zona || ""} className={clase} />
           </div>
         </div>
       </section>
 
-      <section hidden={!edicion} className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-4 font-bold text-slate-900">Presupuesto estimado</h3>
+      <section hidden={!edicion} className="card">
+        <h3 className="section-title mb-4">Presupuesto estimado</h3>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-2 block text-sm font-semibold">Mínimo</label>
+            <label className="label">Mínimo</label>
             <input name="presupuesto_min" type="number" min="0" step="any"
               defaultValue={lead?.presupuesto_min ?? ""} className={clase} />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Máximo</label>
+            <label className="label">Máximo</label>
             <input name="presupuesto_max" type="number" min="0" step="any"
               defaultValue={lead?.presupuesto_max ?? ""} className={clase} />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold">Moneda</label>
+            <label className="label">Moneda</label>
             <select name="moneda" defaultValue={lead?.moneda || "USD"} className={clase}>
               <option value="USD">Dólares (USD)</option>
               <option value="BOB">Bolivianos (Bs)</option>
@@ -219,9 +219,9 @@ export default function FormularioLead({
       </section>
 
       {modo === "admin" && (
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
-          <h3 className="mb-3 font-bold text-slate-900">Responsable comercial</h3>
-          <label className="mb-2 block text-sm font-semibold">Asignar agente</label>
+        <section className="card">
+          <h3 className="section-title mb-3">Responsable comercial</h3>
+          <label className="label">Asignar agente</label>
           <select name="agente_id" defaultValue={lead?.agente_id || ""} className={clase}>
             <option value="">Sin asignar</option>
             {agentes.map(a => (
@@ -233,22 +233,22 @@ export default function FormularioLead({
         </section>
       )}
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-4 font-bold text-slate-900">Información adicional</h3>
+      <section className="card">
+        <h3 className="section-title mb-4">Información adicional</h3>
 
-        <label className="mb-2 block text-sm font-semibold">Detalle del origen</label>
+        <label className="label">Detalle del origen</label>
         <input name="origen_detalle" maxLength={120}
           defaultValue={lead?.origen_detalle || ""}
           className={clase} placeholder="Ej. Campaña de Facebook..." />
 
-        <label className="mb-2 mt-4 block text-sm font-semibold">
+        <label className="label mt-4">
           Mensaje y necesidades del prospecto
         </label>
         <textarea name="mensaje" rows={4} maxLength={3000}
           defaultValue={lead?.mensaje || ""} className={clase}
           placeholder="Describe qué está buscando y sus necesidades..." />
 
-        <label className="mb-2 mt-4 block text-sm font-semibold">
+        <label className="label mt-4">
           Motivo de pérdida {estado === "perdido" ? "*" : "(si corresponde)"}
         </label>
         <textarea name="motivo_perdida" rows={3} maxLength={1000}
@@ -266,12 +266,12 @@ export default function FormularioLead({
 
       <div className="flex flex-wrap gap-3">
         <button disabled={guardando} type="submit"
-          className="rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white disabled:opacity-50">
+          className="btn-primary disabled:opacity-50">
           {guardando ? "Guardando..." : edicion ? "Guardar cambios" : "Registrar prospecto"}
         </button>
 
         <button type="button" onClick={() => router.back()}
-          className="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700">
+          className="btn-ghost">
           Cancelar
         </button>
       </div>

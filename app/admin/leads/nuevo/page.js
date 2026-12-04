@@ -23,10 +23,10 @@ export default async function NuevoLeadPage() {
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="animate-entrada mx-auto max-w-4xl space-y-5">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Registrar prospecto</h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <h2 className="page-title">Registrar prospecto</h2>
+          <p className="page-sub">
             Registra una nueva oportunidad comercial y asigna un responsable.
           </p>
         </div>
