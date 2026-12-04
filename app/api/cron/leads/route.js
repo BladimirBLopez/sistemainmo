@@ -31,7 +31,7 @@ export async function GET(request) {
           THEN '2h' ELSE '24h' END AS ventana
       FROM public.lead_actividades la
       JOIN public.leads l ON l.id = la.lead_id
-      WHERE la.tipo = 'visita' AND la.estado = 'pendiente'
+      WHERE la.tipo = 'visita' AND la.estado = 'pendiente' AND l.estado NOT IN ('ganado','perdido','pausado')
         AND la.programado_en > NOW()
         AND la.programado_en <= NOW() + INTERVAL '24 hours'
       ORDER BY la.programado_en
@@ -52,7 +52,7 @@ export async function GET(request) {
       SELECT la.id::text AS id, la.lead_id, la.titulo, l.agente_id, l.nombre_contacto
       FROM public.lead_actividades la
       JOIN public.leads l ON l.id = la.lead_id
-      WHERE la.tipo = 'tarea' AND la.estado = 'pendiente'
+      WHERE la.tipo = 'tarea' AND la.estado = 'pendiente' AND l.estado NOT IN ('ganado','perdido','pausado')
         AND la.programado_en < NOW()
         AND la.programado_en > NOW() - INTERVAL '3 days'
       ORDER BY la.programado_en
