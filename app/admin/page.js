@@ -8,6 +8,7 @@ import {
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { EtiquetaEstado } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
 
@@ -21,15 +22,6 @@ const fecha = (valor) =>
         timeZone: "America/La_Paz"
       })
     : "—";
-
-const colorEstado = {
-  nuevo: "badge-brand",
-  contactado: "badge-brand",
-  calificado: "badge-gold",
-  negociacion: "badge-warn",
-  ganado: "badge-ok",
-  perdido: "badge-bad"
-};
 
 function Tarjeta({ titulo, valor, detalle, Icono, href, color }) {
   return (
@@ -305,9 +297,7 @@ export default async function AdminPage() {
                           {fecha(l.actualizado_en)}
                         </p>
                       </div>
-                      <span className={colorEstado[l.estado] || "badge-brand"}>
-                        {l.estado}
-                      </span>
+                      <EtiquetaEstado estado={l.estado} />
                     </Link>
                   </li>
                 ))}
