@@ -14,6 +14,9 @@ const PRESUPUESTOS = {
 };
 
 const num = n => Number(n).toLocaleString("es-BO");
+const utmGuardados = () => {
+  try { return JSON.parse(sessionStorage.getItem("utm-inmo") || "{}"); } catch { return {}; }
+};
 const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
@@ -40,6 +43,17 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     const el = listaChat.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [charla, resultados, pensando, paso]);
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const u = {};
+      for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+        const v = (q.get(k) || "").trim().slice(0, 100);
+        if (v) u[k] = v;
+      }
+      if (Object.keys(u).length) sessionStorage.setItem("utm-inmo", JSON.stringify(u));
+    } catch {}
+  }, []);
   const [listo, setListo] = useState(false);
   useEffect(() => {
     try {
@@ -95,7 +109,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
         body: JSON.stringify({
           mensaje: m, historial, filtros: f, contacto,
           propiedad_id: idSel || (propiedadId ? String(propiedadId) : undefined),
-          ya_registrado: registrado, web: trampa
+          ya_registrado: registrado, web: trampa, utm: utmGuardados()
         })
       });
       const j = await r.json().catch(() => ({}));
@@ -127,7 +141,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nombre, telefono, web: trampa,
+          nombre, telefono, web: trampa, utm: utmGuardados(),
           propiedad_id: propiedadId || undefined,
           tipo_operacion: f.operacion || undefined,
           tipo_inmueble: f.tipo || undefined,

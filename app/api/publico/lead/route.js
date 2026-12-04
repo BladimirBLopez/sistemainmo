@@ -21,6 +21,13 @@ const esquema = z.object({
   zona: z.string().trim().max(120).nullish(),
   presupuesto_max: z.number().finite().min(0).max(1e12).nullish(),
   moneda: z.enum(["BOB", "USD"]).nullish(),
+  utm: z.object({
+    utm_source: z.string().trim().max(100).optional(),
+    utm_medium: z.string().trim().max(100).optional(),
+    utm_campaign: z.string().trim().max(100).optional(),
+    utm_content: z.string().trim().max(100).optional(),
+    utm_term: z.string().trim().max(100).optional()
+  }).optional(),
   web: z.string().max(0).optional()
 });
 
@@ -58,6 +65,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Revisa tu nombre y teléfono." }, { status: 400 });
     }
     const d = r.data;
+    const u = d.utm || {};
 
     const hash = createHash("sha256")
       .update(`${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
@@ -110,7 +118,8 @@ export async function POST(request) {
         origen, origen_detalle, estado, prioridad,
         tipo_operacion, tipo_inmueble, zona,
         presupuesto_max, moneda, mensaje,
-        creado_por_tipo, pagina_origen
+        creado_por_tipo, pagina_origen,
+              utm_source, utm_medium, utm_campaign, utm_content, utm_term, campana_id
       )
       VALUES (
         (SELECT id FROM public.propiedades
@@ -123,7 +132,11 @@ export async function POST(request) {
         'web', 'Chat público', 'nuevo', 'media',
         ${d.tipo_operacion || null}, ${d.tipo_inmueble || null}, ${d.zona || null},
         ${d.presupuesto_max ?? null}, ${d.moneda || "USD"}, ${mensaje},
-        'sistema', 'chat-web'
+        'sistema', 'chat-web',
+              ${u.utm_source || null}, ${u.utm_medium || null}, ${u.utm_campaign || null},
+              ${u.utm_content || null}, ${u.utm_term || null},
+              (SELECT id FROM public.marketing_campanas
+                WHERE lower(codigo_utm) = lower(${u.utm_campaign || null}::text) LIMIT 1)
       )
       RETURNING id, agente_id
     `;

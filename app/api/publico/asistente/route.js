@@ -38,6 +38,13 @@ const entrada = z.object({
   }).optional(),
   propiedad_id: z.string().regex(/^[1-9]\d{0,18}$/).nullish(),
   ya_registrado: z.boolean().optional(),
+  utm: z.object({
+    utm_source: z.string().trim().max(100).optional(),
+    utm_medium: z.string().trim().max(100).optional(),
+    utm_campaign: z.string().trim().max(100).optional(),
+    utm_content: z.string().trim().max(100).optional(),
+    utm_term: z.string().trim().max(100).optional()
+  }).optional(),
   web: z.string().max(0).optional()
 });
 
@@ -103,6 +110,7 @@ export async function POST(request) {
     const r = entrada.safeParse(crudo);
     if (!r.success) return salir({ error: "Escribe tu mensaje (máx. 400 letras)." }, 400);
     const d = r.data;
+    const u = d.utm || {};
 
     if (!process.env.GEMINI_API_KEY) {
       return salir({ error: "Asistente no disponible", respaldo: true }, 503);
@@ -286,7 +294,8 @@ ${JSON.stringify({
               origen, origen_detalle, estado, prioridad,
               tipo_operacion, tipo_inmueble, zona,
               presupuesto_max, moneda, mensaje,
-              creado_por_tipo, pagina_origen
+              creado_por_tipo, pagina_origen,
+              utm_source, utm_medium, utm_campaign, utm_content, utm_term, campana_id
             )
             VALUES (
               (SELECT id FROM public.propiedades
@@ -299,7 +308,11 @@ ${JSON.stringify({
               'web', 'Chat público', 'nuevo', 'media',
               ${filtros.operacion || null}, ${filtros.tipo || null}, ${filtros.zona && filtros.zona !== "cualquiera" ? filtros.zona : null},
               ${maxNum}, ${filtros.moneda}, ${mensaje},
-              'sistema', 'chat-web'
+              'sistema', 'chat-web',
+              ${u.utm_source || null}, ${u.utm_medium || null}, ${u.utm_campaign || null},
+              ${u.utm_content || null}, ${u.utm_term || null},
+              (SELECT id FROM public.marketing_campanas
+                WHERE lower(codigo_utm) = lower(${u.utm_campaign || null}::text) LIMIT 1)
             )
           RETURNING id, agente_id
           `;
