@@ -252,6 +252,7 @@ ${JSON.stringify({
 
     let respuesta = String(g.respuesta || "").trim().slice(0, 400) || "¿Me cuentas un poco más de lo que buscas?";
     let lead_creado = false;
+    let lead_err = "";
     const quiereContacto = !d.ya_registrado && g.acepta_contacto === true && nombre && telefono;
 
     if (quiereContacto) {
@@ -335,10 +336,11 @@ ${JSON.stringify({
         }
       } catch (e) {
         console.error("asistente lead", e?.code, e?.constraint, e?.message);
+        lead_err = [e?.code, e?.constraint, String(e?.message || "").slice(0, 80)].filter(Boolean).join(" | ");
         lead_creado = false;
       }
       if (!lead_creado) {
-        respuesta = "No pude registrar tus datos en este momento. Escríbenos por WhatsApp y un asesor te atiende.";
+        respuesta = "No pude registrar tus datos en este momento. Escríbenos por WhatsApp y un asesor te atiende. (cod " + (lead_err || "-") + ")";
       }
     }
 
