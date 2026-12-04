@@ -13,6 +13,8 @@ const etiquetas = {
   arrendatario: "Arrendatario",
   buscador: "Buscador",
   vendedor: "Vendedor",
+  contratista: "Contratista",
+  proveedor: "Proveedor",
   otro: "Otro"
 };
 
@@ -69,12 +71,12 @@ export default async function ClientesPage({ searchParams }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card page-head">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h2 className="page-title">
               Clientes
             </h2>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="page-sub">
               Propietarios, compradores y buscadores de inmuebles.
             </p>
           </div>
@@ -87,7 +89,7 @@ export default async function ClientesPage({ searchParams }) {
           </Link>
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <form method="GET" className="grid gap-3 sm:grid-cols-3">
             <input
               name="q"
@@ -117,20 +119,20 @@ export default async function ClientesPage({ searchParams }) {
               <option value="inactivo">Inactivos</option>
             </select>
 
-            <button className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white">
+            <button className="btn-primary">
               Buscar clientes
             </button>
 
             <Link
               href="/admin/clientes"
-              className="rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold text-slate-700"
+              className="btn-ghost"
             >
               Limpiar filtros
             </Link>
           </form>
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <div className="mb-5 flex items-center justify-between">
             <h3 className="font-bold text-slate-900">
               Registro de clientes
@@ -141,7 +143,7 @@ export default async function ClientesPage({ searchParams }) {
           </div>
 
           {clientes.length === 0 ? (
-            <div className="rounded-xl bg-slate-50 p-8 text-center">
+            <div className="vacio">
               <p className="font-semibold text-slate-700">
                 No hay clientes registrados.
               </p>
@@ -177,16 +179,12 @@ export default async function ClientesPage({ searchParams }) {
                       {cliente.roles.map(r => (
                         <span
                           key={r}
-                          className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
+                          className="badge-brand"
                         >
                           {etiquetas[r] || r}
                         </span>
                       ))}
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        cliente.estado === "activo"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}>
+                      <span className={`${cliente.estado === "activo" ? "badge-ok" : "badge-neutral"} capitalize`}>
                         {cliente.estado}
                       </span>
                     </div>
