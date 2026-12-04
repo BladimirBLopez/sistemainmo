@@ -105,6 +105,31 @@ export async function POST(request) {
           estado_comercial = 'vendida', actualizado_en = NOW()
         WHERE id = ${p.propiedad_id}::bigint`
     ]);
+    try {
+      const [lead] = await sql`
+        SELECT id FROM public.leads
+        WHERE cliente_id = ${p.cliente_id}::bigint
+          AND estado IN ('negociacion', 'visita_programada')
+        ORDER BY COALESCE(propiedad_id = ${p.propiedad_id}::bigint, false) DESC,
+                 actualizado_en DESC
+        LIMIT 1`;
+      if (lead) {
+        await sql`
+          UPDATE public.leads SET
+            estado = 'ganado',
+            convertido_en = COALESCE(convertido_en, NOW()),
+            actualizado_en = NOW()
+          WHERE id = ${lead.id} AND estado IN ('negociacion', 'visita_programada')`;
+        await sql`
+          INSERT INTO public.lead_actividades
+            (lead_id, tipo, titulo, descripcion, estado, completado_en, creado_por_tipo)
+          VALUES (${lead.id}, 'nota', 'Venta registrada',
+            'El prospecto pasó a Ganado porque se registró una venta.',
+            'completada', NOW(), 'admin')`;
+      }
+    } catch (e) {
+      console.error("venta -> lead ganado:", e?.code, e?.message);
+    }
     return NextResponse.json(
       { ok: true, id: String(resultados[1][0].id), mensaje: "Venta registrada correctamente" },
       { status: 201 });
