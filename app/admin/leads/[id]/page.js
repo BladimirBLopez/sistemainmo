@@ -81,7 +81,7 @@ export default async function FichaLeadAdmin({ params }) {
 
   const campo = (titulo, valor) => (
     <div>
-      <p className="text-xs text-slate-500">{titulo}</p>
+      <p className="kpi-label">{titulo}</p>
       <p className="mt-1 font-semibold text-slate-800">
         {valor ?? "No registrado"}
       </p>
@@ -90,7 +90,7 @@ export default async function FichaLeadAdmin({ params }) {
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-7xl space-y-5">
+      <div className="animate-entrada mx-auto max-w-7xl space-y-5">
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/admin/leads"
@@ -103,13 +103,13 @@ export default async function FichaLeadAdmin({ params }) {
           </Link>
         </div>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase text-brand-600">
                 Ficha comercial · Lead #{String(lead.id)}
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-slate-900">
+              <h2 className="page-title mt-2">
                 {lead.nombre_contacto}
               </h2>
               <p className="mt-2 text-sm text-slate-500">
@@ -143,8 +143,8 @@ export default async function FichaLeadAdmin({ params }) {
 
         <div className="grid gap-5 lg:grid-cols-2">
 
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 className="mb-5 text-lg font-bold text-slate-900">
+          <section className="card">
+            <h3 className="section-title mb-5">
               Información de contacto
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -157,8 +157,8 @@ export default async function FichaLeadAdmin({ params }) {
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 className="mb-5 text-lg font-bold text-slate-900">
+          <section className="card">
+            <h3 className="section-title mb-5">
               Responsable comercial
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -169,8 +169,8 @@ export default async function FichaLeadAdmin({ params }) {
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 className="mb-5 text-lg font-bold text-slate-900">
+          <section className="card">
+            <h3 className="section-title mb-5">
               Necesidades inmobiliarias
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -196,8 +196,8 @@ export default async function FichaLeadAdmin({ params }) {
             )}
           </section>
 
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 className="mb-5 text-lg font-bold text-slate-900">
+          <section className="card">
+            <h3 className="section-title mb-5">
               Presupuesto y resultado
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -216,8 +216,8 @@ export default async function FichaLeadAdmin({ params }) {
         </div>
 
         {lead.mensaje && (
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 className="font-bold text-slate-900">
+          <section className="card">
+            <h3 className="section-title">
               Mensaje y necesidades del prospecto
             </h3>
             <p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">
