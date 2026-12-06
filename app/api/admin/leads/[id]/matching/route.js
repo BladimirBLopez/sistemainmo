@@ -58,9 +58,10 @@ export async function GET(request, { params }) {
         p.id,
         p.titulo,
         p.tipo,
-        p.tipo_operacion,
-        p.precio,
-        p.moneda,
+        o.tipo_operacion,
+        o.precio,
+        o.moneda,
+        o.es_principal,
         p.departamento,
         p.ciudad,
         p.zona,
@@ -80,13 +81,27 @@ export async function GET(request, { params }) {
         LIMIT 1
       ) foto ON TRUE
 
+      INNER JOIN public.propiedad_operaciones o
+        ON o.propiedad_id = p.id
+        AND o.activa
+
       WHERE p.estado_publicacion = 'publicada'
         AND p.estado_comercial = 'disponible'
 
-      ORDER BY p.id DESC
+      ORDER BY p.id DESC, o.es_principal DESC
     `;
 
-    const resultados = propiedades
+    const mejores = new Map();
+    for (const p of propiedades) {
+      const c = calcularCompatibilidad(lead, p);
+      const k = String(p.id);
+      const act = mejores.get(k);
+      if (!act || (c.compatibilidad ?? -1) > (act.compatibilidad ?? -1)) {
+        mejores.set(k, { ...p, compatibilidad: c.compatibilidad });
+      }
+    }
+
+    const resultados = [...mejores.values()]
       .map(p => ({
         ...p,
         id: String(p.id),
