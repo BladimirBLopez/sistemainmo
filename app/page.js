@@ -69,9 +69,9 @@ export default async function Home({ searchParams }) {
       p.departamento,
       p.ciudad,
       p.zona,
-      p.tipo_operacion,
-      p.precio::text AS precio,
-      p.moneda,
+      o.tipo_operacion,
+      o.precio::text AS precio,
+      o.moneda,
       p.dormitorios,
       p.banos,
       p.parqueos,
@@ -83,10 +83,17 @@ export default async function Home({ searchParams }) {
         LIMIT 1
       ) AS portada_url
     FROM public.propiedades p
+    INNER JOIN LATERAL (
+      SELECT x.tipo_operacion, x.precio, x.moneda
+      FROM public.propiedad_operaciones x
+      WHERE x.propiedad_id = p.id AND x.activa
+        AND x.tipo_operacion IN ('venta', 'alquiler', 'anticretico')
+        AND (${operacion} = '' OR x.tipo_operacion = ${operacion})
+      ORDER BY x.es_principal DESC, x.id
+      LIMIT 1
+    ) o ON TRUE
     WHERE p.estado_publicacion = 'publicada'
       AND p.estado_comercial = 'disponible'
-      AND p.tipo_operacion IN ('venta', 'alquiler', 'anticretico')
-      AND (${operacion} = '' OR p.tipo_operacion = ${operacion})
       AND (${tipo} = '' OR p.tipo = ${tipo})
       AND (
         ${busqueda} = ''

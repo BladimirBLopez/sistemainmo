@@ -19,21 +19,28 @@ export async function GET(request) {
 
   try {
     const filas = await sql`
-      SELECT p.id, p.titulo, p.tipo, p.ciudad, p.zona, p.tipo_operacion,
-        p.precio::text AS precio, p.moneda,
+      SELECT p.id, p.titulo, p.tipo, p.ciudad, p.zona, o.tipo_operacion,
+        o.precio::text AS precio, o.moneda,
         (SELECT i.secure_url FROM public.propiedad_imagenes i
           WHERE i.propiedad_id = p.id
           ORDER BY i.es_portada DESC, i.orden, i.id LIMIT 1) AS portada_url
       FROM public.propiedades p
+      INNER JOIN LATERAL (
+        SELECT x.tipo_operacion, x.precio, x.moneda
+        FROM public.propiedad_operaciones x
+        WHERE x.propiedad_id = p.id AND x.activa
+          AND (${op} = '' OR x.tipo_operacion = ${op})
+          AND (${max} = '' OR (x.moneda = ${moneda}
+               AND x.precio <= NULLIF(${max}, '')::numeric))
+        ORDER BY x.es_principal DESC, x.id
+        LIMIT 1
+      ) o ON TRUE
       WHERE p.estado_publicacion = 'publicada'
         AND p.estado_comercial = 'disponible'
-        AND (${op} = '' OR p.tipo_operacion = ${op})
         AND (${tipo} = '' OR p.tipo = ${tipo})
         AND (${zona} = '' OR COALESCE(p.zona,'') ILIKE ${patron}
              OR COALESCE(p.ciudad,'') ILIKE ${patron}
              OR p.titulo ILIKE ${patron})
-        AND (${max} = '' OR (p.moneda = ${moneda}
-             AND p.precio <= NULLIF(${max}, '')::numeric))
       ORDER BY p.creado_en DESC
       LIMIT 3
     `;
