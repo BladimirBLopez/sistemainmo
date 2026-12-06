@@ -6,6 +6,18 @@ import {
   esquemaDatosDinamicos,
   completarDatosDinamicos
 } from "@/lib/validacion-propiedad";
+import {
+  COLUMNAS_PLANAS,
+  RANGOS_COLUMNAS
+} from "@/lib/tipos-propiedad";
+
+const ETIQUETAS_COLUMNAS = {
+  dormitorios: "Dormitorios",
+  banos: "Baños",
+  parqueos: "Parqueos",
+  superficie_terreno_m2: "Superficie de terreno",
+  superficie_construida_m2: "Superficie construida o privada"
+};
 
 export const runtime = "nodejs";
 
@@ -195,8 +207,20 @@ export async function POST(request) {
   }
 
   // Validación de columnas tradicionales.
+  // Columnas planas: las que el tipo no muestra llegan ausentes.
+  // Se completan con null y se acepta coma decimal.
+  const columnas = Object.fromEntries(
+    COLUMNAS_PLANAS.map(columna => [
+      columna,
+      typeof datos[columna] === "string"
+        ? datos[columna].trim().replace(/\s+/g, "").replace(",", ".")
+        : null
+    ])
+  );
+
   const datosBase = {
     ...datos,
+    ...columnas,
     tipo_operacion: principal.tipo_operacion,
     precio: String(principal.precio),
     moneda: principal.moneda
@@ -208,10 +232,29 @@ export async function POST(request) {
     const campo =
       validacion.error.issues[0]?.path?.[0] || "datos";
 
-    return fallo("Dato inválido: " + campo);
+    const nombre = ETIQUETAS_COLUMNAS[campo] || campo;
+
+    return fallo(
+      String(campo).startsWith("superficie")
+        ? nombre + ": escribe solo números, con hasta 2 decimales (ej. 85.5)"
+        : nombre + ": valor no válido"
+    );
   }
 
   const caracteristicas = validacion.data;
+
+  for (const [columna, [desde, hasta]] of Object.entries(
+    RANGOS_COLUMNAS[tipo] || {}
+  )) {
+    const valor = caracteristicas[columna];
+
+    if (valor != null && (valor < desde || valor > hasta)) {
+      return fallo(
+        ETIQUETAS_COLUMNAS[columna] +
+        " debe estar entre " + desde + " y " + hasta
+      );
+    }
+  }
 
   // Una sola sentencia SQL: propiedad y operaciones
   // se registran de forma atómica.

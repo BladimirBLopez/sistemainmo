@@ -9,7 +9,8 @@ import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
 import {
   CAMPOS_POR_TIPO,
-  OPERACIONES
+  OPERACIONES,
+  RANGOS_COLUMNAS
 } from "@/lib/tipos-propiedad";
 
 const clases = {
@@ -148,10 +149,49 @@ function CampoDinamico({ def, id, value, onChange }) {
 // CAMPO VINCULADO A COLUMNA EXISTENTE
 // =====================================================
 
-function CampoColumna({ def }) {
-  const paso = def.decimales > 0
-    ? 1 / (10 ** def.decimales)
-    : 1;
+function normalizarNumero(valor) {
+  return String(valor || "")
+    .trim()
+    .replace(/\s+/g, "")
+    .replace(",", ".");
+}
+
+function CampoColumna({ def, tipo }) {
+  const rango = RANGOS_COLUMNAS[tipo]?.[def.key];
+
+  // Enteros con rango definido: selector.
+  if (rango) {
+    const [desde, hasta] = rango;
+    const opciones = Array.from(
+      { length: hasta - desde + 1 },
+      (_, indice) => desde + indice
+    );
+
+    return (
+      <div>
+        <label htmlFor={def.key} className={clases.label}>
+          {def.label}
+        </label>
+
+        <select
+          id={def.key}
+          name={def.key}
+          defaultValue=""
+          className={clases.input}
+        >
+          <option value="">No especificado</option>
+
+          {opciones.map(numero => (
+            <option key={numero} value={String(numero)}>
+              {numero}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
+
+  const esDecimal = def.decimales > 0;
 
   return (
     <div>
@@ -163,15 +203,22 @@ function CampoColumna({ def }) {
       <input
         id={def.key}
         name={def.key}
-        type="number"
-        min={def.min ?? 0}
-        max={def.max}
-        step={paso}
-        inputMode="decimal"
+        type="text"
+        inputMode={esDecimal ? "decimal" : "numeric"}
+        autoComplete="off"
         required={Boolean(def.obligatorio)}
         className={clases.input}
-        placeholder="0"
+        placeholder={esDecimal ? "Ej. 85.5" : "0"}
+        onBlur={evento => {
+          evento.target.value = normalizarNumero(evento.target.value);
+        }}
       />
+
+      {esDecimal && (
+        <p className="mt-1 text-xs text-slate-500">
+          Solo números, hasta 2 decimales. Ej. 85.5
+        </p>
+      )}
     </div>
   );
 }
@@ -761,8 +808,9 @@ export default function FormularioPropiedad({ proyectos = [] }) {
           <div className="grid gap-4 sm:grid-cols-2">
             {camposColumnas.map(def => (
               <CampoColumna
-                key={def.key}
+                key={`${tipo}-${def.key}`}
                 def={def}
+                tipo={tipo}
               />
             ))}
           </div>
