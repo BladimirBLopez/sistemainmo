@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { editarPropiedad } from "@/lib/propiedades-servicio";
 import {
   obtenerAgenteDeRequest,
   agenteTienePropiedad,
@@ -151,45 +152,7 @@ export async function PUT(request, { params }) {
 
     const p = validacion.data;
 
-    const [actualizada] = await sql`
-      UPDATE public.propiedades
-      SET
-        titulo = ${p.titulo},
-        tipo = ${p.tipo},
-        descripcion = ${p.descripcion},
-        departamento = ${p.departamento},
-        ciudad = ${p.ciudad},
-        zona = ${p.zona},
-        direccion_privada = ${p.direccion_privada},
-        geo_place_id = ${p.geo_place_id},
-        latitud = ${p.latitud},
-        longitud = ${p.longitud},
-        estado_publicacion = ${p.estado_publicacion},
-        estado_comercial = ${p.estado_comercial},
-        tipo_operacion = ${p.tipo_operacion},
-        precio = ${p.precio},
-        moneda = ${p.moneda},
-        dormitorios = ${p.dormitorios},
-        banos = ${p.banos},
-        parqueos = ${p.parqueos},
-        superficie_terreno_m2 = ${p.superficie_terreno_m2},
-        superficie_construida_m2 = ${p.superficie_construida_m2},
-        actualizado_en = NOW()
-      WHERE id = ${id}
-        AND EXISTS (
-          SELECT 1
-          FROM public.agente_propiedades ap
-          WHERE ap.agente_id = ${agente.id}
-            AND ap.propiedad_id = public.propiedades.id
-        )
-        AND EXISTS (
-          SELECT 1
-          FROM public.agentes a
-          WHERE a.id = ${agente.id}
-            AND a.estado = 'activo'
-        )
-      RETURNING id
-    `;
+    const actualizada = await editarPropiedad(sql, id, p, agente.id);
 
     if (!actualizada) {
       return NextResponse.json(

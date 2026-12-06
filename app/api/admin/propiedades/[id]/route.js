@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { editarPropiedad } from "@/lib/propiedades-servicio";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { validarEdicionPropiedad } from "@/lib/validacion-propiedad";
 
@@ -158,43 +159,7 @@ export async function PUT(request, { params }) {
   const p = validacion.data;
 
   try {
-    const [, [actualizada]] = await sql.transaction([
-      sql`
-        UPDATE public.propiedad_operaciones
-        SET
-          tipo_operacion = ${p.tipo_operacion},
-          precio = ${p.precio}::numeric,
-          moneda = ${p.moneda},
-          actualizado_en = NOW()
-        WHERE propiedad_id = ${id}
-          AND es_principal = true
-      `,
-      sql`
-      UPDATE public.propiedades
-      SET
-        titulo = ${p.titulo},
-        tipo = ${p.tipo},
-        descripcion = ${p.descripcion},
-        departamento = ${p.departamento},
-        ciudad = ${p.ciudad},
-        zona = ${p.zona},
-        direccion_privada = ${p.direccion_privada},
-        geo_place_id = ${p.geo_place_id},
-        latitud = ${p.latitud},
-        longitud = ${p.longitud},
-        estado_publicacion = ${p.estado_publicacion},
-        estado_comercial = ${p.estado_comercial},
-        dormitorios = ${p.dormitorios},
-        banos = ${p.banos},
-        parqueos = ${p.parqueos},
-        superficie_terreno_m2 = ${p.superficie_terreno_m2},
-        superficie_construida_m2 = ${p.superficie_construida_m2},
-        proyecto_id = ${p.proyecto_id},
-        actualizado_en = NOW()
-      WHERE id = ${id}
-      RETURNING id
-    `
-    ]);
+    const actualizada = await editarPropiedad(sql, id, p);
 
     if (!actualizada) {
       return NextResponse.json(
