@@ -3,7 +3,8 @@ import { sql } from "@/lib/db";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import {
   validarPropiedad,
-  esquemaDatosDinamicos
+  esquemaDatosDinamicos,
+  completarDatosDinamicos
 } from "@/lib/validacion-propiedad";
 
 export const runtime = "nodejs";
@@ -165,10 +166,12 @@ export async function POST(request) {
     }
   ];
 
-  const validacionDinamica = esquemaDatosDinamicos(tipo).safeParse({
-    operaciones: operacionesEntrada,
-    detalle: detalleLeido.valor
-  });
+  const validacionDinamica = esquemaDatosDinamicos(tipo).safeParse(
+    completarDatosDinamicos(tipo, {
+      operaciones: operacionesEntrada,
+      detalle: detalleLeido.valor
+    })
+  );
 
   if (!validacionDinamica.success) {
     const issue = validacionDinamica.error.issues[0];
