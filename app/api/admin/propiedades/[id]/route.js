@@ -158,7 +158,18 @@ export async function PUT(request, { params }) {
   const p = validacion.data;
 
   try {
-    const [actualizada] = await sql`
+    const [, [actualizada]] = await sql.transaction([
+      sql`
+        UPDATE public.propiedad_operaciones
+        SET
+          tipo_operacion = ${p.tipo_operacion},
+          precio = ${p.precio}::numeric,
+          moneda = ${p.moneda},
+          actualizado_en = NOW()
+        WHERE propiedad_id = ${id}
+          AND es_principal = true
+      `,
+      sql`
       UPDATE public.propiedades
       SET
         titulo = ${p.titulo},
@@ -173,9 +184,6 @@ export async function PUT(request, { params }) {
         longitud = ${p.longitud},
         estado_publicacion = ${p.estado_publicacion},
         estado_comercial = ${p.estado_comercial},
-        tipo_operacion = ${p.tipo_operacion},
-        precio = ${p.precio},
-        moneda = ${p.moneda},
         dormitorios = ${p.dormitorios},
         banos = ${p.banos},
         parqueos = ${p.parqueos},
@@ -185,7 +193,8 @@ export async function PUT(request, { params }) {
         actualizado_en = NOW()
       WHERE id = ${id}
       RETURNING id
-    `;
+    `
+    ]);
 
     if (!actualizada) {
       return NextResponse.json(
@@ -208,6 +217,9 @@ export async function PUT(request, { params }) {
       PG013: "Anula la venta antes de cambiar el estado",
       PG014: "Precio, moneda y operación están bloqueados por una reserva o venta"
     };
+    console.error("Error al actualizar propiedad:", e);
+    if (e?.code === "23505")
+      return NextResponse.json({ error: "La propiedad ya tiene otra operación de ese tipo" }, { status: 409 });
     if (bloqueo[e?.code])
       return NextResponse.json({ error: bloqueo[e.code] }, { status: 409 });
     return NextResponse.json(
