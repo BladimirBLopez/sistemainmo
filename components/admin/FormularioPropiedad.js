@@ -7,18 +7,199 @@ import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
 import SelectorUbicacion from "@/components/admin/SelectorUbicacion";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import {
+  CAMPOS_POR_TIPO,
+  OPERACIONES
+} from "@/lib/tipos-propiedad";
+
+const clases = {
+  input: "input",
+  label: "mb-2 block text-sm font-medium text-slate-700"
+};
+
+// =====================================================
+// CAMPO DINAMICO
+// =====================================================
+
+function CampoDinamico({ def, id, value, onChange }) {
+  const etiqueta = def.unidad
+    ? `${def.label} (${def.unidad})`
+    : def.label;
+
+  const paso = def.decimales > 0
+    ? 1 / (10 ** def.decimales)
+    : 1;
+
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className={clases.label}>
+        {etiqueta}
+        {def.obligatorio ? " *" : ""}
+      </label>
+
+      {def.tipo === "numero" && (
+        <input
+          id={id}
+          type="number"
+          min={def.min ?? 0}
+          max={def.max}
+          step={paso}
+          inputMode="decimal"
+          required={Boolean(def.obligatorio)}
+          value={value ?? ""}
+          onChange={e => onChange(e.target.value)}
+          className={clases.input}
+        />
+      )}
+
+      {def.tipo === "texto" && (
+        def.maxLength > 300 ? (
+          <textarea
+            id={id}
+            rows={3}
+            maxLength={def.maxLength}
+            required={Boolean(def.obligatorio)}
+            value={value ?? ""}
+            onChange={e => onChange(e.target.value)}
+            className={clases.input}
+          />
+        ) : (
+          <input
+            id={id}
+            type="text"
+            maxLength={def.maxLength}
+            required={Boolean(def.obligatorio)}
+            value={value ?? ""}
+            onChange={e => onChange(e.target.value)}
+            className={clases.input}
+          />
+        )
+      )}
+
+      {def.tipo === "si_no" && (
+        <select
+          id={id}
+          value={value ?? ""}
+          required={Boolean(def.obligatorio)}
+          onChange={e => onChange(e.target.value)}
+          className={clases.input}
+        >
+          <option value="">No especificado</option>
+          <option value="true">Sí</option>
+          <option value="false">No</option>
+        </select>
+      )}
+
+      {def.tipo === "lista" && !def.multiple && (
+        <select
+          id={id}
+          value={value ?? ""}
+          required={Boolean(def.obligatorio)}
+          onChange={e => onChange(e.target.value)}
+          className={clases.input}
+        >
+          <option value="">Seleccionar</option>
+          {def.opciones.map(opcion => (
+            <option key={opcion} value={opcion}>
+              {opcion}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {def.tipo === "lista" && def.multiple && (
+        <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 p-3">
+          {def.opciones.map(opcion => {
+            const seleccionados = Array.isArray(value) ? value : [];
+
+            return (
+              <label
+                key={opcion}
+                className="flex items-center gap-2 text-sm text-slate-700"
+              >
+                <input
+                  type="checkbox"
+                  checked={seleccionados.includes(opcion)}
+                  onChange={e => {
+                    onChange(
+                      e.target.checked
+                        ? [...seleccionados, opcion]
+                        : seleccionados.filter(v => v !== opcion)
+                    );
+                  }}
+                />
+                {opcion}
+              </label>
+            );
+          })}
+        </div>
+      )}
+
+      {def.nota && (
+        <p className="mt-1 text-xs text-amber-700">
+          {def.nota}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// =====================================================
+// CAMPO VINCULADO A COLUMNA EXISTENTE
+// =====================================================
+
+function CampoColumna({ def }) {
+  const paso = def.decimales > 0
+    ? 1 / (10 ** def.decimales)
+    : 1;
+
+  return (
+    <div>
+      <label htmlFor={def.key} className={clases.label}>
+        {def.label}
+        {def.unidad ? ` (${def.unidad})` : ""}
+      </label>
+
+      <input
+        id={def.key}
+        name={def.key}
+        type="number"
+        min={def.min ?? 0}
+        max={def.max}
+        step={paso}
+        inputMode="decimal"
+        required={Boolean(def.obligatorio)}
+        className={clases.input}
+        placeholder="0"
+      />
+    </div>
+  );
+}
+
+// =====================================================
+// FORMULARIO PRINCIPAL
+// =====================================================
 
 export default function FormularioPropiedad({ proyectos = [] }) {
   const router = useRouter();
+
   const fotosRef = useRef(null);
   const formRef = useRef(null);
+  const pendientesRef = useRef([]);
+
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [propiedadId, setPropiedadId] = useState(null);
-  const pendientesRef = useRef([]);
+
   const [archivos, setArchivos] = useState([]);
   const [miniaturas, setMiniaturas] = useState([]);
   const [portadaIndex, setPortadaIndex] = useState(0);
+
+  const [tipo, setTipo] = useState("");
+  const [detalle, setDetalle] = useState({});
+
+  const [operaciones, setOperaciones] = useState([]);
+  const [nuevaOperacion, setNuevaOperacion] = useState("");
 
   useEffect(() => {
     const urls = archivos.map(archivo =>
@@ -32,11 +213,120 @@ export default function FormularioPropiedad({ proyectos = [] }) {
     };
   }, [archivos]);
 
+  const campos = CAMPOS_POR_TIPO[tipo] || [];
+
+  const camposColumnas = campos.filter(
+    def => def.columna
+  );
+
+  const camposDetalle = campos.filter(
+    def => !def.columna
+  );
+
+  // ===================================================
+  // OPERACIONES
+  // ===================================================
+
+  function agregarOperacion() {
+    if (!nuevaOperacion || operaciones.length >= 3) return;
+
+    if (operaciones.some(
+      op => op.tipo_operacion === nuevaOperacion
+    )) {
+      return;
+    }
+
+    setOperaciones(prev => [
+      ...prev,
+      {
+        tipo_operacion: nuevaOperacion,
+        precio: "",
+        moneda: "",
+        es_principal: prev.length === 0,
+        activa: true,
+        condiciones: {}
+      }
+    ]);
+
+    setNuevaOperacion("");
+  }
+
+  function eliminarOperacion(index) {
+    setOperaciones(prev => {
+      const eliminada = prev[index];
+      const restantes = prev.filter((_, i) => i !== index);
+
+      if (
+        eliminada?.es_principal &&
+        restantes.length > 0
+      ) {
+        restantes[0] = {
+          ...restantes[0],
+          es_principal: true
+        };
+      }
+
+      return restantes;
+    });
+  }
+
+  function actualizarOperacion(index, campo, valor) {
+    setOperaciones(prev =>
+      prev.map((op, i) =>
+        i === index
+          ? { ...op, [campo]: valor }
+          : op
+      )
+    );
+  }
+
+  function seleccionarPrincipal(index) {
+    setOperaciones(prev =>
+      prev.map((op, i) => ({
+        ...op,
+        es_principal: i === index
+      }))
+    );
+  }
+
+  function actualizarCondicion(index, campo, valor) {
+    setOperaciones(prev =>
+      prev.map((op, i) =>
+        i === index
+          ? {
+              ...op,
+              condiciones: {
+                ...op.condiciones,
+                [campo]: valor
+              }
+            }
+          : op
+      )
+    );
+  }
+
+  function actualizarDetalle(campo, valor) {
+    setDetalle(prev => ({
+      ...prev,
+      [campo]: valor
+    }));
+  }
+
+  // ===================================================
+  // ENVIO
+  // ===================================================
+
   async function enviar(evento) {
     evento.preventDefault();
+
     if (guardando) return;
 
     setError("");
+
+    if (!propiedadId && operaciones.length === 0) {
+      setError("Agrega al menos una operación comercial.");
+      return;
+    }
 
     const formatos = new Set([
       "image/jpeg",
@@ -52,7 +342,7 @@ export default function FormularioPropiedad({ proyectos = [] }) {
 
     if (archivos.length > 15 || imagenesInvalidas) {
       setError(
-        "Selecciona hasta 15 fotografias JPG, PNG o WebP, de maximo 3 MB cada una."
+        "Selecciona hasta 15 fotografías JPG, PNG o WebP, de máximo 3 MB cada una."
       );
       return;
     }
@@ -67,16 +357,27 @@ export default function FormularioPropiedad({ proyectos = [] }) {
           new FormData(evento.currentTarget).entries()
         );
 
-        const respuesta = await fetch("/api/admin/propiedades", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        });
+        datos.tipo = tipo;
+        datos.operaciones = operaciones;
+        datos.detalle = detalle;
+
+        const respuesta = await fetch(
+          "/api/admin/propiedades",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datos)
+          }
+        );
 
         const resultado = await respuesta.json();
 
         if (!respuesta.ok || !resultado.id) {
-          throw new Error(resultado.error || "No se pudo guardar");
+          throw new Error(
+            resultado.error || "No se pudo guardar la propiedad"
+          );
         }
 
         id = String(resultado.id);
@@ -105,195 +406,423 @@ export default function FormularioPropiedad({ proyectos = [] }) {
         );
 
         pendientesRef.current = pendientes;
-        formRef.current?.dispatchEvent(new Event("guardado"));
+
+        formRef.current?.dispatchEvent(
+          new Event("guardado")
+        );
 
         if (pendientes.length > 0) {
           setError(
-            `Propiedad ${id} guardada. Faltan ${pendientes.length} fotografias. Pulsa Reintentar fotos.`
+            `Propiedad ${id} guardada. Faltan ${pendientes.length} fotografías. Pulsa Reintentar fotos.`
           );
           return;
         }
       }
 
       toast.success("Propiedad creada");
-      formRef.current?.dispatchEvent(new Event("guardado"));
+
+      formRef.current?.dispatchEvent(
+        new Event("guardado")
+      );
+
       router.push(`/admin/propiedades/${id}`);
       router.refresh();
+
     } catch (fallo) {
-      toast.error(
-        fallo instanceof Error
-          ? fallo.message
-          : "Error al guardar la propiedad"
-      );
-      setError(
-        fallo instanceof Error
-          ? fallo.message
-          : "Error al guardar la propiedad"
-      );
+      const mensaje = fallo instanceof Error
+        ? fallo.message
+        : "Error al guardar la propiedad";
+
+      toast.error(mensaje);
+      setError(mensaje);
+
     } finally {
       setGuardando(false);
     }
   }
 
+  // ===================================================
+  // INTERFAZ
+  // ===================================================
+
   return (
-    <form ref={formRef} onSubmit={enviar} className="space-y-5">
+    <form
+      ref={formRef}
+      onSubmit={enviar}
+      className="space-y-5"
+    >
       <AvisoCambios />
-      <div>
-        <label htmlFor="titulo" className="mb-2 block text-sm font-medium">
-          Titulo de la propiedad *
-        </label>
-        <input
-          id="titulo"
-          name="titulo"
-          required
-          maxLength={150}
-          placeholder="Ej. Casa moderna en Equipetrol"
-          className="input"
-        />
-      </div>
 
-      <div>
-        <label htmlFor="tipo" className="mb-2 block text-sm font-medium">
-          Tipo de inmueble *
-        </label>
-        <select
-          id="tipo"
-          name="tipo"
-          required
-          defaultValue=""
-          className="input"
-        >
-          <option value="" disabled>Seleccionar tipo</option>
-          {[
-            "Casa", "Departamento", "Terreno",
-            "Local comercial", "Oficina", "Galpon",
-            "Quinta", "Otro"
-          ].map(tipo => (
-            <option key={tipo} value={tipo}>{tipo}</option>
-          ))}
-        </select>
-      </div>
+      {/* IDENTIFICACION */}
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <section className="space-y-4">
+        <h3 className="font-bold text-slate-900">
+          Información principal
+        </h3>
+
         <div>
-          <label htmlFor="tipo_operacion" className="mb-2 block text-sm font-medium">
-            Operacion *
+          <label htmlFor="titulo" className={clases.label}>
+            Título de la propiedad *
           </label>
-          <select id="tipo_operacion" name="tipo_operacion" required
-            defaultValue="" className="input">
-            <option value="" disabled>Seleccionar</option>
-            <option value="venta">Venta</option>
-            <option value="alquiler">Alquiler</option>
-            <option value="anticretico">Anticrético</option>
+
+          <input
+            id="titulo"
+            name="titulo"
+            required
+            maxLength={150}
+            placeholder="Ej. Casa moderna en Equipetrol"
+            className={clases.input}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="tipo" className={clases.label}>
+            Tipo de inmueble *
+          </label>
+
+          <select
+            id="tipo"
+            name="tipo"
+            required
+            value={tipo}
+            disabled={Boolean(propiedadId)}
+            onChange={e => {
+              setTipo(e.target.value);
+              setDetalle({});
+            }}
+            className={clases.input}
+          >
+            <option value="">Seleccionar tipo</option>
+
+            {Object.keys(CAMPOS_POR_TIPO).map(nombre => (
+              <option key={nombre} value={nombre}>
+                {nombre}
+              </option>
+            ))}
           </select>
         </div>
 
         <div>
-          <label htmlFor="precio" className="mb-2 block text-sm font-medium">
-            Precio *
+          <label htmlFor="descripcion" className={clases.label}>
+            Descripción
           </label>
-          <input id="precio" name="precio" type="number" required
-            min="0.01" step="0.01" placeholder="Ej. 85000"
-            className="input" />
+
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            rows={4}
+            maxLength={4000}
+            placeholder="Describe las características del inmueble"
+            className={clases.input}
+          />
+        </div>
+      </section>
+
+      {/* OPERACIONES COMERCIALES */}
+
+      <section className="space-y-4 rounded-xl border border-slate-200 p-4">
+        <div>
+          <h3 className="font-bold text-slate-900">
+            Operaciones comerciales
+          </h3>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Un inmueble puede ofrecerse en venta, alquiler y anticrético.
+            Cada operación tiene su propio precio y condiciones.
+          </p>
         </div>
 
-        <div>
-          <label htmlFor="moneda" className="mb-2 block text-sm font-medium">
-            Moneda *
-          </label>
-          <select id="moneda" name="moneda" required
-            defaultValue="" className="input">
-            <option value="" disabled>Seleccionar</option>
-            <option value="BOB">Bs (BOB)</option>
-            <option value="USD">USD</option>
-          </select>
-        </div>
-      </div>
+        {operaciones.map((op, index) => {
+          const definicion = OPERACIONES.find(
+            item => item.value === op.tipo_operacion
+          );
+
+          if (!definicion) return null;
+
+          return (
+            <div
+              key={op.tipo_operacion}
+              className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-bold text-slate-900">
+                  {definicion.label}
+                </h4>
+
+                <button
+                  type="button"
+                  onClick={() => eliminarOperacion(index)}
+                  disabled={Boolean(propiedadId)}
+                  className="text-sm font-semibold text-red-600 hover:text-red-800"
+                >
+                  Eliminar
+                </button>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor={`precio-${index}`}
+                    className={clases.label}
+                  >
+                    Precio *
+                  </label>
+
+                  <input
+                    id={`precio-${index}`}
+                    type="number"
+                    min="0.01"
+                    max="999999999999"
+                    step="0.01"
+                    required
+                    value={op.precio}
+                    disabled={Boolean(propiedadId)}
+                    onChange={e =>
+                      actualizarOperacion(
+                        index,
+                        "precio",
+                        e.target.value
+                      )
+                    }
+                    placeholder="Ej. 85000"
+                    className={clases.input}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor={`moneda-${index}`}
+                    className={clases.label}
+                  >
+                    Moneda *
+                  </label>
+
+                  <select
+                    id={`moneda-${index}`}
+                    required
+                    value={op.moneda}
+                    disabled={Boolean(propiedadId)}
+                    onChange={e =>
+                      actualizarOperacion(
+                        index,
+                        "moneda",
+                        e.target.value
+                      )
+                    }
+                    className={clases.input}
+                  >
+                    <option value="">Seleccionar</option>
+                    <option value="BOB">Bolivianos (Bs)</option>
+                    <option value="USD">Dólares (USD)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h5 className="text-sm font-semibold text-slate-800">
+                  Condiciones de la operación
+                </h5>
+
+                {definicion.condiciones.map(def => (
+                  <CampoDinamico
+                    key={def.key}
+                    id={`op-${index}-${def.key}`}
+                    def={def}
+                    value={op.condiciones[def.key]}
+                    onChange={valor =>
+                      actualizarCondicion(
+                        index,
+                        def.key,
+                        valor
+                      )
+                    }
+                  />
+                ))}
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+                <input
+                  type="radio"
+                  name="operacion_principal"
+                  checked={op.es_principal}
+                  disabled={Boolean(propiedadId)}
+                  onChange={() => seleccionarPrincipal(index)}
+                />
+
+                <span className="font-medium">
+                  Establecer como operación principal
+                </span>
+              </label>
+            </div>
+          );
+        })}
+
+        {!propiedadId && operaciones.length < 3 && (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <select
+              value={nuevaOperacion}
+              onChange={e => setNuevaOperacion(e.target.value)}
+              className={clases.input}
+            >
+              <option value="">Seleccionar operación</option>
+
+              {OPERACIONES.filter(op =>
+                !operaciones.some(
+                  existente =>
+                    existente.tipo_operacion === op.value
+                )
+              ).map(op => (
+                <option key={op.value} value={op.value}>
+                  {op.label}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={agregarOperacion}
+              disabled={!nuevaOperacion}
+              className="rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              Agregar operación
+            </button>
+          </div>
+        )}
+
+        {operaciones.length === 0 && (
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            Debes agregar al menos una operación comercial.
+          </p>
+        )}
+
+        {operaciones.length > 0 &&
+          !operaciones.some(op => op.es_principal) && (
+            <p className="text-sm text-red-600">
+              Selecciona una operación principal.
+            </p>
+          )}
+      </section>
+
+      {/* PROYECTO */}
 
       {proyectos.length > 0 && (
         <div>
-          <label htmlFor="proyecto_id" className="mb-2 block text-sm font-medium">
+          <label htmlFor="proyecto_id" className={clases.label}>
             Proyecto (opcional)
           </label>
-          <select id="proyecto_id" name="proyecto_id" defaultValue="" className="input">
+
+          <select
+            id="proyecto_id"
+            name="proyecto_id"
+            defaultValue=""
+            className={clases.input}
+          >
             <option value="">Sin proyecto</option>
+
             {proyectos.map(p => (
-              <option key={p.id} value={p.id}>{p.nombre}</option>
+              <option key={p.id} value={p.id}>
+                {p.nombre}
+              </option>
             ))}
           </select>
         </div>
       )}
 
-      <div>
-        <label htmlFor="descripcion" className="mb-2 block text-sm font-medium">
-          Descripcion
-        </label>
-        <textarea
-          id="descripcion"
-          name="descripcion"
-          rows={4}
-          maxLength={4000}
-          placeholder="Describe las caracteristicas del inmueble"
-          className="input"
-        />
-      </div>
+      {/* UBICACION */}
 
       <SelectorUbicacion />
 
-      <section className="rounded-xl border border-slate-200 p-4">
-        <h3 className="font-bold text-slate-900">
-          Caracteristicas del inmueble
-        </h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {[
-            ["dormitorios", "Dormitorios", "1"],
-            ["banos", "Baños", "1"],
-            ["parqueos", "Parqueos", "1"],
-            ["superficie_terreno_m2", "Terreno (m²)", "0.01"],
-            ["superficie_construida_m2", "Construccion (m²)", "0.01"]
-          ].map(([nombre, etiqueta, paso]) => (
-            <div key={nombre}>
-              <label htmlFor={nombre}
-                className="mb-2 block text-sm font-medium">
-                {etiqueta}
-              </label>
-              <input id={nombre} name={nombre}
-                type="number" min="0" step={paso}
-                inputMode={paso === "1" ? "numeric" : "decimal"}
-                className="input"
-              />
-            </div>
-          ))}
+      {/* CARACTERISTICAS EN COLUMNAS EXISTENTES */}
+
+      <section className="space-y-4 rounded-xl border border-slate-200 p-4">
+        <div>
+          <h3 className="font-bold text-slate-900">
+            Características del inmueble
+          </h3>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Los campos cambian automáticamente según el tipo de inmueble.
+          </p>
         </div>
+
+        {!tipo && (
+          <p className="text-sm text-slate-500">
+            Selecciona primero el tipo de inmueble.
+          </p>
+        )}
+
+        {tipo && campos.length === 0 && (
+          <p className="text-sm text-slate-500">
+            Este tipo todavía no tiene características específicas configuradas.
+          </p>
+        )}
+
+        {camposColumnas.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {camposColumnas.map(def => (
+              <CampoColumna
+                key={def.key}
+                def={def}
+              />
+            ))}
+          </div>
+        )}
+
+        {camposDetalle.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {camposDetalle.map(def => (
+              <CampoDinamico
+                key={def.key}
+                id={`detalle-${def.key}`}
+                def={def}
+                value={detalle[def.key]}
+                onChange={valor =>
+                  actualizarDetalle(def.key, valor)
+                }
+              />
+            ))}
+          </div>
+        )}
+
+        {tipo && campos.some(
+          def => def.unidad === "m²"
+        ) && (
+          <p className="text-xs text-slate-500">
+            Las superficies se expresan en metros cuadrados.
+          </p>
+        )}
       </section>
 
-      <div>
-        <label
-          htmlFor="fotos"
-          className="mb-2 block text-sm font-medium"
-        >
-          Fotografias de la propiedad
-        </label>
+      {/* FOTOGRAFIAS */}
+
+      <section className="space-y-3">
+        <h3 className="font-bold text-slate-900">
+          Fotografías de la propiedad
+        </h3>
+
         <input
           ref={fotosRef}
           id="fotos"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
-          onChange={(evento) => {
-            setArchivos(Array.from(evento.target.files || []));
+          disabled={guardando || Boolean(propiedadId)}
+          onChange={evento => {
+            setArchivos(
+              Array.from(evento.target.files || [])
+            );
             setPortadaIndex(0);
           }}
-          disabled={guardando || Boolean(propiedadId)}
           className="w-full rounded-xl border border-slate-300 p-3"
         />
-        <p className="mt-2 text-xs text-slate-500">
-          Puedes seleccionar varias imagenes JPG, PNG o WebP.
-          Maximo 3 MB por fotografia.
+
+        <p className="text-xs text-slate-500">
+          Hasta 15 fotografías JPG, PNG o WebP.
+          Máximo 3 MB por fotografía.
         </p>
 
         {miniaturas.length > 0 && (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {miniaturas.map((src, indice) => (
               <label
                 key={src}
@@ -301,12 +830,13 @@ export default function FormularioPropiedad({ proyectos = [] }) {
               >
                 <Image
                   src={src}
-                  alt={`Fotografia ${indice + 1}`}
+                  alt={`Fotografía ${indice + 1}`}
                   width={200}
                   height={140}
                   unoptimized
                   className="h-28 w-full rounded-lg object-cover"
                 />
+
                 <span className="mt-2 flex items-center gap-2 text-xs">
                   <input
                     type="radio"
@@ -320,16 +850,16 @@ export default function FormularioPropiedad({ proyectos = [] }) {
             ))}
           </div>
         )}
-      </div>
+      </section>
 
       <p className="text-sm text-slate-500">
         {propiedadId
-          ? "Propiedad guardada. Solo faltan las fotografias pendientes."
-          : "La propiedad se guardara como borrador."}
+          ? `Propiedad ${propiedadId} guardada. Solo faltan fotografías pendientes.`
+          : "La propiedad se registrará como publicada y disponible."}
       </p>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {error}
         </p>
       )}
@@ -342,7 +872,7 @@ export default function FormularioPropiedad({ proyectos = [] }) {
         {guardando
           ? "Procesando..."
           : propiedadId
-            ? "Reintentar fotos"
+            ? "Reintentar fotografías"
             : "Guardar propiedad"}
       </button>
     </form>
