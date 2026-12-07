@@ -112,7 +112,7 @@ export async function POST(request) {
     const opProp = ["venta", "alquiler", "anticretico"].includes(prop?.tipo_operacion) ? prop.tipo_operacion : null;
     const opLead = d.tipo_operacion || opProp || null;
     const tipoLead = d.tipo_inmueble || prop?.tipo || null;
-    const zonaLead = d.zona || (prop?.zona ? String(prop.zona).slice(0, 100) : null);
+    const zonaLead = d.zona || null;
     const monedaLead = d.moneda || (["BOB", "USD"].includes(prop?.moneda) ? prop.moneda : "USD");
     const mensajeLead = prop
       ? ("Consulta desde la ficha web | Interesado en: " + prop.titulo + " (id " + pid + ", " + prop.precio + " " + prop.moneda + ")").slice(0, 1000)
