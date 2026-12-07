@@ -98,6 +98,25 @@ export async function POST(request) {
     ].filter(Boolean);
     const mensaje = ["Consulta desde el chat de la web", ...partes].join(" | ").slice(0, 1000);
     const pid = d.propiedad_id || null;
+    let prop = null;
+    if (pid) {
+      try {
+        [prop] = await sql`
+          SELECT titulo, tipo, tipo_operacion, zona, moneda, precio::text AS precio
+          FROM public.propiedades
+          WHERE id = ${pid}::bigint AND estado_publicacion = 'publicada'`;
+      } catch (e) {
+        console.error("publico/lead propiedad:", e?.message);
+      }
+    }
+    const opProp = ["venta", "alquiler", "anticretico"].includes(prop?.tipo_operacion) ? prop.tipo_operacion : null;
+    const opLead = d.tipo_operacion || opProp || null;
+    const tipoLead = d.tipo_inmueble || prop?.tipo || null;
+    const zonaLead = d.zona || (prop?.zona ? String(prop.zona).slice(0, 100) : null);
+    const monedaLead = d.moneda || (["BOB", "USD"].includes(prop?.moneda) ? prop.moneda : "USD");
+    const mensajeLead = prop
+      ? ("Consulta desde la ficha web | Interesado en: " + prop.titulo + " (id " + pid + ", " + prop.precio + " " + prop.moneda + ")").slice(0, 1000)
+      : mensaje;
 
     // Si ya hay un lead abierto con este teléfono, se suma una nota y no se crea otro.
     const existente = await buscarLeadAbierto(d.telefono);
@@ -130,8 +149,8 @@ export async function POST(request) {
           ORDER BY ap.asignado_en LIMIT 1),
         ${d.nombre}, ${d.telefono},
         'web', 'Chat público', 'nuevo', 'media',
-        ${d.tipo_operacion || null}, ${d.tipo_inmueble || null}, ${d.zona || null},
-        ${d.presupuesto_max ?? null}, ${d.moneda || "USD"}, ${mensaje},
+        ${opLead}, ${tipoLead}, ${zonaLead},
+        ${d.presupuesto_max ?? null}, ${monedaLead}, ${mensajeLead},
         'sistema', 'chat-web',
               ${u.utm_source || null}, ${u.utm_medium || null}, ${u.utm_campaign || null},
               ${u.utm_content || null}, ${u.utm_term || null},
