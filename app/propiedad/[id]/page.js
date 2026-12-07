@@ -1,4 +1,5 @@
 import ChatPublico from "@/components/ChatPublico";
+import BarraContacto from "@/components/BarraContacto";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -77,7 +78,7 @@ export default async function PropiedadPublica({ params }) {
     : null;
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-slate-50 pb-24 md:pb-0">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-black text-slate-900">
@@ -118,6 +119,8 @@ export default async function PropiedadPublica({ params }) {
             {formatoPrecio(propiedad.precio, propiedad.moneda)}
           </p>
         </section>
+
+        <BarraContacto titulo={propiedad.titulo} />
 
         <section className="overflow-hidden rounded-2xl">
           {fotos.length > 0 ? (
@@ -222,7 +225,7 @@ export default async function PropiedadPublica({ params }) {
           </aside>
         </div>
       </div>
-    <ChatPublico propiedadId={String(propiedad.id)} titulo={propiedad.titulo} />
+    <ChatPublico propiedadId={String(propiedad.id)} titulo={propiedad.titulo} ocultarLanzador />
     </main>
   );
 }

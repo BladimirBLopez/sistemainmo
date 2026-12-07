@@ -20,7 +20,7 @@ const utmGuardados = () => {
 const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
-export default function ChatPublico({ propiedadId = null, titulo = "" }) {
+export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLanzador = false }) {
   const [abierto, setAbierto] = useState(false);
   const [paso, setPaso] = useState("libre");
   const [f, setF] = useState({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
@@ -72,6 +72,12 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
     if (!listo) return;
     try { sessionStorage.setItem("chat-inmo", JSON.stringify({ charla: charla.slice(-30), f, contacto, registrado, elegida })); } catch {}
   }, [listo, charla, f, contacto, registrado, elegida]);
+
+  useEffect(() => {
+    const abrir = () => setAbierto(true);
+    window.addEventListener("abrir-chat-inmo", abrir);
+    return () => window.removeEventListener("abrir-chat-inmo", abrir);
+  }, []);
 
   function reiniciar() {
     setPaso("libre");
@@ -165,7 +171,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "" }) {
 
   return (
     <>
-      {!abierto && (
+      {!abierto && !ocultarLanzador && (
         <button
           onClick={() => setAbierto(true)}
           aria-label="Abrir chat"
