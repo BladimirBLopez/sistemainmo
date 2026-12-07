@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/reservas",
       "schedule": "5 4 * * *"
+    },
+    {
+      "path": "/api/cron/leads",
+      "schedule": "0 12 * * *"
     }
   ]
 }
