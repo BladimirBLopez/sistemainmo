@@ -74,7 +74,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLa
   }, [listo, charla, f, contacto, registrado, elegida]);
 
   useEffect(() => {
-    const abrir = () => setAbierto(true);
+    const abrir = e => { setAbierto(true); if (e?.detail?.paso) setPaso(e.detail.paso); };
     window.addEventListener("abrir-chat-inmo", abrir);
     return () => window.removeEventListener("abrir-chat-inmo", abrir);
   }, []);
@@ -318,7 +318,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLa
                 <input type="text" name="web" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={e => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", height: 0, width: 0, opacity: 0 }} />
                 {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
                 <button type="submit" disabled={enviando} className="btn-primary w-full">{enviando ? "Enviando..." : "Enviar mis datos"}</button>
-                <a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">Prefiero escribir por WhatsApp</a>
+                <button type="button" onClick={() => setPaso("libre")} className="btn-ghost w-full">Prefiero preguntar al asistente</button>
               </form>
             )}
 
