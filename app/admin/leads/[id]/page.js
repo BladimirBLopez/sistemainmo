@@ -79,7 +79,8 @@ export default async function FichaLeadAdmin({ params }) {
     lead_id: String(a.lead_id)
   }));
 
-  const campo = (titulo, valor) => (
+  const textoWa = "Hola " + String(lead.nombre_contacto).split(" ")[0] + ", te escribo por tu consulta" + (lead.propiedad_titulo ? " sobre " + lead.propiedad_titulo : "") + ". ¿Cuándo podemos hablar?";
+  const campo = (titulo, valor) => (valor == null || valor === "" || valor === "No registrado") ? null : (
     <div>
       <p className="kpi-label">{titulo}</p>
       <p className="mt-1 font-semibold text-slate-800">
@@ -130,8 +131,8 @@ export default async function FichaLeadAdmin({ params }) {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">
                   <Phone size={14} /> Llamar
                 </a>
-                {linkWhatsapp(lead.telefono) ? (
-                  <a href={linkWhatsapp(lead.telefono)} target="_blank" rel="noopener noreferrer"
+                {linkWhatsapp(lead.telefono, textoWa) ? (
+                  <a href={linkWhatsapp(lead.telefono, textoWa)} target="_blank" rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
                     <MessageCircle size={14} /> WhatsApp
                   </a>
@@ -145,25 +146,25 @@ export default async function FichaLeadAdmin({ params }) {
 
           <section className="card">
             <h3 className="section-title mb-5">
-              Información de contacto
+              Contacto
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
               {campo("Nombre", lead.nombre_contacto)}
               {campo("Teléfono", lead.telefono)}
               {campo("Correo electrónico", lead.email)}
-              {campo("Origen", lead.origen)}
-              {campo("Detalle del origen", lead.origen_detalle)}
+              {campo("Origen", [lead.origen, lead.origen_detalle].filter(Boolean).join(" · "))}
+              
               {campo("Último contacto", fecha(lead.ultimo_contacto_en))}
             </div>
           </section>
 
           <section className="card">
             <h3 className="section-title mb-5">
-              Responsable comercial
+              Gestión
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
               {campo("Agente asignado", lead.agente_nombre || "Sin asignar")}
-              {campo("Tipo de registro", lead.creado_por_tipo)}
+              
               {campo("Próximo seguimiento", fecha(lead.proximo_seguimiento_en))}
               {campo("Última actualización", fecha(lead.actualizado_en))}
             </div>
@@ -171,7 +172,7 @@ export default async function FichaLeadAdmin({ params }) {
 
           <section className="card">
             <h3 className="section-title mb-5">
-              Necesidades inmobiliarias
+              Interés
             </h3>
             <div className="grid gap-5 sm:grid-cols-2">
               {campo("Operación", lead.tipo_operacion)}
@@ -203,7 +204,7 @@ export default async function FichaLeadAdmin({ params }) {
             <div className="grid gap-5 sm:grid-cols-2">
               {campo("Presupuesto mínimo", dinero(lead.presupuesto_min, lead.moneda))}
               {campo("Presupuesto máximo", dinero(lead.presupuesto_max, lead.moneda))}
-              {campo("Moneda", lead.moneda)}
+              
               {campo("Conversión", fecha(lead.convertido_en))}
             </div>
             <BotonConvertirCliente leadId={String(lead.id)} clienteId={lead.cliente_id ? String(lead.cliente_id) : null} />
