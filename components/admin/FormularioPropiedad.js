@@ -12,7 +12,11 @@ import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
 import {
   OPERACIONES, CAMPOS_POR_TIPO, TIPOS, RANGOS_COLUMNAS
 } from "@/lib/tipos-propiedad";
-import { FiArrowLeft, FiArrowRight, FiSave, FiCheck } from "react-icons/fi";
+import {
+  FiArrowLeft, FiArrowRight, FiSave, FiCheck, FiHome, FiLayers, FiMap,
+  FiShoppingBag, FiBriefcase, FiTruck, FiSun, FiMoreHorizontal,
+  FiTag, FiKey, FiRepeat, FiEye
+} from "react-icons/fi";
 
 const BASE = [
   { id: "inmueble", nombre: "Inmueble" },
@@ -92,6 +96,73 @@ function inicial(p) {
   const principal =
     lista.find(x => x.es_principal)?.tipo_operacion || lista[0].tipo_operacion;
   return { ops, principal };
+}
+
+const ICONOS = {
+  "Casa": FiHome, "Departamento": FiLayers, "Terreno": FiMap,
+  "Local comercial": FiShoppingBag, "Oficina": FiBriefcase,
+  "Galpon": FiTruck, "Quinta": FiSun, "Otro": FiMoreHorizontal
+};
+const ICON_OP = { venta: FiTag, alquiler: FiKey, anticretico: FiRepeat };
+
+const dinero = n => {
+  const x = Number(String(n).replace(",", "."));
+  return Number.isFinite(x) && x > 0 ? x.toLocaleString("es-BO") : "—";
+};
+
+function PreviewAnuncio({ titulo, tipo, ops, principal, activas, foto, ubicacion, vistas }) {
+  const Ic = ICONOS[tipo] || FiHome;
+  const pr = ops[principal];
+  const otras = activas.filter(o => o.value !== principal);
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-soft">
+      <div className="relative flex h-40 items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100 text-brand-300">
+        {foto
+          ? <Image src={foto} alt="" fill unoptimized className="object-cover" />
+          : <Ic size={44} />}
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-brand-700">
+          {OPERACIONES.find(o => o.value === principal)?.label || "Operación"}
+        </span>
+      </div>
+
+      <div className="space-y-2 p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          Vista previa del anuncio
+        </p>
+        <h4 className="line-clamp-2 font-display text-base font-bold text-slate-900">
+          {titulo || "Título del inmueble"}
+        </h4>
+        <p className="text-xs text-slate-500">
+          {[tipo || "Tipo", ubicacion].filter(Boolean).join(" · ")}
+        </p>
+        <p className="text-xl font-bold text-brand-700">
+          {dinero(pr?.precio)}{" "}
+          <span className="text-sm font-semibold text-slate-500">
+            {pr?.moneda === "USD" ? "USD" : "Bs"}
+          </span>
+        </p>
+
+        {otras.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {otras.map(o => (
+              <span key={o.value}
+                className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                {o.label} {dinero(ops[o.value].precio)} {ops[o.value].moneda === "USD" ? "USD" : "Bs"}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          <FiEye size={14} />
+          {vistas
+            ? <span><b className="text-slate-800">{vistas.total}</b> personas lo vieron · {vistas.hoy} hoy</span>
+            : <span>Las vistas aparecerán al publicar</span>}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Campo({ def, valor, onChange, id }) {
@@ -393,9 +464,19 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
       ? (propiedadId ? "Reintentar fotografías" : "Guardar propiedad")
       : "Guardar cambios";
 
+  const vistaPrevia = (
+    <PreviewAnuncio
+      titulo={titulo} tipo={tipo} ops={ops} principal={principal}
+      activas={activas} foto={miniaturas[portadaIndex]}
+      ubicacion={[p.zona, p.ciudad].filter(Boolean).join(", ")}
+      vistas={p.vistas ?? null}
+    />
+  );
+
   return (
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
     <form ref={formRef} onSubmit={guardar} noValidate
-      className="overflow-visible rounded-2xl border border-slate-200 bg-white shadow-sm">
+      className="overflow-visible rounded-2xl border border-slate-200/70 bg-white shadow-soft">
 
       {!crear && (
         <>
@@ -418,38 +499,58 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
           </span>
         </div>
 
-        <ol className="mt-4 flex items-center gap-1.5">
-          {pasos.map((x, i) => (
-            <li key={x.id} className="flex-1">
-              <button type="button" onClick={() => i <= paso && irA(i)}
-                aria-label={x.nombre}
-                className={`h-1.5 w-full rounded-full transition ${
-                  i <= paso ? "bg-brand-600" : "bg-slate-200"} ${
-                  i < paso ? "cursor-pointer" : "cursor-default"}`} />
-            </li>
-          ))}
+        <ol className="mt-5 flex items-center">
+          {pasos.map((x, i) => {
+            const hecho = i < paso;
+            const actual = i === paso;
+            return (
+              <li key={x.id} className={`flex items-center ${i < pasos.length - 1 ? "flex-1" : ""}`}>
+                <button type="button" onClick={() => i <= paso && irA(i)}
+                  aria-label={x.nombre} aria-current={actual ? "step" : undefined}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                    hecho ? "bg-brand-600 text-white"
+                    : actual ? "bg-brand-50 text-brand-700 ring-2 ring-brand-600"
+                    : "bg-slate-100 text-slate-400"}`}>
+                  {hecho ? <FiCheck size={14} /> : i + 1}
+                </button>
+                {i < pasos.length - 1 && (
+                  <span className={`mx-1.5 h-0.5 flex-1 rounded ${hecho ? "bg-brand-600" : "bg-slate-200"}`} />
+                )}
+              </li>
+            );
+          })}
         </ol>
       </header>
 
       <fieldset disabled={Boolean(propiedadId)} className="min-w-0 p-4 sm:p-6">
 
         {/* INMUEBLE */}
-        <section hidden={idPaso !== "inmueble"} className="space-y-5">
+        <section hidden={idPaso !== "inmueble"} className="animate-entrada space-y-5">
           <div>
             <label htmlFor="titulo" className={c.label}>Nombre del inmueble *</label>
             <input id="titulo" name="titulo" maxLength={150}
-              defaultValue={p.titulo ?? ""} className={c.input}
+              defaultValue={p.titulo ?? ""} onChange={e => setTitulo(e.target.value)} className={c.input}
               placeholder="Ej. Casa moderna en Equipetrol" />
           </div>
 
           <div>
-            <label htmlFor="tipo" className={c.label}>Tipo de inmueble *</label>
-            <select id="tipo" name="tipo" value={tipo}
-              onChange={e => { setTipo(e.target.value); setDetalle({}); }}
-              className={c.input}>
-              {crear && <option value="">Seleccionar tipo</option>}
-              {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
+            <p className={c.label}>Tipo de inmueble *</p>
+            <input type="hidden" name="tipo" value={tipo} readOnly />
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {TIPOS.map(t => {
+                const I = ICONOS[t] || FiMoreHorizontal;
+                const on = tipo === t;
+                return (
+                  <button key={t} type="button" aria-pressed={on}
+                    onClick={() => { setTipo(t); setDetalle({}); }}
+                    className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-semibold transition ${
+                      on ? "border-brand-600 bg-brand-50 text-brand-700 shadow-soft"
+                         : "border-slate-200 text-slate-600 hover:border-brand-300"}`}>
+                    <I size={20} />{t}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>
@@ -476,7 +577,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </section>
 
         {/* OPERACIONES */}
-        <section hidden={idPaso !== "operaciones"} className="space-y-3">
+        <section hidden={idPaso !== "operaciones"} className="animate-entrada space-y-3">
           <p className="text-xs text-slate-500">
             Activa las operaciones que ofrece este inmueble.
           </p>
@@ -488,7 +589,13 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
                 className={`rounded-xl border ${
                   e.on ? "border-brand-300 bg-brand-50/20" : "border-slate-200"}`}>
                 <div className="flex items-center justify-between gap-3 p-4">
-                  <span className="text-sm font-bold text-slate-800">{o.label}</span>
+                  <span className="flex items-center gap-2.5 text-sm font-bold text-slate-800">
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                      e.on ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}>
+                      {(() => { const I = ICON_OP[o.value] || FiTag; return <I size={16} />; })()}
+                    </span>
+                    {o.label}
+                  </span>
                   <button type="button" role="switch" aria-checked={e.on}
                     aria-label={`Ofrecer ${o.label}`}
                     onClick={() => alternar(o.value)}
@@ -549,7 +656,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </section>
 
         {/* UBICACION */}
-        <section hidden={idPaso !== "ubicacion"} className="space-y-5">
+        <section hidden={idPaso !== "ubicacion"} className="animate-entrada space-y-5">
           {crear ? (
             <SelectorUbicacion />
           ) : (
@@ -566,7 +673,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </section>
 
         {/* DETALLES */}
-        <section hidden={idPaso !== "detalles"} className="space-y-5">
+        <section hidden={idPaso !== "detalles"} className="animate-entrada space-y-5">
           {!tipo ? (
             <p className="text-sm text-slate-500">
               Selecciona primero el tipo de inmueble en el paso 1.
@@ -600,7 +707,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
 
         {/* FOTOS (solo crear) */}
         {crear && (
-          <section hidden={idPaso !== "fotos"} className="space-y-4">
+          <section hidden={idPaso !== "fotos"} className="animate-entrada space-y-4">
             <input ref={fotosRef} id="fotos" type="file" multiple
               accept="image/jpeg,image/png,image/webp"
               onChange={e => {
@@ -635,7 +742,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         )}
 
         {/* PUBLICAR / RESUMEN */}
-        <section hidden={idPaso !== "publicar"} className="space-y-5">
+        <section hidden={idPaso !== "publicar"} className="animate-entrada space-y-5">
           {!crear && (
             <>
               <div>
@@ -663,6 +770,8 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
               </div>
             </>
           )}
+
+          <div className="lg:hidden">{vistaPrevia}</div>
 
           <div className="rounded-xl bg-slate-50 p-4 text-sm">
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
@@ -724,5 +833,10 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
       </footer>
       <AvisoCambios />
     </form>
+
+    <aside className="hidden lg:sticky lg:top-4 lg:block">
+      {vistaPrevia}
+    </aside>
+    </div>
   );
 }
