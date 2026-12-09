@@ -8,16 +8,14 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SelectorUbicacion from "@/components/admin/SelectorUbicacion";
 import { OPERACIONES, CAMPOS_POR_TIPO, TIPOS } from "@/lib/tipos-propiedad";
-import {
-  FiHome, FiMapPin, FiGrid, FiSettings,
-  FiSave, FiArrowLeft, FiStar
-} from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiSave, FiCheck } from "react-icons/fi";
 
-const secciones = [
-  { id: "datos", nombre: "Datos", icono: FiHome },
-  { id: "ubicacion", nombre: "Ubicación", icono: FiMapPin },
-  { id: "detalles", nombre: "Detalles", icono: FiGrid },
-  { id: "estado", nombre: "Estado", icono: FiSettings }
+const PASOS = [
+  { id: "inmueble", nombre: "Inmueble" },
+  { id: "operaciones", nombre: "Operaciones" },
+  { id: "ubicacion", nombre: "Ubicación" },
+  { id: "detalles", nombre: "Detalles" },
+  { id: "publicar", nombre: "Publicar" }
 ];
 
 const genericas = [
@@ -33,15 +31,14 @@ const c = {
   label: "mb-1.5 block text-sm font-semibold text-slate-700"
 };
 
-const seccionPorCampo = {
-  titulo: "datos", tipo: "datos", tipo_operacion: "datos", precio: "datos",
-  moneda: "datos", descripcion: "datos", proyecto_id: "datos",
-  departamento: "ubicacion", ciudad: "ubicacion", zona: "ubicacion",
-  direccion_privada: "ubicacion", geo_place_id: "ubicacion",
-  latitud: "ubicacion", longitud: "ubicacion",
-  dormitorios: "detalles", banos: "detalles", parqueos: "detalles",
-  superficie_terreno_m2: "detalles", superficie_construida_m2: "detalles",
-  estado_publicacion: "estado", estado_comercial: "estado"
+const pasoPorCampo = {
+  titulo: 0, tipo: 0, descripcion: 0, proyecto_id: 0,
+  tipo_operacion: 1, precio: 1, moneda: 1,
+  departamento: 2, ciudad: 2, zona: 2, direccion_privada: 2,
+  geo_place_id: 2, latitud: 2, longitud: 2,
+  dormitorios: 3, banos: 3, parqueos: 3,
+  superficie_terreno_m2: 3, superficie_construida_m2: 3,
+  estado_publicacion: 4, estado_comercial: 4
 };
 
 const aTexto = (d, v) =>
@@ -134,80 +131,87 @@ function Campo({ def, valor, onChange, id }) {
 export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", proyectos = [] }) {
   const router = useRouter();
   const formRef = useRef(null);
-  const [seccion, setSeccion] = useState("datos");
+  const [paso, setPaso] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [tipo, setTipo] = useState(propiedad.tipo);
+  const [titulo, setTitulo] = useState(propiedad.titulo || "");
   const [ini] = useState(() => inicial(propiedad));
   const [ops, setOps] = useState(ini.ops);
   const [principal, setPrincipal] = useState(ini.principal);
-  const [abierta, setAbierta] = useState(null);
   const [detalle, setDetalle] = useState(propiedad.detalle ?? {});
 
   const defs = CAMPOS_POR_TIPO[tipo] || [];
   const defsDetalle = defs.filter(d => !d.columna);
   const defsCols = defs.length ? defs.filter(d => d.columna) : genericas;
   const base = modo === "agente" ? "/agente/propiedades" : "/admin/propiedades";
+  const activas = OPERACIONES.filter(o => ops[o.value].on);
+  const ultimo = paso === PASOS.length - 1;
+  const pr = ops[principal];
 
   const set = (v, cambios) =>
     setOps(p => ({ ...p, [v]: { ...p[v], ...cambios } }));
 
-  function tocar(v) {
+  function alternar(v) {
     const e = ops[v];
-    if (!e.on) {
-      setOps(p => ({
-        ...p,
-        [v]: {
-          ...e,
-          on: true,
-          moneda: !e.precio && ops[principal]?.on ? ops[principal].moneda : e.moneda
-        }
-      }));
-      setAbierta(v);
+    if (e.on) {
+      const otras = activas.filter(o => o.value !== v);
+      if (!otras.length) {
+        toast.info("Debe quedar al menos una operación.");
+        return;
+      }
+      set(v, { on: false });
+      if (principal === v) setPrincipal(otras[0].value);
     } else {
-      setAbierta(abierta === v ? null : v);
+      set(v, {
+        on: true,
+        moneda: !e.precio && pr?.on ? pr.moneda : e.moneda
+      });
     }
   }
 
-  function quitar(v) {
-    const otras = OPERACIONES
-      .filter(o => o.value !== v && ops[o.value].on)
-      .map(o => o.value);
-    if (!otras.length) return;
-    set(v, { on: false });
-    if (principal === v) setPrincipal(otras[0]);
-    setAbierta(null);
+  const leerTitulo = () =>
+    String(formRef.current?.elements?.titulo?.value ?? "").trim();
+
+  function validarPaso(n) {
+    if (n === 0 && !leerTitulo()) return "Escribe el nombre del inmueble.";
+    if (n === 1) {
+      for (const o of activas) {
+        const x = Number(String(ops[o.value].precio).replace(",", "."));
+        if (!Number.isFinite(x) || x <= 0)
+          return `Introduce un precio válido para ${o.label}.`;
+      }
+    }
+    return "";
+  }
+
+  function irA(n) {
+    setTitulo(leerTitulo());
+    setError("");
+    setPaso(n);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function siguiente() {
+    const msg = validarPaso(paso);
+    if (msg) { setError(msg); return; }
+    irA(Math.min(paso + 1, PASOS.length - 1));
   }
 
   async function guardar(ev) {
     ev.preventDefault();
     if (guardando) return;
-    setError("");
 
-    const datos = Object.fromEntries(new FormData(ev.currentTarget).entries());
+    if (!ultimo) { siguiente(); return; }
 
-    for (const [k, et, dest] of [
-      ["titulo", "el título", "datos"],
-      ["tipo", "el tipo", "datos"],
-      ["estado_publicacion", "el estado de publicación", "estado"],
-      ["estado_comercial", "el estado comercial", "estado"]
-    ]) {
-      if (!String(datos[k] ?? "").trim()) {
-        setSeccion(dest); setError(`Debes completar ${et}.`); return;
-      }
+    for (let n = 0; n < PASOS.length; n++) {
+      const msg = validarPaso(n);
+      if (msg) { irA(n); setError(msg); return; }
     }
 
-    const incl = OPERACIONES.filter(o => ops[o.value].on);
-    for (const o of incl) {
-      const n = Number(String(ops[o.value].precio).replace(",", "."));
-      if (!Number.isFinite(n) || n <= 0) {
-        setSeccion("datos");
-        setError(`Introduce un precio válido para ${o.label}.`);
-        return;
-      }
-    }
+    const datos = Object.fromEntries(new FormData(formRef.current).entries());
 
-    const operaciones = incl.map(o => ({
+    const operaciones = activas.map(o => ({
       tipo_operacion: o.value,
       precio: String(ops[o.value].precio).trim().replace(",", "."),
       moneda: ops[o.value].moneda,
@@ -218,19 +222,26 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
 
     setGuardando(true);
     try {
-      const r = await fetch(`/api/${modo === "agente" ? "agente" : "admin"}/propiedades/${propiedad.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...datos, operaciones, detalle: construir(defsDetalle, detalle) })
-      });
+      const r = await fetch(
+        `/api/${modo === "agente" ? "agente" : "admin"}/propiedades/${propiedad.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...datos,
+            operaciones,
+            detalle: construir(defsDetalle, detalle)
+          })
+        }
+      );
       const res = await r.json().catch(() => ({}));
 
       if (!r.ok) {
         const msg = res.error || "";
         const m = msg.match(/^Dato invalido:\s*(.+)$/);
-        if (m && seccionPorCampo[m[1]]) setSeccion(seccionPorCampo[m[1]]);
-        else if (msg.includes("operaciones")) setSeccion("datos");
-        else if (msg.includes("detalle")) setSeccion("detalles");
+        if (m && pasoPorCampo[m[1]] !== undefined) irA(pasoPorCampo[m[1]]);
+        else if (msg.includes("operaciones")) irA(1);
+        else if (msg.includes("detalle")) irA(3);
         throw new Error(msg || "No se pudieron guardar los cambios.");
       }
 
@@ -245,44 +256,53 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
     }
   }
 
-  const pr = ops[principal];
-  const etPrincipal = OPERACIONES.find(o => o.value === principal)?.label;
-
   return (
     <form ref={formRef} onSubmit={guardar} noValidate
       className="overflow-visible rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-      {/* Reflejo de la principal para AsistenteGemini */}
+      {/* Reflejo de la principal (lo lee AsistenteGemini) */}
       <input type="hidden" name="tipo_operacion" value={principal} readOnly />
       <input type="hidden" name="precio" value={pr?.precio ?? ""} readOnly />
       <input type="hidden" name="moneda" value={pr?.moneda ?? "BOB"} readOnly />
 
+      {/* PROGRESO */}
       <header className="border-b border-slate-100 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-slate-900">Editar inmueble</h2>
-          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
-            #{propiedad.id}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Editar inmueble #{propiedad.id}
+            </p>
+            <h2 className="text-lg font-bold text-slate-900">
+              {PASOS[paso].nombre}
+            </h2>
+          </div>
+          <span className="text-xs font-semibold text-slate-500">
+            Paso {paso + 1} de {PASOS.length}
           </span>
         </div>
-        <nav role="tablist" className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
-          {secciones.map(({ id, nombre, icono: I }) => (
-            <button key={id} type="button" role="tab" aria-selected={seccion === id}
-              onClick={() => { setSeccion(id); setError(""); }}
-              className={`flex flex-col items-center gap-1 rounded-lg py-2.5 text-[11px] font-semibold sm:flex-row sm:justify-center sm:gap-2 sm:text-sm ${
-                seccion === id ? "bg-white text-brand-700 shadow-sm" : "text-slate-500"}`}>
-              <I size={17} /><span>{nombre}</span>
-            </button>
+
+        <ol className="mt-4 flex items-center gap-1.5">
+          {PASOS.map((p, i) => (
+            <li key={p.id} className="flex-1">
+              <button type="button" onClick={() => i <= paso && irA(i)}
+                aria-label={p.nombre}
+                className={`h-1.5 w-full rounded-full transition ${
+                  i <= paso ? "bg-brand-600" : "bg-slate-200"} ${
+                  i < paso ? "cursor-pointer" : "cursor-default"}`} />
+            </li>
           ))}
-        </nav>
+        </ol>
       </header>
 
       <div className="p-4 sm:p-6">
 
-        <section hidden={seccion !== "datos"} className="space-y-5">
+        {/* 1. INMUEBLE */}
+        <section hidden={paso !== 0} className="space-y-5">
           <div>
             <label htmlFor="titulo" className={c.label}>Nombre del inmueble *</label>
-            <input id="titulo" name="titulo" required maxLength={150}
-              defaultValue={propiedad.titulo} className={c.input} />
+            <input id="titulo" name="titulo" maxLength={150}
+              defaultValue={propiedad.titulo} className={c.input}
+              placeholder="Ej. Casa moderna en Equipetrol" />
           </div>
 
           <div>
@@ -294,83 +314,10 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
           </div>
 
           <div>
-            <p className={c.label}>Operaciones *</p>
-            <div className="space-y-2">
-              {OPERACIONES.map(o => {
-                const e = ops[o.value];
-                const abierto = abierta === o.value && e.on;
-                const esP = principal === o.value;
-                const cuantas = OPERACIONES.filter(x => ops[x.value].on).length;
-                return (
-                  <div key={o.value}
-                    className={`rounded-xl border transition ${
-                      e.on ? "border-brand-400 bg-brand-50/30" : "border-slate-200"}`}>
-                    <button type="button" onClick={() => tocar(o.value)}
-                      aria-expanded={abierto}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                        <span className={`h-2.5 w-2.5 rounded-full ${
-                          e.on ? "bg-brand-600" : "bg-slate-300"}`} />
-                        {o.label}
-                        {e.on && esP && <FiStar size={13} className="text-amber-500" />}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {e.on
-                          ? (e.precio ? `${e.precio} ${e.moneda}` : "Falta precio")
-                          : "Tocar para agregar"}
-                      </span>
-                    </button>
-
-                    {abierto && (
-                      <div className="space-y-3 border-t border-slate-200 p-4">
-                        <div className="grid grid-cols-[1fr_auto] gap-2">
-                          <input type="number" inputMode="decimal" min="0.01" step="0.01"
-                            placeholder="Precio" aria-label={`Precio ${o.label}`}
-                            value={e.precio}
-                            onChange={ev => set(o.value, { precio: ev.target.value })}
-                            className={c.input} />
-                          <select aria-label={`Moneda ${o.label}`} value={e.moneda}
-                            onChange={ev => set(o.value, { moneda: ev.target.value })}
-                            className={c.input}>
-                            <option value="BOB">Bs</option>
-                            <option value="USD">USD</option>
-                          </select>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          {o.condiciones.map(d => (
-                            <Campo key={d.key} id={`c-${o.value}-${d.key}`} def={d}
-                              valor={e.cond[d.key] ?? aTexto(d, null)}
-                              onChange={v => set(o.value, { cond: { ...e.cond, [d.key]: v } })} />
-                          ))}
-                        </div>
-
-                        <div className="flex items-center justify-between pt-1 text-xs font-semibold">
-                          {!esP ? (
-                            <button type="button" onClick={() => setPrincipal(o.value)}
-                              className="inline-flex items-center gap-1 text-amber-600">
-                              <FiStar size={13} /> Hacer principal
-                            </button>
-                          ) : <span className="text-amber-600">Operación principal</span>}
-                          {cuantas > 1 && (
-                            <button type="button" onClick={() => quitar(o.value)}
-                              className="text-red-600">
-                              Quitar
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
             <label htmlFor="descripcion" className={c.label}>Descripción</label>
             <textarea id="descripcion" name="descripcion" rows={5} maxLength={4000}
-              defaultValue={propiedad.descripcion ?? ""} className={c.input} />
+              defaultValue={propiedad.descripcion ?? ""} className={c.input}
+              placeholder="Ventajas, acabados, entorno..." />
           </div>
 
           {modo === "admin" && (
@@ -387,7 +334,85 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
           <AsistenteGemini propiedadId={propiedad.id} modo={modo} formRef={formRef} />
         </section>
 
-        <section hidden={seccion !== "ubicacion"} className="space-y-5">
+        {/* 2. OPERACIONES */}
+        <section hidden={paso !== 1} className="space-y-3">
+          <p className="text-xs text-slate-500">
+            Activa las operaciones que ofrece este inmueble.
+          </p>
+
+          {OPERACIONES.map(o => {
+            const e = ops[o.value];
+            return (
+              <div key={o.value}
+                className={`rounded-xl border ${
+                  e.on ? "border-brand-300 bg-brand-50/20" : "border-slate-200"}`}>
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <span className="text-sm font-bold text-slate-800">{o.label}</span>
+                  <button type="button" role="switch" aria-checked={e.on}
+                    aria-label={`Ofrecer ${o.label}`}
+                    onClick={() => alternar(o.value)}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${
+                      e.on ? "bg-brand-600" : "bg-slate-300"}`}>
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                      e.on ? "left-[22px]" : "left-0.5"}`} />
+                  </button>
+                </div>
+
+                {e.on && (
+                  <div className="space-y-4 border-t border-slate-200 p-4">
+                    <div className="grid grid-cols-[1fr_auto] gap-2">
+                      <div>
+                        <label htmlFor={`p-${o.value}`} className={c.label}>Precio *</label>
+                        <input id={`p-${o.value}`} type="number" inputMode="decimal"
+                          min="0.01" step="0.01" placeholder="0.00"
+                          value={e.precio}
+                          onChange={ev => set(o.value, { precio: ev.target.value })}
+                          className={c.input} />
+                      </div>
+                      <div>
+                        <label htmlFor={`m-${o.value}`} className={c.label}>Moneda</label>
+                        <select id={`m-${o.value}`} value={e.moneda}
+                          onChange={ev => set(o.value, { moneda: ev.target.value })}
+                          className={c.input}>
+                          <option value="BOB">Bs</option>
+                          <option value="USD">USD</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {o.condiciones.map(d => (
+                        <Campo key={d.key} id={`c-${o.value}-${d.key}`} def={d}
+                          valor={e.cond[d.key] ?? aTexto(d, null)}
+                          onChange={v => set(o.value, { cond: { ...e.cond, [d.key]: v } })} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {activas.length > 1 && (
+            <div className="pt-2">
+              <label htmlFor="principal" className={c.label}>
+                Operación principal
+              </label>
+              <select id="principal" value={principal}
+                onChange={e => setPrincipal(e.target.value)} className={c.input}>
+                {activas.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs text-slate-500">
+                Es la que se muestra primero en el listado.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* 3. UBICACION */}
+        <section hidden={paso !== 2} className="space-y-5">
           <SelectorUbicacion
             inicial={{
               departamento: propiedad.departamento, ciudad: propiedad.ciudad,
@@ -399,8 +424,11 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
           />
         </section>
 
-        <section hidden={seccion !== "detalles"} className="space-y-5">
-          <h3 className="font-bold text-slate-900">Características: {tipo}</h3>
+        {/* 4. DETALLES */}
+        <section hidden={paso !== 3} className="space-y-5">
+          <p className="text-xs text-slate-500">
+            Campos para: <b>{tipo}</b>. Deja vacío lo que no aplique.
+          </p>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {defsCols.map(d => (
@@ -426,9 +454,10 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
           )}
         </section>
 
-        <section hidden={seccion !== "estado"} className="space-y-5">
+        {/* 5. PUBLICAR */}
+        <section hidden={paso !== 4} className="space-y-5">
           <div>
-            <label htmlFor="estado_publicacion" className={c.label}>Publicación *</label>
+            <label htmlFor="estado_publicacion" className={c.label}>Publicación</label>
             <select id="estado_publicacion" name="estado_publicacion"
               defaultValue={propiedad.estado_publicacion} className={c.input}>
               <option value="borrador">Borrador</option>
@@ -437,8 +466,9 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
               <option value="oculta">Oculta</option>
             </select>
           </div>
+
           <div>
-            <label htmlFor="estado_comercial" className={c.label}>Estado comercial *</label>
+            <label htmlFor="estado_comercial" className={c.label}>Estado comercial</label>
             <select id="estado_comercial" name="estado_comercial"
               defaultValue={propiedad.estado_comercial} className={c.input}>
               <option value="disponible">Disponible</option>
@@ -449,27 +479,59 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
               <option value="retirada">Retirada</option>
             </select>
           </div>
+
+          <div className="rounded-xl bg-slate-50 p-4 text-sm">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+              Resumen
+            </p>
+            <p className="font-bold text-slate-900">{titulo || "Sin nombre"}</p>
+            <p className="text-slate-600">{tipo}</p>
+            <ul className="mt-3 space-y-1">
+              {activas.map(o => (
+                <li key={o.value} className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-slate-700">
+                    <FiCheck size={14} className="text-brand-600" />
+                    {o.label}{o.value === principal && activas.length > 1 ? " (principal)" : ""}
+                  </span>
+                  <span className="font-semibold text-slate-900">
+                    {ops[o.value].precio} {ops[o.value].moneda}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </div>
 
+      {/* NAVEGACION */}
       <footer className="sticky bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
         {error && (
           <p role="alert" className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
         )}
-        {pr?.precio && (
-          <p className="mb-2 text-xs font-semibold text-slate-500">
-            {etPrincipal} · {pr.precio} {pr.moneda}
-          </p>
-        )}
         <div className="flex gap-3">
-          <Link href={`${base}?ficha=${propiedad.id}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700">
-            <FiArrowLeft size={17} /><span>Volver</span>
-          </Link>
-          <button type="submit" disabled={guardando}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
-            <FiSave size={17} />{guardando ? "Guardando..." : "Guardar cambios"}
-          </button>
+          {paso === 0 ? (
+            <Link href={`${base}?ficha=${propiedad.id}`}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700">
+              Cancelar
+            </Link>
+          ) : (
+            <button type="button" onClick={() => irA(paso - 1)}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700">
+              <FiArrowLeft size={17} /> Atrás
+            </button>
+          )}
+
+          {ultimo ? (
+            <button type="submit" disabled={guardando}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+              <FiSave size={17} />{guardando ? "Guardando..." : "Guardar cambios"}
+            </button>
+          ) : (
+            <button type="button" onClick={siguiente}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white">
+              Siguiente <FiArrowRight size={17} />
+            </button>
+          )}
         </div>
       </footer>
       <AvisoCambios />
