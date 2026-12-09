@@ -141,6 +141,7 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
   const [ini] = useState(() => inicial(propiedad));
   const [ops, setOps] = useState(ini.ops);
   const [principal, setPrincipal] = useState(ini.principal);
+  const [abierta, setAbierta] = useState(null);
   const [detalle, setDetalle] = useState(propiedad.detalle ?? {});
 
   const defs = CAMPOS_POR_TIPO[tipo] || [];
@@ -151,21 +152,31 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
   const set = (v, cambios) =>
     setOps(p => ({ ...p, [v]: { ...p[v], ...cambios } }));
 
-  function alternar(v) {
+  function tocar(v) {
     const e = ops[v];
-    const on = !e.on;
-    const sig = {
-      ...ops,
-      [v]: {
-        ...e, on,
-        moneda: on && !e.precio && ops[principal]?.on
-          ? ops[principal].moneda : e.moneda
-      }
-    };
-    const activas = OPERACIONES.filter(o => sig[o.value].on).map(o => o.value);
-    if (!activas.length) return;
-    setOps(sig);
-    if (!sig[principal]?.on) setPrincipal(activas[0]);
+    if (!e.on) {
+      setOps(p => ({
+        ...p,
+        [v]: {
+          ...e,
+          on: true,
+          moneda: !e.precio && ops[principal]?.on ? ops[principal].moneda : e.moneda
+        }
+      }));
+      setAbierta(v);
+    } else {
+      setAbierta(abierta === v ? null : v);
+    }
+  }
+
+  function quitar(v) {
+    const otras = OPERACIONES
+      .filter(o => o.value !== v && ops[o.value].on)
+      .map(o => o.value);
+    if (!otras.length) return;
+    set(v, { on: false });
+    if (principal === v) setPrincipal(otras[0]);
+    setAbierta(null);
   }
 
   async function guardar(ev) {
@@ -283,63 +294,78 @@ export default function FormularioEdicionPropiedad({ propiedad, modo = "admin", 
           </div>
 
           <div>
-            <p className={c.label}>¿Qué ofreces? *</p>
-            <div className="flex flex-wrap gap-2">
-              {OPERACIONES.map(o => (
-                <button key={o.value} type="button" onClick={() => alternar(o.value)}
-                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                    ops[o.value].on
-                      ? "border-brand-600 bg-brand-600 text-white"
-                      : "border-slate-300 text-slate-600"}`}>
-                  {o.label}
-                </button>
-              ))}
+            <p className={c.label}>Operaciones *</p>
+            <div className="space-y-2">
+              {OPERACIONES.map(o => {
+                const e = ops[o.value];
+                const abierto = abierta === o.value && e.on;
+                const esP = principal === o.value;
+                const cuantas = OPERACIONES.filter(x => ops[x.value].on).length;
+                return (
+                  <div key={o.value}
+                    className={`rounded-xl border transition ${
+                      e.on ? "border-brand-400 bg-brand-50/30" : "border-slate-200"}`}>
+                    <button type="button" onClick={() => tocar(o.value)}
+                      aria-expanded={abierto}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                        <span className={`h-2.5 w-2.5 rounded-full ${
+                          e.on ? "bg-brand-600" : "bg-slate-300"}`} />
+                        {o.label}
+                        {e.on && esP && <FiStar size={13} className="text-amber-500" />}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {e.on
+                          ? (e.precio ? `${e.precio} ${e.moneda}` : "Falta precio")
+                          : "Tocar para agregar"}
+                      </span>
+                    </button>
+
+                    {abierto && (
+                      <div className="space-y-3 border-t border-slate-200 p-4">
+                        <div className="grid grid-cols-[1fr_auto] gap-2">
+                          <input type="number" inputMode="decimal" min="0.01" step="0.01"
+                            placeholder="Precio" aria-label={`Precio ${o.label}`}
+                            value={e.precio}
+                            onChange={ev => set(o.value, { precio: ev.target.value })}
+                            className={c.input} />
+                          <select aria-label={`Moneda ${o.label}`} value={e.moneda}
+                            onChange={ev => set(o.value, { moneda: ev.target.value })}
+                            className={c.input}>
+                            <option value="BOB">Bs</option>
+                            <option value="USD">USD</option>
+                          </select>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {o.condiciones.map(d => (
+                            <Campo key={d.key} id={`c-${o.value}-${d.key}`} def={d}
+                              valor={e.cond[d.key] ?? aTexto(d, null)}
+                              onChange={v => set(o.value, { cond: { ...e.cond, [d.key]: v } })} />
+                          ))}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1 text-xs font-semibold">
+                          {!esP ? (
+                            <button type="button" onClick={() => setPrincipal(o.value)}
+                              className="inline-flex items-center gap-1 text-amber-600">
+                              <FiStar size={13} /> Hacer principal
+                            </button>
+                          ) : <span className="text-amber-600">Operación principal</span>}
+                          {cuantas > 1 && (
+                            <button type="button" onClick={() => quitar(o.value)}
+                              className="text-red-600">
+                              Quitar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
-
-          {OPERACIONES.filter(o => ops[o.value].on).map(o => {
-            const e = ops[o.value];
-            const esP = principal === o.value;
-            return (
-              <div key={o.value} className="space-y-3 rounded-xl border border-slate-200 p-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-800">{o.label}</span>
-                  <button type="button" onClick={() => setPrincipal(o.value)}
-                    className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                      esP ? "text-amber-600" : "text-slate-400"}`}>
-                    <FiStar size={14} /> {esP ? "Principal" : "Hacer principal"}
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-[1fr_auto] gap-2">
-                  <input type="number" inputMode="decimal" min="0.01" step="0.01"
-                    placeholder="Precio" aria-label={`Precio ${o.label}`}
-                    value={e.precio}
-                    onChange={ev => set(o.value, { precio: ev.target.value })}
-                    className={c.input} />
-                  <select aria-label={`Moneda ${o.label}`} value={e.moneda}
-                    onChange={ev => set(o.value, { moneda: ev.target.value })}
-                    className={c.input}>
-                    <option value="BOB">Bs</option>
-                    <option value="USD">USD</option>
-                  </select>
-                </div>
-
-                <details className="group">
-                  <summary className="cursor-pointer text-xs font-semibold text-brand-600">
-                    ＋ Más opciones
-                  </summary>
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {o.condiciones.map(d => (
-                      <Campo key={d.key} id={`c-${o.value}-${d.key}`} def={d}
-                        valor={e.cond[d.key] ?? aTexto(d, null)}
-                        onChange={v => set(o.value, { cond: { ...e.cond, [d.key]: v } })} />
-                    ))}
-                  </div>
-                </details>
-              </div>
-            );
-          })}
 
           <div>
             <label htmlFor="descripcion" className={c.label}>Descripción</label>
