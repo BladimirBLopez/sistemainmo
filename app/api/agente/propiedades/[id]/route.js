@@ -6,11 +6,7 @@ import {
   agenteTienePropiedad,
   leerJsonLimitado
 } from "@/lib/autorizacion-agente";
-import {
-  validarEdicionPropiedad,
-  esquemaDatosDinamicos,
-  completarDatosDinamicos
-} from "@/lib/validacion-propiedad";
+import { prepararEdicion } from "@/lib/preparar-edicion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -103,39 +99,9 @@ export async function PUT(request, { params }) {
     if (!datos || typeof datos !== "object" || Array.isArray(datos))
       return fallo("Datos incorrectos");
 
-    const tipoEd = typeof datos.tipo === "string" ? datos.tipo.trim() : "";
-
-    const dinamica = esquemaDatosDinamicos(tipoEd).safeParse(
-      completarDatosDinamicos(tipoEd, {
-        operaciones: datos.operaciones,
-        detalle: datos.detalle ?? {}
-      })
-    );
-
-    if (!dinamica.success) {
-      const i = dinamica.error.issues[0];
-      return fallo(
-        "Dato dinámico inválido: " +
-        (i?.path?.join(".") || "datos") + ". " + (i?.message || "")
-      );
-    }
-
-    const { operaciones, detalle } = dinamica.data;
-    const principal = operaciones.find(o => o.es_principal);
-
-    const validacion = validarEdicionPropiedad.safeParse({
-      ...datos,
-      tipo_operacion: principal.tipo_operacion,
-      precio: String(principal.precio),
-      moneda: principal.moneda
-    });
-
-    if (!validacion.success) {
-      const campo = validacion.error.issues[0]?.path?.[0] || "datos";
-      return fallo("Dato invalido: " + campo);
-    }
-
-    const p = { ...validacion.data, operaciones, detalle };
+    const prep = prepararEdicion(datos);
+  if (!prep.ok) return fallo(prep.error);
+  const p = prep.p;
 
     const actualizada = await editarPropiedad(sql, id, p, agente.id);
     if (!actualizada)
