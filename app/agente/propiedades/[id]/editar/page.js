@@ -4,7 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
 import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
-import FormularioEdicionPropiedad from "@/components/admin/FormularioEdicionPropiedad";
+import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +85,7 @@ export default async function EditarPropiedadAgente({ params }) {
         >
           ← Volver a la ficha
         </Link>
-        <FormularioEdicionPropiedad propiedad={inicial} modo="agente" />
+        <FormularioPropiedad propiedad={inicial} modo="agente" />
       </div>
     </main>
   );

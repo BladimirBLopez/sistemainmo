@@ -58,7 +58,7 @@ export async function POST(request) {
   let datos;
 
   try {
-    const limite = 16384;
+    const limite = 65536;
     const lector = request.body?.getReader();
 
     if (!lector) throw new Error("Solicitud vacía");

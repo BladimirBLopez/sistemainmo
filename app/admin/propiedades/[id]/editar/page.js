@@ -4,7 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import FormularioEdicionPropiedad from "@/components/admin/FormularioEdicionPropiedad";
+import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +78,7 @@ export default async function EditarPropiedadPage({ params }) {
           ← Volver a la ficha del inmueble
         </Link>
 
-        <FormularioEdicionPropiedad propiedad={inicial} proyectos={proyectos} />
+        <FormularioPropiedad propiedad={inicial} proyectos={proyectos} />
       </div>
     </PanelShell>
   );
