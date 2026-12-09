@@ -34,6 +34,20 @@ export default async function EditarPropiedadAgente({ params }) {
 
   if (!p) notFound();
 
+  const operaciones = (await sql`
+    SELECT tipo_operacion, precio, moneda, es_principal, activa, condiciones
+    FROM public.propiedad_operaciones
+    WHERE propiedad_id = ${id}
+    ORDER BY es_principal DESC, tipo_operacion
+  `).map(o => ({
+    tipo_operacion: o.tipo_operacion,
+    precio: String(o.precio),
+    moneda: o.moneda,
+    es_principal: o.es_principal,
+    activa: o.activa,
+    condiciones: o.condiciones ?? {}
+  }));
+
   const valor = v => v == null ? "" : String(v);
 
   const inicial = {
@@ -57,7 +71,9 @@ export default async function EditarPropiedadAgente({ params }) {
     banos: valor(p.banos),
     parqueos: valor(p.parqueos),
     superficie_terreno_m2: valor(p.superficie_terreno_m2),
-    superficie_construida_m2: valor(p.superficie_construida_m2)
+    superficie_construida_m2: valor(p.superficie_construida_m2),
+    operaciones,
+    detalle: p.detalle_dinamico ?? {}
   };
 
   return (
