@@ -36,7 +36,7 @@ export async function POST(request) {
                pr.titulo, pr.tipo AS tipo_propiedad, pr.departamento, pr.ciudad, pr.zona,
                pr.direccion_privada, pr.superficie_terreno_m2::text AS terreno,
                pr.superficie_construida_m2::text AS construida,
-               pr.propietario_id::text AS vendedor_id
+               NULL::text AS vendedor_id
         FROM public.reservas r JOIN public.propiedades pr ON pr.id = r.propiedad_id
         WHERE r.id = ${p.reserva_id}::bigint`;
       if (!r) return fallo("La reserva no existe", 404);
@@ -61,7 +61,7 @@ export async function POST(request) {
                pr.departamento, pr.ciudad, pr.zona, pr.direccion_privada,
                pr.superficie_terreno_m2::text AS terreno,
                pr.superficie_construida_m2::text AS construida,
-               pr.propietario_id::text AS vendedor_id
+               NULL::text AS vendedor_id
         FROM public.ventas v JOIN public.propiedades pr ON pr.id = v.propiedad_id
         WHERE v.id = ${p.venta_id}::bigint`;
       if (!v) return fallo("La venta no existe", 404);
