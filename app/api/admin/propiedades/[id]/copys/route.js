@@ -148,7 +148,7 @@ Utiliza español.
     );
   } catch (e) {
     const detalle = e instanceof Error ? e.message : String(e);
-    console.error("[SISTEMAINMO][COPYS]", JSON.stringify({
+    console.error("[BOLIVIA MARKET][COPYS]", JSON.stringify({
       message: detalle.slice(0, 500),
       status: Number.isInteger(e?.status) ? e.status : null,
       code: typeof e?.code === "string" ? e.code : null

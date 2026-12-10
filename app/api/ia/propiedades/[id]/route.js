@@ -547,7 +547,7 @@ Utiliza español.
     };
 
     console.error(
-      "[SISTEMAINMO][GEMINI] " + JSON.stringify(registro)
+      "[BOLIVIA MARKET][GEMINI] " + JSON.stringify(registro)
     );
 
     const cuotaAgotada =

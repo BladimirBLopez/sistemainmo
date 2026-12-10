@@ -84,7 +84,7 @@ export default async function PropiedadPublica({ params }) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-black text-slate-900">
-            SISTEMAINMO<span className="text-brand-600">.</span>
+            BOLIVIA MARKET<span className="text-brand-600">.</span>
           </Link>
 
           <Link href="/" className="text-sm font-semibold text-brand-600">

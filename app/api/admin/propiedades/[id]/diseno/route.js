@@ -77,7 +77,7 @@ function marca() {
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", fontSize: 38, fontWeight: 700, color: "#ffffff", letterSpacing: 4 }}>
-        {"SILVERINMO"}
+        {"BOLIVIA MARKET"}
       </div>
       <div style={{ display: "flex", width: 72, height: 4, background: ORO, marginTop: 8 }} />
     </div>

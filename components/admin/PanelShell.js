@@ -68,7 +68,7 @@ export default function PanelShell({ children }) {
               <FiHome size={20} />
             </span>
             <div className="leading-tight">
-              <h2 className="font-display text-base font-bold">Sistemainmo</h2>
+              <h2 className="font-display text-base font-bold">BOLIVIA MARKET</h2>
               <p className="text-xs text-brand-300">Gestión inmobiliaria</p>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function PanelShell({ children }) {
             <div className="leading-tight">
               <div className="flex items-center gap-2.5 lg:hidden">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-white shadow-soft"><FiHome size={16} /></span>
-              <span className="font-display text-base font-bold text-white">Sistemainmo</span>
+              <span className="font-display text-base font-bold text-white">BOLIVIA MARKET</span>
             </div>
               <p className="hidden text-xs font-medium uppercase tracking-wider text-gold-600 lg:block">
                 Panel administrativo

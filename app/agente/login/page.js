@@ -23,7 +23,7 @@ export default function LoginAgentePage() {
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-500 shadow-soft">
             <FiHome size={22} />
           </span>
-          <span className="font-display text-xl font-bold">Sistemainmo</span>
+          <span className="font-display text-xl font-bold">BOLIVIA MARKET</span>
         </div>
 
         <div className="relative">
@@ -44,7 +44,7 @@ export default function LoginAgentePage() {
         </div>
 
         <p className="relative text-xs text-brand-300">
-          © Sistemainmo. Todos los derechos reservados.
+          © BOLIVIA MARKET. Todos los derechos reservados.
         </p>
       </aside>
 

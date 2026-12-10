@@ -68,7 +68,7 @@ export default function PanelShellAgente({ children }) {
             <FiHome size={20} />
           </span>
           <div className="leading-tight">
-            <p className="font-display text-base font-bold">Sistemainmo</p>
+            <p className="font-display text-base font-bold">BOLIVIA MARKET</p>
             <p className="text-xs text-brand-300">Espacio del agente</p>
           </div>
           <button

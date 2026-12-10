@@ -16,8 +16,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "Sistemainmo | Propiedades",
-  description: "Encuentra propiedades para venta, alquiler y anticrético."
+  title: "BOLIVIA MARKET | Constructoras y Bienes Raíces",
+  description: "Bolivia Market Constructoras y Bienes Raíces. Venta, alquiler y anticrético de propiedades en Bolivia."
 };
 
 export default function RootLayout({ children }) {

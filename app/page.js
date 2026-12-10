@@ -111,7 +111,7 @@ export default async function Home({ searchParams }) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-black tracking-tight text-slate-900">
-            SISTEMAINMO<span className="text-brand-600">.</span>
+            BOLIVIA MARKET<span className="text-brand-600">.</span>
           </Link>
 
           <span className="text-sm font-medium text-slate-500">
@@ -280,7 +280,7 @@ export default async function Home({ searchParams }) {
       </section>
 
       <footer className="border-t border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-500">
-        Sistemainmo · Plataforma inmobiliaria
+        BOLIVIA MARKET · CONSTRUCTORAS · BIENES RAÍCES
       </footer>
     <ChatPublico />
     </main>
