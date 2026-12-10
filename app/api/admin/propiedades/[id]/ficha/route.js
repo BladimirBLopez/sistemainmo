@@ -52,7 +52,7 @@ export async function GET(request, { params }) {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="ficha-propiedad-${p.id}.pdf"`,
+        "Content-Disposition": `attachment; filename="ficha-propiedad-${p.id}.pdf"`,
         "Cache-Control": "no-store"
       }
     });

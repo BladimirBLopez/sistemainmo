@@ -60,8 +60,7 @@ export default async function DetallePropiedad({ params }) {
           <div className="flex flex-wrap gap-2">
             <a
               href={`/api/admin/propiedades/${id}/ficha`}
-              target="_blank"
-              rel="noopener noreferrer"
+              download
               className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700"
             >
               Ficha PDF
