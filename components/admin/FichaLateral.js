@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FiX } from "react-icons/fi";
 import FormularioFoto from "./FormularioFoto";
 import BotonPortada from "./BotonPortada";
+import BotonGenerarCopys from "./BotonGenerarCopys";
 
 export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
   const [datos, setDatos] = useState(null);
@@ -277,6 +278,18 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               >
                 Abrir página completa
               </Link>
+              {modo === "admin" && (
+                <>
+                  <a
+                    href={`/api/admin/propiedades/${id}/ficha`}
+                    download
+                    className="text-sm font-semibold text-brand-600"
+                  >
+                    Ficha PDF
+                  </a>
+                  <BotonGenerarCopys propiedadId={String(id)} />
+                </>
+              )}
             </div>
           </div>
         )}
