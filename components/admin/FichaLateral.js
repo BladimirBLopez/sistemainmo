@@ -7,6 +7,7 @@ import { FiX } from "react-icons/fi";
 import FormularioFoto from "./FormularioFoto";
 import BotonPortada from "./BotonPortada";
 import BotonGenerarCopys from "./BotonGenerarCopys";
+import BotonDisenos from "./BotonDisenos";
 import BotonFichaPdf from "./BotonFichaPdf";
 
 export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
@@ -283,6 +284,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
                 <>
                   <BotonFichaPdf propiedadId={String(id)} />
                   <BotonGenerarCopys propiedadId={String(id)} />
+                  <BotonDisenos propiedadId={String(id)} />
                 </>
               )}
             </div>
