@@ -8,6 +8,7 @@ import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import FormularioFoto from "@/components/admin/FormularioFoto";
 import BotonPortada from "@/components/admin/BotonPortada";
+import BotonGenerarCopys from "@/components/admin/BotonGenerarCopys";
 
 export const dynamic = "force-dynamic";
 
@@ -65,6 +66,7 @@ export default async function DetallePropiedad({ params }) {
             >
               Ficha PDF
             </a>
+            <BotonGenerarCopys propiedadId={String(id)} />
             <Link
               href={`/admin/propiedades/${id}/editar`}
               className="btn-primary px-5 py-3"
