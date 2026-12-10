@@ -56,12 +56,22 @@ export default async function DetallePropiedad({ params }) {
           >
             ← Volver a propiedades
           </Link>
-          <Link
-            href={`/admin/propiedades/${id}/editar`}
-            className="btn-primary px-5 py-3"
-          >
-            Editar propiedad
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`/api/admin/propiedades/${id}/ficha`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700"
+            >
+              Ficha PDF
+            </a>
+            <Link
+              href={`/admin/propiedades/${id}/editar`}
+              className="btn-primary px-5 py-3"
+            >
+              Editar propiedad
+            </Link>
+          </div>
         </div>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
