@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { sql } from "@/lib/db";
+import { reservarVista } from "@/lib/vistas-limite";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,9 +19,23 @@ export async function POST(request, { params }) {
   const ip = (request.headers.get("x-forwarded-for") || "")
     .split(",")[0].trim() || "0";
 
+  const salt = process.env.VISTAS_SALT;
+  if (!salt) return vacio(204);
+
   const visitante = createHash("sha256")
-    .update(`${process.env.VISTAS_SALT || "sistemainmo"}|${ip}|${ua}`)
+    .update(`${salt}|${ip}|${ua}`)
     .digest("hex");
+
+  const ipHash = createHash("sha256")
+    .update(`${salt}|ip|${ip}`)
+    .digest("hex");
+
+  try {
+    if (!(await reservarVista(ipHash))) return vacio(204);
+  } catch (e) {
+    console.error("Error en límite de vistas:", e);
+    return vacio(204);
+  }
 
   try {
     await sql`
