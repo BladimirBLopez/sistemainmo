@@ -1,5 +1,6 @@
 import ChatPublico from "@/components/ChatPublico";
 import BarraContacto from "@/components/BarraContacto";
+import RegistrarVista from "@/components/RegistrarVista";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -79,6 +80,7 @@ export default async function PropiedadPublica({ params }) {
 
   return (
     <main className="min-h-screen bg-slate-50 pb-24 md:pb-0">
+      <RegistrarVista id={id} />
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-black text-slate-900">
