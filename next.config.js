@@ -4,7 +4,8 @@ const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
 const nextConfig = {
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
-    "/api/admin/contratos/[[]id[]]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"]
+    "/api/admin/contratos/[[]id[]]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
+    "/api/admin/propiedades/[[]id[]]/ficha": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"]
   },
   images: {
     remotePatterns: cloudName
