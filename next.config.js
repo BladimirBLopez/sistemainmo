@@ -6,7 +6,9 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/contratos/[[]id[]]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
     "/api/admin/propiedades/[[]id[]]/ficha": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
-    "/api/admin/propiedades/[[]id[]]/diseno": ["./lib/fuentes/**/*"]
+    "/api/admin/propiedades/[[]id[]]/diseno": ["./lib/fuentes/**/*"],
+    "/api/agente/propiedades/[[]id[]]/ficha": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
+    "/api/agente/propiedades/[[]id[]]/diseno": ["./lib/fuentes/**/*"]
   },
   images: {
     remotePatterns: cloudName
