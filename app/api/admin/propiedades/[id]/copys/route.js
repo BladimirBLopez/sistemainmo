@@ -3,6 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { reservarConsultaGemini } from "@/lib/gemini-api-limite";
+import { enlacePropiedad } from "@/lib/marketing-datos";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -125,7 +126,11 @@ Utiliza español.
     if (!fb || !ig) throw new Error("Respuesta incompleta de Gemini");
 
     const tags = limpiarHashtags(r.hashtags);
-    const textoFb = tags.length ? `${fb}\n\n${tags.slice(0, 5).join(" ")}` : fb;
+    const enlaceFb = enlacePropiedad(new URL(request.url).origin, id, {
+      plataforma: "facebook", contenido: "copy-ia"
+    });
+    const textoFb0 = tags.length ? `${fb}\n\n${tags.slice(0, 5).join(" ")}` : fb;
+    const textoFb = `${textoFb0}\n\n👉 Más detalles: ${enlaceFb}`;
     const textoIg = tags.length ? `${ig}\n\n${tags.join(" ")}` : ig;
     const base = String(p.titulo ?? "Propiedad").slice(0, 150);
 

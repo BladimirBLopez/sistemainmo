@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { contactoDePropiedad, enlacePropiedad } from "@/lib/marketing-datos";
 import { generarFichaPdf } from "@/lib/generar-ficha-pdf";
 
 export const runtime = "nodejs";
@@ -39,13 +40,19 @@ export async function GET(request, { params }) {
       ORDER BY es_portada DESC, orden ASC, id ASC
       LIMIT 4`;
 
+    const ct = await contactoDePropiedad(id);
+
     const buffer = await generarFichaPdf({
       ...p,
       tipo_operacion: op?.tipo_operacion ?? p.tipo_operacion,
       precio: op?.precio ?? p.precio,
       moneda: op?.moneda ?? p.moneda,
       fotos: fotos.map(f => f.secure_url),
-      contacto: process.env.NEXT_PUBLIC_WHATSAPP || ""
+      contacto: ct.telefono,
+      asesor: ct.nombre.slice(0, 40),
+      enlace: enlacePropiedad(new URL(request.url).origin, id, {
+        plataforma: "ficha", medio: "pdf", contenido: "ficha-pdf"
+      })
     });
 
     return new NextResponse(buffer, {

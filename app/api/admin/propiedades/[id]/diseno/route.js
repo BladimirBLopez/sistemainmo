@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { contactoDePropiedad } from "@/lib/marketing-datos";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -269,7 +270,9 @@ export async function GET(request, { params }) {
       n(p.terreno) > 0 && `${n(p.terreno)} m² terreno`
     ].filter(Boolean).slice(0, 4);
 
-    const wa = texto(process.env.NEXT_PUBLIC_WHATSAPP);
+    const ct = await contactoDePropiedad(id);
+    const wa = texto(ct.telefono);
+    const asesor = texto(ct.nombre).split(" ")[0];
     const datos = {
       W, H, foto,
       historia: claveFormato === "historia",
@@ -280,7 +283,7 @@ export async function GET(request, { params }) {
       ubicacion: recortar([p.zona, p.ciudad].map(x => texto(x)).filter(Boolean).join(", "), 60),
       precio: precioLegible(p.precio, p.moneda),
       chips: lista,
-      contacto: wa ? `WhatsApp ${wa}` : ""
+      contacto: wa ? `${asesor ? asesor + " · " : ""}WhatsApp ${wa}` : ""
     };
 
     const imagen = new ImageResponse(
