@@ -3,6 +3,7 @@ import { sql } from "@/lib/db";
 import { editarPropiedad } from "@/lib/propiedades-servicio";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { prepararEdicion } from "@/lib/preparar-edicion";
+import { eliminarPropiedad } from "@/lib/eliminar-propiedad";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -127,4 +128,17 @@ export async function PUT(request, { params }) {
     if (bloqueo[e?.code]) return fallo(bloqueo[e.code], 409);
     return fallo("No se pudo actualizar la propiedad", 503);
   }
+}
+
+export async function DELETE(request, { params }) {
+  const token = request.cookies.get(COOKIE_NAME)?.value;
+  if (!(await verificarSesion(token)))
+    return fallo("No autorizado", 401);
+  if (request.headers.get("origin") !==
+      new URL(request.url).origin)
+    return fallo("Origen no permitido", 403);
+  const { id } = await params;
+  if (!/^[1-9]\d{0,18}$/.test(id))
+    return fallo("ID invalido");
+  return eliminarPropiedad(id);
 }

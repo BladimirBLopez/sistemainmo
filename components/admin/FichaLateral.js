@@ -7,6 +7,7 @@ import { FiX } from "react-icons/fi";
 import FormularioFoto from "./FormularioFoto";
 import BotonPortada from "./BotonPortada";
 import AccionesMarketing from "./AccionesMarketing";
+import BotonEliminarPropiedad from "./BotonEliminarPropiedad";
 
 export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
   const [datos, setDatos] = useState(null);
@@ -283,6 +284,14 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
                 Abrir página completa
               </Link>
             </div>
+
+            {modo === "admin" && (
+              <BotonEliminarPropiedad
+                propiedadId={String(id)}
+                titulo={propiedad.titulo}
+                alEliminar={alCerrar}
+              />
+            )}
           </div>
         )}
       </aside>
