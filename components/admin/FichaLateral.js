@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiX } from "react-icons/fi";
 import FormularioFoto from "./FormularioFoto";
-import BotonPortada from "./BotonPortada";
+import GestorFotos from "./GestorFotos";
 import AccionesMarketing from "./AccionesMarketing";
 import BotonEliminarPropiedad from "./BotonEliminarPropiedad";
 
@@ -235,34 +235,13 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </p>
             )}
 
-            <h4 className="font-bold">Fotografías ({fotos.length})</h4>
-
-            <div className="grid grid-cols-2 gap-3">
-              {fotos.map(foto => (
-                <div key={String(foto.id)}
-                  className="relative aspect-video overflow-hidden rounded-xl">
-                  <Image
-                    src={foto.secure_url}
-                    alt={propiedad.titulo}
-                    fill
-                    sizes="(max-width: 640px) 50vw, 280px"
-                    className="object-cover"
-                  />
-                  {foto.es_portada ? (
-                    <span className="absolute left-2 top-2 rounded bg-brand-600 px-2 py-1 text-xs text-white">
-                      Portada
-                    </span>
-                  ) : (
-                    <BotonPortada
-                      propiedadId={String(id)}
-                      fotoId={String(foto.id)}
-                      alActualizar={actualizar}
-                      modo={modo}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
+            <GestorFotos
+              propiedadId={String(id)}
+              fotos={fotos}
+              tipo={propiedad.tipo}
+              modo={modo}
+              alActualizar={actualizar}
+            />
 
             <FormularioFoto
               propiedadId={String(id)}

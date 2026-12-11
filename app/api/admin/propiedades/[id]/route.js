@@ -43,7 +43,7 @@ export async function GET(request, { params }) {
     `;
 
     const fotos = await sql`
-      SELECT id, secure_url, es_portada
+      SELECT id, secure_url, es_portada, ambiente
       FROM public.propiedad_imagenes
       WHERE propiedad_id = ${id}
       ORDER BY es_portada DESC, orden, id
