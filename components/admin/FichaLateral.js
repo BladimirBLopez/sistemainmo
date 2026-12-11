@@ -6,9 +6,7 @@ import Link from "next/link";
 import { FiX } from "react-icons/fi";
 import FormularioFoto from "./FormularioFoto";
 import BotonPortada from "./BotonPortada";
-import BotonGenerarCopys from "./BotonGenerarCopys";
-import BotonDisenos from "./BotonDisenos";
-import BotonFichaPdf from "./BotonFichaPdf";
+import AccionesMarketing from "./AccionesMarketing";
 
 export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
   const [datos, setDatos] = useState(null);
@@ -211,6 +209,10 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
                 : "Precio no registrado"}
             </p>
 
+            {modo === "admin" && (
+              <AccionesMarketing propiedadId={String(id)} modo={modo} />
+            )}
+
             {caracteristicas.length > 0 && (
               <div className="grid grid-cols-2 gap-3">
                 {caracteristicas.map(([nombre, valor, unidad]) => (
@@ -280,13 +282,6 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               >
                 Abrir página completa
               </Link>
-              {modo === "admin" && (
-                <>
-                  <BotonFichaPdf propiedadId={String(id)} />
-                  <BotonGenerarCopys propiedadId={String(id)} />
-                  <BotonDisenos propiedadId={String(id)} />
-                </>
-              )}
             </div>
           </div>
         )}
