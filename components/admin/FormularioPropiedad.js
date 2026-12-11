@@ -271,6 +271,9 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
   const [portadaIndex, setPortadaIndex] = useState(0);
   const pendIA = useRef(null);
   const [marcaIA, setMarcaIA] = useState(0);
+  const [inicio, setInicio] =
+    useState(crear && modo === "admin");
+  const [listoIA, setListoIA] = useState(false);
 
   useEffect(() => {
     const nums = pendIA.current;
@@ -541,7 +544,45 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </>
       )}
 
-      <header className="border-b border-slate-100 p-4 sm:p-6">
+      {inicio && (
+        <div className="animate-entrada space-y-4 p-4 sm:p-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Nueva propiedad
+            </p>
+            <h2 className="text-lg font-bold text-slate-900">
+              ¿Cómo quieres empezar?
+            </h2>
+          </div>
+
+          <CargaAsistidaIA
+            alAplicar={d => { aplicarIA(d); setListoIA(true); }}
+          />
+
+          {listoIA ? (
+            <button type="button"
+              onClick={() => {
+                setInicio(false);
+                toast.info("Revisa los datos que completó la IA ✨");
+              }}
+              className="btn btn-primary min-h-[48px] w-full">
+              Revisar y continuar <FiArrowRight size={17} />
+            </button>
+          ) : (
+            <button type="button" onClick={() => setInicio(false)}
+              className="btn btn-ghost min-h-[48px] w-full">
+              ✍️ Prefiero llenarlo a mano
+            </button>
+          )}
+
+          <Link href="/admin/propiedades"
+            className="block py-2 text-center text-sm font-semibold text-slate-500">
+            Cancelar
+          </Link>
+        </div>
+      )}
+
+      <header hidden={inicio} className="border-b border-slate-100 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -577,14 +618,10 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </ol>
       </header>
 
-      <fieldset disabled={Boolean(propiedadId)} className="min-w-0 p-4 sm:p-6">
+      <fieldset hidden={inicio} disabled={Boolean(propiedadId)} className="min-w-0 p-4 sm:p-6">
 
         {/* INMUEBLE */}
         <section hidden={idPaso !== "inmueble"} className="animate-entrada space-y-5">
-          {crear && modo === "admin" && (
-            <CargaAsistidaIA alAplicar={aplicarIA} />
-          )}
-
           <div>
             <label htmlFor="titulo" className={c.label}>Nombre del inmueble *</label>
             <input id="titulo" name="titulo" maxLength={150}
@@ -860,7 +897,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </section>
       </fieldset>
 
-      <footer className="sticky bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+      <footer hidden={inicio} className="sticky bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
         {error && (
           <p role="alert" className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
         )}
