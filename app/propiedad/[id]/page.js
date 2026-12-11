@@ -2,7 +2,7 @@ import ChatPublico from "@/components/ChatPublico";
 import BarraContacto from "@/components/BarraContacto";
 import RegistrarVista from "@/components/RegistrarVista";
 import Link from "next/link";
-import Image from "next/image";
+import GaleriaPublica from "@/components/GaleriaPublica";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 
@@ -51,7 +51,7 @@ export default async function PropiedadPublica({ params }) {
   if (!propiedad) notFound();
 
   const fotos = await sql`
-    SELECT id, secure_url, es_portada
+    SELECT id, secure_url, es_portada, ambiente
     FROM public.propiedad_imagenes
     WHERE propiedad_id = ${id}
     ORDER BY es_portada DESC, orden, id
@@ -124,37 +124,14 @@ export default async function PropiedadPublica({ params }) {
 
         <BarraContacto titulo={propiedad.titulo} />
 
-        <section className="overflow-hidden rounded-2xl">
-          {fotos.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {fotos.map((foto, indice) => (
-                <div
-                  key={String(foto.id)}
-                  className={`relative overflow-hidden rounded-xl bg-slate-200 ${
-                    indice === 0
-                      ? "aspect-[16/9] sm:col-span-2"
-                      : "aspect-[4/3]"
-                  }`}
-                >
-                  <Image
-                    src={foto.secure_url}
-                    alt={`${propiedad.titulo} - fotografía ${indice + 1}`}
-                    fill
-                    sizes={indice === 0
-                      ? "100vw"
-                      : "(max-width: 640px) 100vw, 50vw"}
-                    className="object-cover"
-                    priority={indice === 0}
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex aspect-video items-center justify-center rounded-2xl bg-slate-200 text-slate-500">
-              Fotografías próximamente
-            </div>
-          )}
-        </section>
+        <GaleriaPublica
+          fotos={fotos.map(x => ({
+            id: String(x.id),
+            url: x.secure_url,
+            ambiente: x.ambiente || "otros"
+          }))}
+          titulo={propiedad.titulo}
+        />
 
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="space-y-6 lg:col-span-2">
