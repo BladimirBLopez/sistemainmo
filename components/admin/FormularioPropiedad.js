@@ -5,6 +5,7 @@ import Image from "next/image";
 import AvisoCambios from "@/components/AvisoCambios";
 import { useEffect, useRef, useState } from "react";
 import AsistenteGemini from "@/components/admin/AsistenteGemini";
+import CargaAsistidaIA from "@/components/admin/CargaAsistidaIA";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SelectorUbicacion from "@/components/admin/SelectorUbicacion";
@@ -268,6 +269,21 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
   const [archivos, setArchivos] = useState([]);
   const [miniaturas, setMiniaturas] = useState([]);
   const [portadaIndex, setPortadaIndex] = useState(0);
+  const pendIA = useRef(null);
+  const [marcaIA, setMarcaIA] = useState(0);
+
+  useEffect(() => {
+    const nums = pendIA.current;
+    const f = formRef.current;
+    if (!nums || !f || !tipo) return;
+    pendIA.current = null;
+    for (const [k, v] of Object.entries(nums)) {
+      const el = f.elements.namedItem(k);
+      if (!el || el.value) continue;
+      el.value = String(v);
+      if (el.value !== String(v)) el.value = "";
+    }
+  }, [marcaIA, tipo]);
 
   useEffect(() => {
     const urls = archivos.map(a => URL.createObjectURL(a));
@@ -330,6 +346,45 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         return "Hasta 15 fotos JPG, PNG o WebP, de máximo 3 MB cada una.";
     }
     return "";
+  }
+
+  function aplicarIA(d) {
+    const f = formRef.current;
+    if (!f) return;
+    for (const k of ["titulo", "descripcion"]) {
+      const el = f.elements.namedItem(k);
+      if (el && d[k] && !el.value.trim())
+        el.value = d[k];
+    }
+    setTitulo(leer("titulo"));
+    if (d.tipo && !tipo) {
+      setTipo(d.tipo);
+      setDetalle({});
+    }
+    const op = d.tipo_operacion ||
+      (d.precio != null ? principal : "");
+    if (op && ops[op]) {
+      setOps(prev => {
+        const n = { ...prev };
+        for (const k of Object.keys(n))
+          if (k !== op && !String(n[k].precio).trim())
+            n[k] = { ...n[k], on: false };
+        const e = n[op];
+        const tiene = String(e.precio).trim();
+        n[op] = {
+          ...e, on: true,
+          precio: tiene || (d.precio != null
+            ? String(d.precio) : ""),
+          moneda: tiene ? e.moneda
+            : (d.moneda || e.moneda)
+        };
+        return n;
+      });
+      setPrincipal(op);
+    }
+    pendIA.current = d.numeros || null;
+    setMarcaIA(x => x + 1);
+    f.dispatchEvent(new Event("input"));
   }
 
   function irA(n) {
@@ -526,6 +581,10 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
 
         {/* INMUEBLE */}
         <section hidden={idPaso !== "inmueble"} className="animate-entrada space-y-5">
+          {crear && modo === "admin" && (
+            <CargaAsistidaIA alAplicar={aplicarIA} />
+          )}
+
           <div>
             <label htmlFor="titulo" className={c.label}>Nombre del inmueble *</label>
             <input id="titulo" name="titulo" maxLength={150}
