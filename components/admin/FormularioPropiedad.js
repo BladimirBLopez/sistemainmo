@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import Image from "next/image";
 import AvisoCambios from "@/components/AvisoCambios";
 import { useEffect, useRef, useState } from "react";
-import AsistenteGemini from "@/components/admin/AsistenteGemini";
 import CargaAsistidaIA from "@/components/admin/CargaAsistidaIA";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -667,9 +666,6 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
             </div>
           )}
 
-          {!crear && (
-            <AsistenteGemini propiedadId={p.id} modo={modo} formRef={formRef} />
-          )}
         </section>
 
         {/* OPERACIONES */}
