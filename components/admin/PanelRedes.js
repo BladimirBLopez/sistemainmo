@@ -17,6 +17,10 @@ const CANALES = [
   ["facebook", "Facebook"],
   ["instagram", "Instagram"]
 ];
+const NOMBRE_FORMATO = { feed: "Post", historia: "Historia", cuadrado: "Post cuadrado" };
+const NOMBRE_CANAL = { facebook: "Facebook", instagram: "Instagram" };
+const MEDIDA = { feed: "4:5", historia: "9:16", cuadrado: "1:1" };
+const ASPECTO = { feed: "4 / 5", historia: "9 / 16", cuadrado: "1 / 1" };
 
 async function aJpeg(png) {
   const bmp = await createImageBitmap(png);
@@ -215,6 +219,26 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
       }
     >
       <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1">
+          {CANALES.map(([v, t]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setCanal(v)}
+              aria-pressed={canal === v}
+              className={`rounded-xl py-2.5 text-sm font-bold transition ${
+                canal === v
+                  ? v === "facebook"
+                    ? "bg-[#1877f2] text-white shadow"
+                    : "bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white shadow"
+                  : "text-slate-600"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
             {FORMATOS.map(([v, t]) => (
@@ -234,16 +258,19 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
 
         {cargandoImg && (
           <div className="animate-pulse space-y-2">
-            <div className="mx-auto h-64 w-48 rounded-xl bg-slate-200" />
+            <div className="mx-auto h-64 rounded-xl bg-slate-200" style={{ aspectRatio: ASPECTO[formato] }} />
             <p className="text-center text-sm text-slate-500">Generando imagen…</p>
           </div>
         )}
+        <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+          {NOMBRE_FORMATO[formato]} de {NOMBRE_CANAL[canal]} · {MEDIDA[formato]}
+        </p>
         {vista && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={vista}
             alt="Vista previa"
-            className="mx-auto max-h-[48dvh] w-auto max-w-full rounded-xl shadow"
+            className="mx-auto max-h-[48dvh] w-auto max-w-full rounded-2xl border border-slate-200 shadow-lg"
           />
         )}
 
@@ -262,13 +289,17 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
         {aviso && <p role="status" className="text-sm text-amber-700">{aviso}</p>}
 
         <div className="rounded-2xl bg-white p-4 shadow-soft">
-          <div className="mb-3 flex flex-wrap gap-2">
-            {CANALES.map(([v, t]) => (
-              <button key={v} type="button" onClick={() => setCanal(v)} className={chip(canal === v)}>
-                {t}
-              </button>
-            ))}
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-slate-900">
+              Texto de {formato === "historia" ? "la historia" : "la publicación"} · {NOMBRE_CANAL[canal]}
+            </p>
+            <span className="text-xs text-slate-400">{(textos[canal] || "").length} caracteres</span>
           </div>
+          {formato === "historia" && (
+            <p className="mb-2 text-xs text-slate-500">
+              Las historias llevan texto muy corto. Úsalo como mensaje al compartir.
+            </p>
+          )}
 
           <textarea
             value={textos[canal] || ""}
@@ -304,7 +335,7 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
             disabled={!blob || guardando}
             className="btn-primary w-full py-3"
           >
-            {guardando ? "Guardando…" : "Guardar en Marketing"}
+            {guardando ? "Guardando…" : `Guardar ${NOMBRE_FORMATO[formato].toLowerCase()} de ${NOMBRE_CANAL[canal]}`}
           </button>
           {guardado && (
             <Link
