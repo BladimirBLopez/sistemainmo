@@ -111,7 +111,16 @@ export default async function PropiedadesPage({ searchParams }) {
         WHERE i.propiedad_id = p.id
           AND i.es_portada = TRUE
         LIMIT 1
-      ) AS portada_url
+      ) AS portada_url,
+      (SELECT count(*) FROM public.propiedad_vistas v
+        WHERE v.propiedad_id = p.id)::int AS vistas_total,
+      (SELECT count(*) FROM public.propiedad_vistas v
+        WHERE v.propiedad_id = p.id
+          AND v.dia >= (now() AT TIME ZONE 'America/La_Paz')::date - 6
+      )::int AS vistas_semana,
+      (SELECT count(*) FROM public.leads l
+        WHERE l.propiedad_id = p.id)::int AS consultas,
+      p.creado_en
     FROM public.propiedades AS p
     WHERE
       (

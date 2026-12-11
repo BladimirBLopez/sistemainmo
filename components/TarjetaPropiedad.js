@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { FiHome, FiMapPin } from "react-icons/fi";
+import {
+  FiHome, FiMapPin, FiEye, FiMessageSquare, FiCalendar
+} from "react-icons/fi";
 import EstadoBadge from "@/components/EstadoBadge";
 
 const ETIQUETA_OPERACION = {
@@ -13,6 +15,17 @@ const COLOR_OPERACION = {
   alquiler: "bg-gold-600 text-white",
   anticretico: "bg-slate-800 text-white"
 };
+
+function hace(fecha) {
+  const t = new Date(fecha).getTime();
+  if (!Number.isFinite(t)) return "";
+  const d = Math.max(0, Math.floor((Date.now() - t) / 864e5));
+  if (d === 0) return "Hoy";
+  if (d === 1) return "1 día";
+  if (d < 60) return `${d} días`;
+  const m = Math.floor(d / 30);
+  return `${m} meses`;
+}
 
 export default function TarjetaPropiedad({ propiedad }) {
   const ubicacion = [propiedad.zona, propiedad.ciudad].filter(Boolean).join(", ");
@@ -65,6 +78,26 @@ export default function TarjetaPropiedad({ propiedad }) {
           <span className="badge-brand capitalize">{propiedad.tipo}</span>
           <EstadoBadge estado={propiedad.estado_comercial} />
         </div>
+        {propiedad.vistas_total !== undefined && (
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-slate-500">
+            <span className="flex items-center gap-1.5" title="Visitantes únicos">
+              <FiEye className="shrink-0 text-brand-600" />
+              <b className="text-slate-800">{propiedad.vistas_total}</b>
+              {propiedad.vistas_semana > 0 && (
+                <span className="text-emerald-600">+{propiedad.vistas_semana}</span>
+              )}
+            </span>
+            <span className="flex items-center gap-1.5" title="Consultas recibidas">
+              <FiMessageSquare className="shrink-0 text-gold-600" />
+              <b className="text-slate-800">{propiedad.consultas}</b>
+              {propiedad.consultas === 1 ? "consulta" : "consultas"}
+            </span>
+            <span className="flex items-center gap-1.5" title="Tiempo desde que se cargó">
+              <FiCalendar className="shrink-0 text-slate-400" />
+              {hace(propiedad.creado_en)}
+            </span>
+          </div>
+        )}
       </div>
     </article>
   );
