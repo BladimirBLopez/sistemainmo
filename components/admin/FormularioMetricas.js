@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -40,6 +41,7 @@ export default function FormularioMetricas({
       const datos = Object.fromEntries(
         new FormData(formulario).entries()
       );
+      for (const el of formulario.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
 
       const respuesta = await fetch(
         "/api/admin/marketing/metricas",
@@ -128,7 +130,7 @@ export default function FormularioMetricas({
               {etiqueta}
             </label>
             <input
-              type="number"
+              type="text" inputMode="decimal"
               name={nombre}
               min="0"
               max="2147483647"
@@ -146,7 +148,7 @@ export default function FormularioMetricas({
           Gasto reportado por la plataforma *
         </label>
         <input
-          type="number"
+          type="text" inputMode="decimal"
           name="gasto_reportado"
           min="0"
           step="0.01"

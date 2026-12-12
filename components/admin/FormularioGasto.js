@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -24,6 +25,7 @@ export default function FormularioGasto({ campanas, fechaActual }) {
       const datos = Object.fromEntries(
         new FormData(formulario).entries()
       );
+      for (const el of formulario.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
 
       const respuesta = await fetch("/api/admin/marketing/gastos", {
         method: "POST",
@@ -135,7 +137,7 @@ export default function FormularioGasto({ campanas, fechaActual }) {
           </label>
           <input
             name="monto"
-            type="number"
+            type="text" inputMode="decimal"
             min="0"
             step="0.01"
             required

@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -26,6 +27,7 @@ export default function FormularioLead({
     const datos = Object.fromEntries(
       new FormData(e.currentTarget).entries()
     );
+      for (const el of e.currentTarget.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
 
     if (modo === "admin") {
       datos.agente_id = datos.agente_id || null;
@@ -198,13 +200,13 @@ export default function FormularioLead({
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label className="label">Mínimo</label>
-            <input name="presupuesto_min" type="number" min="0" step="any"
+            <input name="presupuesto_min" type="text" inputMode="decimal" min="0" step="any"
               defaultValue={lead?.presupuesto_min ?? ""} className={clase} />
           </div>
 
           <div>
             <label className="label">Máximo</label>
-            <input name="presupuesto_max" type="number" min="0" step="any"
+            <input name="presupuesto_max" type="text" inputMode="decimal" min="0" step="any"
               defaultValue={lead?.presupuesto_max ?? ""} className={clase} />
           </div>
 

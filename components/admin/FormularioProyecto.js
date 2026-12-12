@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -25,6 +26,7 @@ export default function FormularioProyecto({ proyecto = null }) {
       const datos = Object.fromEntries(
         new FormData(evento.currentTarget).entries()
       );
+      for (const el of evento.currentTarget.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
 
       const respuesta = await fetch(
         editando ? `/api/admin/proyectos/${proyecto.id}` : "/api/admin/proyectos",
@@ -138,7 +140,7 @@ export default function FormularioProyecto({ proyecto = null }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label">Presupuesto *</label>
-            <input name="presupuesto" type="number" required min="0"
+            <input name="presupuesto" type="text" inputMode="decimal" required min="0"
               max="999999999999" step="0.01"
               defaultValue={v("presupuesto", "0")} className={campo} />
           </div>

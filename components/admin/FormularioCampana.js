@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -25,6 +26,7 @@ export default function FormularioCampana({ campana = null }) {
       const datos = Object.fromEntries(
         new FormData(evento.currentTarget).entries()
       );
+      for (const el of evento.currentTarget.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
 
       const respuesta = await fetch(
         editando ? `/api/admin/marketing/${campana.id}` : "/api/admin/marketing",
@@ -148,7 +150,7 @@ export default function FormularioCampana({ campana = null }) {
             </label>
             <input
               name="presupuesto"
-              type="number"
+              type="text" inputMode="decimal"
               required
               min="0"
               max="999999999999"
