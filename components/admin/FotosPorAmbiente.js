@@ -219,8 +219,8 @@ export default function FotosPorAmbiente({
                 <select aria-label="Mover a otro ambiente" value={clave} disabled={enUso}
                   onChange={e => { setAbierta(""); cambiar(abierta, { ambiente: e.target.value }); }}
                   className="input h-10 w-full py-1 text-xs">
-                  {AMBIENTES.map(([k, n, ic]) => (
-                    <option key={k} value={k}>{ic} {n}</option>
+                  {AMBIENTES.map(([k, n]) => (
+                    <option key={k} value={k}>{n}</option>
                   ))}
                 </select>
 
@@ -275,8 +275,8 @@ export default function FotosPorAmbiente({
           onChange={e => e.target.value && setExtra(x => [...x, e.target.value])}
           className="input h-10 w-full text-sm">
           <option value="">+ Otro ambiente…</option>
-          {ocultos.map(([k, n, ic]) => (
-            <option key={k} value={k}>{ic} {n}</option>
+          {ocultos.map(([k, n]) => (
+            <option key={k} value={k}>{n}</option>
           ))}
         </select>
       )}

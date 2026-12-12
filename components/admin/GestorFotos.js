@@ -115,8 +115,8 @@ export default function GestorFotos({
                   onChange={e => cambiar(id, { ambiente: e.target.value })}
                   className="input h-10 w-full py-1 text-xs"
                 >
-                  {AMBIENTES.map(([k, nombre, icono]) => (
-                    <option key={k} value={k}>{icono} {nombre}</option>
+                  {AMBIENTES.map(([k, nombre]) => (
+                    <option key={k} value={k}>{nombre}</option>
                   ))}
                 </select>
 

@@ -3,7 +3,10 @@
 // Genera en el celular un video vertical (Reel / estado) con las fotos
 // de la propiedad: portada con precio, una escena por ambiente,
 // características y cierre con WhatsApp. MP4 H.264 1080x1920, 30 fps.
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { LuBedDouble, LuBath, LuCar, LuRuler } from "react-icons/lu";
 import { AMBIENTES } from "@/lib/ambientes-fotos";
 
 const W = 1080;
@@ -17,11 +20,22 @@ const AZUL_OSC = "#0a1440";
 const FUENTE = 'Inter, "Helvetica Neue", Arial, sans-serif';
 const NOMBRE_AMB = Object.fromEntries(AMBIENTES.map(([k, n]) => [k, n]));
 const DATO = {
-  cama: ["🛏", "dormitorios", "dormitorio"],
-  bano: ["🛁", "baños", "baño"],
-  auto: ["🚗", "parqueos", "parqueo"],
-  area: ["📐", "", ""]
+  cama: ["•", "dormitorios", "dormitorio"],
+  bano: ["•", "baños", "baño"],
+  auto: ["•", "parqueos", "parqueo"],
+  area: ["•", "", ""]
 };
+
+const ICONO_DATO = { cama: LuBedDouble, bano: LuBath, auto: LuCar, area: LuRuler };
+
+async function iconoImagen(Icono, color) {
+  const caja = document.createElement("div");
+  const raiz = createRoot(caja);
+  flushSync(() => raiz.render(createElement(Icono, { size: 64, color })));
+  const svg = caja.innerHTML;
+  raiz.unmount();
+  return cargarImagen("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+}
 
 function cargarImagen(url) {
   return new Promise((ok, mal) => {
@@ -129,7 +143,9 @@ function dibujarEscena(ctx, e, t, d) {
     d.datos.forEach((x, k) => {
       const [ic, plural, singular] = DATO[x.icono] || ["•", "", ""];
       const etiqueta = x.icono === "area" ? x.valor : x.valor + " " + (x.valor === "1" ? singular : plural);
-      escribir(ctx, ic + "  " + etiqueta, 90, 760 + k * 140, 70, "#ffffff");
+      const im = d.iconosImg?.[x.icono];
+      if (im) ctx.drawImage(im, 90, 760 + k * 140 - 60, 64, 64);
+      escribir(ctx, (im ? "" : ic + "  ") + etiqueta, im ? 180 : 90, 760 + k * 140, 70, "#ffffff");
     });
     escribir(ctx, d.precio, 90, 1420, 96, ORO_CLARO);
     return;
@@ -193,6 +209,12 @@ export default function GeneradorVideo({ api, propiedadId, texto = "" }) {
         } catch {}
       }
       if (!fotos.length) throw new Error("No se pudieron cargar las fotos.");
+      d.iconosImg = {};
+      for (const x of d.datos || []) {
+        if (ICONO_DATO[x.icono] && !d.iconosImg[x.icono]) {
+          try { d.iconosImg[x.icono] = await iconoImagen(ICONO_DATO[x.icono], "#e1c36f"); } catch {}
+        }
+      }
 
       const { escenas, total } = armarEscenas(fotos, d);
       const lienzo = document.createElement("canvas");

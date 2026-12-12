@@ -87,8 +87,8 @@ export default function FotosNuevas({ tipo, archivos, setArchivos, miniaturas,
               <select aria-label="Ambiente" value={ambientes[i] || "otros"}
                 onChange={e => marcar(i, e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs">
-                {AMBIENTES.map(([k, nombre, icono]) => (
-                  <option key={k} value={k}>{icono} {nombre}</option>
+                {AMBIENTES.map(([k, nombre]) => (
+                  <option key={k} value={k}>{nombre}</option>
                 ))}
               </select>
               <button type="button" onClick={() => setPortada(i)} aria-pressed={portada === i}

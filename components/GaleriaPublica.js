@@ -6,6 +6,7 @@ import {
   FiChevronLeft, FiChevronRight, FiX, FiMaximize2
 } from "react-icons/fi";
 import { AMBIENTES } from "@/lib/ambientes-fotos";
+import { IconoAmbiente } from "@/lib/ambientes-iconos";
 
 const PESTANA =
   "shrink-0 rounded-full px-4 py-2 text-xs font-bold transition";
@@ -51,7 +52,7 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
       cuenta[f.ambiente] = (cuenta[f.ambiente] || 0) + 1;
     return AMBIENTES
       .filter(([k]) => cuenta[k])
-      .map(([k, nombre, icono]) => [k, `${icono} ${nombre}`, cuenta[k]]);
+      .map(([k, nombre]) => [k, nombre, cuenta[k]]);
   }, [fotos]);
 
   const lista = filtro === "todas"
@@ -102,7 +103,7 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
                 className={`${PESTANA} ${filtro === k
                   ? "bg-brand-700 text-white"
                   : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
-                {nombre} ({n})
+                <span className="flex items-center gap-1.5">{k !== "todas" && <IconoAmbiente clave={k} size={14} />}{nombre} ({n})</span>
               </button>
             ))}
         </div>

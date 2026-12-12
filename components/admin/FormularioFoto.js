@@ -74,8 +74,8 @@ export default function FormularioFoto({ propiedadId, alActualizar, modo = "admi
         <label htmlFor="ambiente-foto" className="label">Ambiente</label>
         <select id="ambiente-foto" value={ambiente} disabled={subiendo}
           onChange={e => setAmbiente(e.target.value)} className="input">
-          {AMBIENTES.map(([clave, nombre, icono]) => (
-            <option key={clave} value={clave}>{icono} {nombre}</option>
+          {AMBIENTES.map(([clave, nombre]) => (
+            <option key={clave} value={clave}>{nombre}</option>
           ))}
         </select>
       </div>
