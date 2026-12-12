@@ -268,8 +268,10 @@ export default function CargaAsistidaIA({ alAplicar }) {
     setCargando(esAudio ? "audio" : "texto");
     setError("");
     setRes(null);
+    const ctl = new AbortController();
+    const corte = setTimeout(() => ctl.abort(), 58000);
     try {
-      const r = await fetch("/api/admin/propiedades/extraer", cuerpo);
+      const r = await fetch("/api/admin/propiedades/extraer", { ...cuerpo, signal: ctl.signal });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.datos)
         throw new Error(j.error || "No se pudo analizar.");
@@ -281,9 +283,12 @@ export default function CargaAsistidaIA({ alAplicar }) {
       }
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error.");
+      setError(e?.name === "AbortError"
+        ? "La IA tardó demasiado. Inténtalo de nuevo."
+        : e instanceof Error ? e.message : "Error.");
       return false;
     } finally {
+      clearTimeout(corte);
       setCargando("");
     }
   }
