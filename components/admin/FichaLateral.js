@@ -1,11 +1,10 @@
 "use client";
 
+import FotosPorAmbiente from "./FotosPorAmbiente";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FiX } from "react-icons/fi";
-import FormularioFoto from "./FormularioFoto";
-import GestorFotos from "./GestorFotos";
 import AccionesMarketing from "./AccionesMarketing";
 import BotonEliminarPropiedad from "./BotonEliminarPropiedad";
 
@@ -235,19 +234,13 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </p>
             )}
 
-            <GestorFotos
-              propiedadId={String(id)}
-              fotos={fotos}
-              tipo={propiedad.tipo}
-              modo={modo}
-              alActualizar={actualizar}
-            />
-
-            <FormularioFoto
-              propiedadId={String(id)}
-              alActualizar={actualizar}
-              modo={modo}
-            />
+            <FotosPorAmbiente
+                propiedadId={String(id)}
+                fotos={fotos}
+                tipo={propiedad.tipo}
+                modo={modo}
+                alActualizar={actualizar}
+              />
 
             <div className="flex flex-wrap items-center gap-4">
               <Link

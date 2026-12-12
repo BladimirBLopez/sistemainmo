@@ -1,3 +1,4 @@
+import { reordenarPorAmbiente } from "@/lib/fotos/reordenar";
 import { CLAVES_AMBIENTE } from "@/lib/ambientes-fotos";
 import { NextResponse } from "next/server";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
@@ -155,6 +156,9 @@ export async function POST(request) {
       if (!foto) {
         throw new Error("Fotografia no registrada");
       }
+
+      await reordenarPorAmbiente(propiedadId)
+        .catch(e => console.error("reordenar fotos:", e?.message));
 
       return NextResponse.json({
         ok: true,

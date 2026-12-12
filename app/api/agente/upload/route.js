@@ -1,3 +1,4 @@
+import { reordenarPorAmbiente } from "@/lib/fotos/reordenar";
 import { CLAVES_AMBIENTE } from "@/lib/ambientes-fotos";
 import { NextResponse } from "next/server";
 import { obtenerAgenteDeRequest, agenteTienePropiedad } from "@/lib/autorizacion-agente";
@@ -169,6 +170,9 @@ export async function POST(request) {
           { status: 404 }
         );
       }
+
+      await reordenarPorAmbiente(propiedadId)
+        .catch(e => console.error("reordenar fotos:", e?.message));
 
       return NextResponse.json({
         ok: true,
