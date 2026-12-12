@@ -344,9 +344,9 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
     if (id === "fotos") {
       const ok = new Set(["image/jpeg", "image/png", "image/webp"]);
       const mal = archivos.some(a =>
-        !ok.has(a.type) || a.size < 1 || a.size > 3 * 1024 * 1024);
+        !ok.has(a.type) || a.size < 1 || a.size > 25 * 1024 * 1024);
       if (archivos.length > 15 || mal)
-        return "Hasta 15 fotos JPG, PNG o WebP, de máximo 3 MB cada una.";
+        return "Hasta 15 fotos JPG, PNG o WebP, de se comprimen antes de subir.";
     }
     return "";
   }

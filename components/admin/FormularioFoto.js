@@ -4,82 +4,66 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import { AMBIENTES } from "@/lib/ambientes-fotos";
+import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
+
+const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+const MAXIMO = 20;
 
 export default function FormularioFoto({ propiedadId, alActualizar, modo = "admin" }) {
   const router = useRouter();
   const archivoRef = useRef(null);
+  const [ambiente, setAmbiente] = useState("otros");
   const [subiendo, setSubiendo] = useState(false);
+  const [progreso, setProgreso] = useState("");
   const [error, setError] = useState("");
+
+  function dejarSolo(pendientes) {
+    try {
+      const dt = new DataTransfer();
+      pendientes.forEach(f => dt.items.add(f));
+      if (archivoRef.current) archivoRef.current.files = dt.files;
+    } catch {
+      if (archivoRef.current) archivoRef.current.value = "";
+    }
+  }
 
   async function enviar(evento) {
     evento.preventDefault();
     if (subiendo) return;
     const formulario = evento.currentTarget;
-
     setError("");
 
-    const archivo = archivoRef.current?.files?.[0];
-
-    if (!archivo) {
-      setError("Selecciona una fotografia");
-      return;
-    }
-
-    const tipos = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
-    if (!tipos.includes(archivo.type)) {
-      setError("Solo se permiten JPG, PNG o WebP");
-      return;
-    }
-
-    if (archivo.size < 1 || archivo.size > 3 * 1024 * 1024) {
-      setError("La imagen debe pesar menos de 3 MB");
-      return;
-    }
-
-    const datos = new FormData();
-    datos.append("imagen", archivo);
-    datos.append("propiedad_id", propiedadId);
+    const archivos = Array.from(archivoRef.current?.files || []);
+    if (!archivos.length) { setError("Selecciona al menos una fotografía"); return; }
+    if (archivos.length > MAXIMO) { setError("Máximo " + MAXIMO + " fotografías por vez"); return; }
+    if (archivos.some(a => !TIPOS.includes(a.type))) { setError("Solo se permiten JPG, PNG o WebP"); return; }
 
     setSubiendo(true);
-
     try {
-      const respuesta = await fetch(modo === "agente" ? "/api/agente/upload" : "/api/admin/upload", {
-        method: "POST",
-        body: datos
-      });
+      const { exitos, pendientes, error: fallo } = await subirFotosPropiedad(
+        propiedadId, archivos,
+        { modo, ambiente, alProgreso: ({ actual, total }) => setProgreso("Subiendo " + actual + " de " + total + "…") }
+      );
 
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo subir");
+      if (exitos > 0) {
+        formulario.dispatchEvent(new Event("guardado"));
+        router.refresh();
+        alActualizar?.();
       }
 
-      if (archivoRef.current) {
-        archivoRef.current.value = "";
+      if (pendientes.length) {
+        dejarSolo(pendientes);
+        const msg = exitos + " subida(s). Faltan " + pendientes.length + ": " + (fallo || "error al subir") + ". Pulsa Subir de nuevo.";
+        setError(msg);
+        toast.error(msg);
+      } else {
+        if (archivoRef.current) archivoRef.current.value = "";
+        toast.success(exitos === 1 ? "Fotografía guardada" : exitos + " fotografías guardadas");
       }
-
-      formulario.dispatchEvent(new Event("guardado"));
-      toast.success("Fotografia guardada");
-      router.refresh();
-      alActualizar?.();
-    } catch (fallo) {
-      toast.error(
-        fallo instanceof Error
-          ? fallo.message
-          : "Error al subir fotografia"
-      );
-      setError(
-        fallo instanceof Error
-          ? fallo.message
-          : "Error al subir fotografia"
-      );
     } finally {
       setSubiendo(false);
+      setProgreso("");
     }
   }
 
@@ -87,40 +71,34 @@ export default function FormularioFoto({ propiedadId, alActualizar, modo = "admi
     <form onSubmit={enviar} className="mt-5 space-y-4">
       <AvisoCambios />
       <div>
-        <label
-          htmlFor="fotografia"
-          className="label"
-        >
-          Seleccionar fotografia
-        </label>
+        <label htmlFor="ambiente-foto" className="label">Ambiente</label>
+        <select id="ambiente-foto" value={ambiente} disabled={subiendo}
+          onChange={e => setAmbiente(e.target.value)} className="input">
+          {AMBIENTES.map(([clave, nombre, icono]) => (
+            <option key={clave} value={clave}>{icono} {nombre}</option>
+          ))}
+        </select>
+      </div>
 
-        <input
-          ref={archivoRef}
-          id="fotografia"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          required
-          disabled={subiendo}
-          className="input"
-        />
+      <div>
+        <label htmlFor="fotografia" className="label">Fotografías</label>
+        <input ref={archivoRef} id="fotografia" type="file" multiple
+          accept="image/jpeg,image/png,image/webp" required disabled={subiendo}
+          className="input" />
       </div>
 
       <p className="text-xs text-slate-500">
-        Formatos: JPG, PNG o WebP. Maximo 3 MB.
+        Puedes elegir varias a la vez (máx. {MAXIMO}). Se comprimen en tu celular antes de subir.
       </p>
 
+      {progreso && <p className="text-sm text-slate-600">{progreso}</p>}
+
       {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
+        <p role="alert" className="text-sm text-red-600">{error}</p>
       )}
 
-      <button
-        type="submit"
-        disabled={subiendo}
-        className="btn-primary px-5 py-3"
-      >
-        {subiendo ? "Subiendo..." : "Subir fotografia"}
+      <button type="submit" disabled={subiendo} className="btn-primary px-5 py-3">
+        {subiendo ? "Subiendo…" : "Subir fotografías"}
       </button>
     </form>
   );

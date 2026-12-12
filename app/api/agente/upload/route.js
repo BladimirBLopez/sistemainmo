@@ -1,3 +1,4 @@
+import { CLAVES_AMBIENTE } from "@/lib/ambientes-fotos";
 import { NextResponse } from "next/server";
 import { obtenerAgenteDeRequest, agenteTienePropiedad } from "@/lib/autorizacion-agente";
 import { subirImagen } from "@/lib/subir-imagen";
@@ -88,6 +89,9 @@ export async function POST(request) {
     const form = await solicitud.formData();
     const imagen = form.get("imagen");
     const propiedadId = form.get("propiedad_id");
+    const ambienteRaw = form.get("ambiente");
+    const ambiente = typeof ambienteRaw === "string" && CLAVES_AMBIENTE.includes(ambienteRaw)
+      ? ambienteRaw : "otros";
 
     if (!imagen || typeof imagen.arrayBuffer !== "function") {
       return NextResponse.json(
@@ -125,7 +129,7 @@ export async function POST(request) {
         `,
         sql`
           INSERT INTO public.propiedad_imagenes (
-            propiedad_id, secure_url, public_id, es_portada
+            propiedad_id, secure_url, public_id, es_portada, ambiente, orden
           )
           SELECT
             ${propiedadId},
@@ -135,7 +139,11 @@ export async function POST(request) {
               SELECT 1
               FROM public.propiedad_imagenes
               WHERE propiedad_id = ${propiedadId}
-            )
+            ),
+            ${ambiente},
+            (SELECT COALESCE(MAX(orden), -1) + 1
+               FROM public.propiedad_imagenes
+              WHERE propiedad_id = ${propiedadId})
           WHERE EXISTS (
             SELECT 1
             FROM public.agente_propiedades
