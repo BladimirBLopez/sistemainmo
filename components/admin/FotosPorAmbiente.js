@@ -12,6 +12,7 @@ import {
   FiCheckCircle, FiAlertCircle, FiShuffle
 } from "react-icons/fi";
 import { AMBIENTES, CLAVES_AMBIENTE, recomendados } from "@/lib/ambientes-fotos";
+import { IconoAmbiente } from "@/lib/ambientes-iconos";
 import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
@@ -166,7 +167,7 @@ export default function FotosPorAmbiente({
         <p className="rounded-lg bg-slate-50 p-2 text-sm text-slate-600">{progreso}</p>
       )}
 
-      {visibles.map(([clave, nombre, icono]) => {
+      {visibles.map(([clave, nombre]) => {
         const lista = fotos.filter(f => amb(f) === clave);
         const falta = rec.claves.includes(clave) && lista.length === 0;
         const aqui = fotoAbierta && amb(fotoAbierta) === clave;
@@ -176,7 +177,7 @@ export default function FotosPorAmbiente({
         return (
           <section key={clave} className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="mb-2 flex items-center gap-2">
-              <span aria-hidden="true">{icono}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><IconoAmbiente clave={clave} size={18} /></span>
               <span className="flex-1 text-sm font-bold">
                 {nombre} <span className="font-normal text-slate-500">({lista.length})</span>
               </span>

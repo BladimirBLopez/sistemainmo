@@ -2,6 +2,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { FiCheck, FiPlus, FiStar, FiX } from "react-icons/fi";
 import { AMBIENTES, recomendados } from "@/lib/ambientes-fotos";
+import { IconoAmbiente } from "@/lib/ambientes-iconos";
 
 const MAXIMO = 15;
 
@@ -52,7 +53,7 @@ export default function FotosNuevas({ tipo, archivos, setArchivos, miniaturas,
           {AMBIENTES.filter(([k]) => claves.includes(k)).map(([k, nombre]) => (
             <span key={k} className={"flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold " +
               (marcados.has(k) ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500")}>
-              {marcados.has(k) && <FiCheck size={12} />}{nombre}
+              {marcados.has(k) ? <FiCheck size={12} /> : <IconoAmbiente clave={k} size={12} />}{nombre}
             </span>
           ))}
         </div>
