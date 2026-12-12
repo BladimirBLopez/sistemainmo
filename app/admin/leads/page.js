@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import { Phone, MessageCircle } from "lucide-react";
+import { LuPhone as Phone, LuMessageCircle as MessageCircle } from "react-icons/lu";
 import { EtiquetaEstado, PuntoPrioridad, AvatarAgente, AlertaSeguimiento, franjaLead } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";

@@ -3,10 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  Plus, X, StickyNote, Phone, MessageCircle, Mail, Users, MapPin,
-  ClipboardCheck, RefreshCw, MoreHorizontal, Check, RotateCcw, Ban
-} from "lucide-react";
+import { LuPlus as Plus, LuX as X, LuStickyNote as StickyNote, LuPhone as Phone, LuMessageCircle as MessageCircle, LuMail as Mail, LuUsers as Users, LuMapPin as MapPin, LuClipboardCheck as ClipboardCheck, LuRefreshCw as RefreshCw, LuMoreHorizontal as MoreHorizontal, LuCheck as Check, LuRotateCcw as RotateCcw, LuBan as Ban } from "react-icons/lu";
 import AvisoCambios from "@/components/AvisoCambios";
 import { AlertaSeguimiento } from "@/components/leads/UiLead";
 
