@@ -4,7 +4,8 @@ import FotosPorAmbiente from "./FotosPorAmbiente";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiX } from "react-icons/fi";
+import { FiX, FiMapPin } from "react-icons/fi";
+import { LuBedDouble, LuBath, LuCar, LuRuler, LuBuilding2 } from "react-icons/lu";
 import AccionesMarketing from "./AccionesMarketing";
 import BotonEliminarPropiedad from "./BotonEliminarPropiedad";
 
@@ -117,11 +118,11 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
   const actualizar = () => setVersion(valor => valor + 1);
 
   const caracteristicas = propiedad ? [
-    ["Dormitorios", propiedad.dormitorios, ""],
-    ["Baños", propiedad.banos, ""],
-    ["Parqueos", propiedad.parqueos, ""],
-    ["Terreno", propiedad.superficie_terreno_m2, " m²"],
-    ["Construcción", propiedad.superficie_construida_m2, " m²"]
+    ["Dormitorios", propiedad.dormitorios, "", LuBedDouble],
+    ["Baños", propiedad.banos, "", LuBath],
+    ["Parqueos", propiedad.parqueos, "", LuCar],
+    ["Terreno", propiedad.superficie_terreno_m2, " m²", LuRuler],
+    ["Construcción", propiedad.superficie_construida_m2, " m²", LuBuilding2]
   ].filter(([, valor]) => valor != null) : [];
 
   return (
@@ -185,7 +186,8 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               <h3 className="text-xl font-bold text-slate-900">
                 {propiedad.titulo}
               </h3>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                <FiMapPin size={14} className="shrink-0" aria-hidden="true" />
                 {[propiedad.tipo, propiedad.zona, propiedad.ciudad]
                   .filter(Boolean).join(" · ")}
               </p>
@@ -205,7 +207,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </span>
             </div>
 
-            <p className="text-2xl font-bold text-slate-900">
+            <p className="text-3xl font-black text-brand-700">
               {propiedad.precio != null && propiedad.moneda
                 ? `${propiedad.moneda === "BOB" ? "Bs" : "USD"} ${Number(propiedad.precio).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`
                 : "Precio no registrado"}
@@ -217,10 +219,11 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
 
             {caracteristicas.length > 0 && (
               <div className="grid grid-cols-2 gap-3">
-                {caracteristicas.map(([nombre, valor, unidad]) => (
-                  <div key={nombre} className="rounded-xl bg-slate-50 p-3">
-                    <p className="text-xs text-slate-500">{nombre}</p>
-                    <p className="mt-1 font-bold">
+                {caracteristicas.map(([nombre, valor, unidad, Icono]) => (
+                  <div key={nombre} className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <Icono size={22} className="text-brand-600" aria-hidden="true" />
+                    <p className="mt-2 text-xs text-slate-500">{nombre}</p>
+                    <p className="mt-0.5 text-lg font-bold text-slate-900">
                       {Number(valor).toLocaleString("es-BO", {
                         maximumFractionDigits: 2
                       })}{unidad}
