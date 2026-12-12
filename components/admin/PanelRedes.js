@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import HojaInferior from "./HojaInferior";
+import GeneradorVideo from "./GeneradorVideo";
 
 const FORMATOS = [["feed", "Post 4:5"], ["historia", "Historia 9:16"]];
 const PLANTILLAS = [["1", "Clásica"], ["2", "Collage"], ["3", "Minimal"]];
@@ -344,6 +345,8 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
             </button>
           </div>
         </Seccion>
+
+        <GeneradorVideo api={api} propiedadId={propiedadId} texto={textos.instagram || ""} />
 
         <Seccion numero="2" titulo="Texto">
           {formato === "historia" ? (
