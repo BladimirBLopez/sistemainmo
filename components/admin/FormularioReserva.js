@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -31,7 +32,7 @@ export default function FormularioReserva({
       const datos = Object.fromEntries(
         new FormData(evento.currentTarget).entries()
       );
-      datos.anticipo = String(datos.anticipo || "").trim().replace(",", ".");
+      datos.anticipo = normalizarNumero(datos.anticipo);
       const respuesta = await fetch("/api/admin/reservas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,7 +21,7 @@ const montoOk = v => /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(v);
 const num = v => {
   const t = String(v || "").trim();
   if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) return "x";
-  return t.replace(",", ".");
+  return normalizarNumero(t);
 };
 const fecha = v => v.split("-").reverse().join("/");
 const dinero = (v, m) =>

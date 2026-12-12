@@ -1,3 +1,4 @@
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
@@ -213,7 +214,7 @@ export async function POST(request) {
     COLUMNAS_PLANAS.map(columna => [
       columna,
       typeof datos[columna] === "string"
-        ? datos[columna].trim().replace(/\s+/g, "").replace(",", ".")
+        ? normalizarNumero(datos[columna])
         : null
     ])
   );

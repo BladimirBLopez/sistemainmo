@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { toast } from "sonner";
 import Image from "next/image";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -64,14 +65,14 @@ const aTexto = (d, v) =>
 const aValor = (d, v) => {
   if (d.tipo === "lista" && d.multiple) return Array.isArray(v) ? v : [];
   if (v == null || v === "") return null;
-  return d.tipo === "numero" ? String(v).trim().replace(",", ".") : v;
+  return d.tipo === "numero" ? normalizarNumero(v) : v;
 };
 
 const construir = (defs, est) =>
   Object.fromEntries(defs.map(d => [d.key, aValor(d, est?.[d.key])]));
 
 const normalizar = v =>
-  String(v || "").trim().replace(/\s+/g, "").replace(",", ".");
+  normalizarNumero(v);
 
 function inicial(p) {
   const lista = Array.isArray(p.operaciones) && p.operaciones.length
@@ -106,7 +107,7 @@ const ICONOS = {
 const ICON_OP = { venta: FiTag, alquiler: FiKey, anticretico: FiRepeat };
 
 const dinero = n => {
-  const x = Number(String(n).replace(",", "."));
+  const x = Number(normalizarNumero(n));
   return Number.isFinite(x) && x > 0 ? x.toLocaleString("es-BO") : "—";
 };
 
@@ -170,7 +171,7 @@ function Campo({ def, valor, onChange, id }) {
   let ctl = null;
 
   if (def.tipo === "numero") {
-    ctl = <input id={id} type="number" inputMode="decimal" min={def.min ?? 0}
+    ctl = <input id={id} type="text" inputMode="decimal" min={def.min ?? 0}
       max={def.max} step={def.decimales > 0 ? "0.01" : "1"} value={valor}
       onChange={e => onChange(e.target.value)} className={c.input} />;
   } else if (def.tipo === "texto") {
@@ -330,7 +331,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
     }
     if (id === "operaciones") {
       for (const o of activas) {
-        const x = Number(String(ops[o.value].precio).replace(",", "."));
+        const x = Number(normalizarNumero(ops[o.value].precio));
         if (!Number.isFinite(x) || x <= 0)
           return `Introduce un precio válido para ${o.label}.`;
       }
@@ -428,7 +429,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
 
     const operaciones = activas.map(o => ({
       tipo_operacion: o.value,
-      precio: String(ops[o.value].precio).trim().replace(",", "."),
+      precio: normalizarNumero(ops[o.value].precio),
       moneda: ops[o.value].moneda,
       es_principal: o.value === principal,
       activa: ops[o.value].activa,
@@ -703,7 +704,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
                     <div className="grid grid-cols-[1fr_auto] gap-2">
                       <div>
                         <label htmlFor={`p-${o.value}`} className={c.label}>Precio *</label>
-                        <input id={`p-${o.value}`} type="number" inputMode="decimal"
+                        <input id={`p-${o.value}`} type="text" inputMode="decimal"
                           min="0.01" step="0.01" placeholder="0.00"
                           value={e.precio}
                           onChange={ev => set(o.value, { precio: ev.target.value })}

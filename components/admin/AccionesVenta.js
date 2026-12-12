@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ export function RegistrarPago({ ventaId, cuotaId, saldo }) {
       const t = String(d.monto || "").trim();
       if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))
         throw new Error("Escribe el monto sin punto de miles, por ejemplo 1500 o 1500,50");
-      d.monto = t.replace(",", ".");
+      d.monto = normalizarNumero(t);
       const r = await enviar("/api/admin/pagos", "POST",
         { ...d, venta_id: ventaId, cuota_id: cuotaId },
         "No se pudo registrar el pago");
