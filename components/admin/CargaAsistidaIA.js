@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiZap, FiCheck, FiAlertCircle, FiMic, FiSquare, FiTrash2 } from "react-icons/fi";
+import { FiZap, FiCheck, FiAlertCircle, FiMic, FiTrash2 } from "react-icons/fi";
 
 const NOMBRES = {
   dormitorios: "Dormitorios",
@@ -17,8 +17,17 @@ const EJEMPLO =
   "150 mil dólares.";
 
 const MAX_SEGUNDOS = 120;
+const MIN_MS = 700;
+const MAX_BYTES = 3 * 1024 * 1024;
+const CANCELAR_PX = 80;
 const FORMATOS_GRABACION = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 const EXTENSION = { "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/webm": "webm" };
+const SIN_SELECCION = {
+  touchAction: "none",
+  userSelect: "none",
+  WebkitUserSelect: "none",
+  WebkitTouchCallout: "none"
+};
 
 const CAJA =
   "animate-entrada rounded-2xl border border-gold-200 " +
@@ -51,13 +60,22 @@ function resumir(d) {
   return { ok, faltan, lugar };
 }
 
+const cuerpoAudio = blob => {
+  const ext = EXTENSION[blob.type] || "webm";
+  const fd = new FormData();
+  fd.append("audio", new File([blob], "nota-de-voz." + ext, { type: blob.type }));
+  return { method: "POST", body: fd };
+};
+
 export default function CargaAsistidaIA({ alAplicar }) {
   const [resumen, setResumen] = useState("");
   const [cargando, setCargando] = useState("");
   const [error, setError] = useState("");
+  const [aviso, setAviso] = useState("");
   const [res, setRes] = useState(null);
 
   const [grabando, setGrabando] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [audio, setAudio] = useState(null);
   const [audioUrl, setAudioUrl] = useState("");
@@ -67,6 +85,13 @@ export default function CargaAsistidaIA({ alAplicar }) {
   const partesRef = useRef([]);
   const relojRef = useRef(null);
   const urlRef = useRef("");
+  const pulsandoRef = useRef(false);
+  const iniciandoRef = useRef(false);
+  const cancelarRef = useRef(false);
+  const inicioRef = useRef(0);
+  const xInicioRef = useRef(0);
+  const alAplicarRef = useRef(alAplicar);
+  alAplicarRef.current = alAplicar;
 
   function soltarMicrofono() {
     clearInterval(relojRef.current);
@@ -82,29 +107,57 @@ export default function CargaAsistidaIA({ alAplicar }) {
     setAudioUrl("");
   }
 
+  function guardarAudio(blob) {
+    borrarAudio();
+    const url = URL.createObjectURL(blob);
+    urlRef.current = url;
+    setAudio(blob);
+    setAudioUrl(url);
+  }
+
   useEffect(() => () => {
+    cancelarRef.current = true;
+    pulsandoRef.current = false;
     try { grabadorRef.current?.state === "recording" && grabadorRef.current.stop(); } catch {}
     soltarMicrofono();
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
   }, []);
 
-  // Corta sola a los 2 minutos.
+  // Corta sola a los 2 minutos (y envía lo grabado).
   useEffect(() => {
     if (grabando && segundos >= MAX_SEGUNDOS) detener();
   }, [grabando, segundos]);
 
-  async function grabar() {
-    if (grabando || cargando) return;
-    setError("");
-    setRes(null);
-    if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder === "undefined") {
-      setError("Este navegador no permite grabar audio. Escribe el resumen.");
-      return;
-    }
+  async function empezar() {
+    iniciandoRef.current = true;
     try {
-      const flujo = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
+      if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder === "undefined") {
+        pulsandoRef.current = false;
+        setError("Este navegador no permite grabar audio. Escribe el resumen.");
+        return;
+      }
+
+      let flujo;
+      try {
+        flujo = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+      } catch (e) {
+        pulsandoRef.current = false;
+        setError(e?.name === "NotAllowedError"
+          ? "Permite el uso del micrófono en tu navegador para grabar."
+          : "No se pudo usar el micrófono.");
+        return;
+      }
+
+      // Soltó el dedo mientras el navegador pedía el permiso.
+      if (!pulsandoRef.current) {
+        flujo.getTracks().forEach(t => t.stop());
+        setCancelando(false);
+        setAviso("Mantén pulsado mientras hablas y suelta para enviar.");
+        return;
+      }
+
       flujoRef.current = flujo;
       const tipo = FORMATOS_GRABACION.find(t => MediaRecorder.isTypeSupported?.(t)) || "";
       const grabador = new MediaRecorder(flujo, tipo ? { mimeType: tipo, audioBitsPerSecond: 32000 } : undefined);
@@ -115,30 +168,41 @@ export default function CargaAsistidaIA({ alAplicar }) {
       grabador.onstop = () => {
         soltarMicrofono();
         setGrabando(false);
+        setCancelando(false);
+        const duracion = Date.now() - inicioRef.current;
         const mime = (grabador.mimeType || tipo || "audio/webm").split(";")[0];
         const blob = new Blob(partesRef.current, { type: mime });
+        partesRef.current = [];
+
+        if (cancelarRef.current) return;
+        if (duracion < MIN_MS) {
+          setAviso("Mantén pulsado mientras hablas y suelta para enviar.");
+          return;
+        }
         if (blob.size < 1000) {
           setError("No se grabó nada. Revisa el permiso del micrófono.");
           return;
         }
-        borrarAudio();
-        const url = URL.createObjectURL(blob);
-        urlRef.current = url;
-        setAudio(blob);
-        setAudioUrl(url);
+        if (blob.size > MAX_BYTES) {
+          setError("El audio es muy pesado. Graba un mensaje más corto.");
+          return;
+        }
+        enviarAudio(blob);
       };
 
       borrarAudio();
+      inicioRef.current = Date.now();
       grabador.start(1000);
       setSegundos(0);
       setGrabando(true);
       relojRef.current = setInterval(() => setSegundos(s => s + 1), 1000);
-    } catch (e) {
+    } catch {
       soltarMicrofono();
       setGrabando(false);
-      setError(e?.name === "NotAllowedError"
-        ? "Permite el uso del micrófono en tu navegador para grabar."
-        : "No se pudo usar el micrófono.");
+      pulsandoRef.current = false;
+      setError("No se pudo usar el micrófono.");
+    } finally {
+      iniciandoRef.current = false;
     }
   }
 
@@ -151,6 +215,55 @@ export default function CargaAsistidaIA({ alAplicar }) {
     }
   }
 
+  function presionar() {
+    if (grabando || cargando || iniciandoRef.current) return;
+    setError("");
+    setAviso("");
+    setRes(null);
+    cancelarRef.current = false;
+    pulsandoRef.current = true;
+    empezar();
+  }
+
+  function soltar() {
+    pulsandoRef.current = false;
+    detener();
+  }
+
+  function abortarGesto() {
+    cancelarRef.current = true;
+    soltar();
+  }
+
+  function alPresionarPuntero(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+    xInicioRef.current = e.clientX;
+    presionar();
+  }
+
+  function alMoverPuntero(e) {
+    if (!pulsandoRef.current) return;
+    const cancelar = e.clientX - xInicioRef.current < -CANCELAR_PX;
+    if (cancelar !== cancelarRef.current) {
+      cancelarRef.current = cancelar;
+      setCancelando(cancelar);
+    }
+  }
+
+  function alTeclaAbajo(e) {
+    if (e.repeat || (e.key !== " " && e.key !== "Enter")) return;
+    e.preventDefault();
+    xInicioRef.current = 0;
+    presionar();
+  }
+
+  function alTeclaArriba(e) {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    soltar();
+  }
+
   async function enviar(cuerpo, esAudio) {
     setCargando(esAudio ? "audio" : "texto");
     setError("");
@@ -160,17 +273,24 @@ export default function CargaAsistidaIA({ alAplicar }) {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.datos)
         throw new Error(j.error || "No se pudo analizar.");
-      alAplicar(j.datos);
+      alAplicarRef.current(j.datos);
       setRes(resumir(j.datos));
       if (esAudio && j.transcripcion) {
         setResumen(j.transcripcion);
         borrarAudio();
       }
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error.");
+      return false;
     } finally {
       setCargando("");
     }
+  }
+
+  async function enviarAudio(blob) {
+    const ok = await enviar(cuerpoAudio(blob), true);
+    if (!ok) guardarAudio(blob); // queda para reintentar
   }
 
   function analizarTexto() {
@@ -187,12 +307,9 @@ export default function CargaAsistidaIA({ alAplicar }) {
     }, false);
   }
 
-  function analizarAudio() {
+  function reintentarAudio() {
     if (cargando || !audio) return;
-    const ext = EXTENSION[audio.type] || "webm";
-    const fd = new FormData();
-    fd.append("audio", new File([audio], "nota-de-voz." + ext, { type: audio.type }));
-    enviar({ method: "POST", body: fd }, true);
+    enviar(cuerpoAudio(audio), true);
   }
 
   return (
@@ -204,7 +321,7 @@ export default function CargaAsistidaIA({ alAplicar }) {
         Carga rápida con IA
       </p>
       <p className="mt-1 text-xs text-slate-600">
-        Escribe o graba un audio describiendo la propiedad como se la contarías a un cliente.
+        Escribe o mantén pulsado el micrófono para contar la propiedad como se la contarías a un cliente.
         La IA llena los campos vacíos y tú revisas antes de guardar.
       </p>
 
@@ -219,18 +336,30 @@ export default function CargaAsistidaIA({ alAplicar }) {
         className="input mt-3 w-full"
       />
 
-      {grabando ? (
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-3">
-          <span className="h-3 w-3 animate-pulse rounded-full bg-red-600" aria-hidden="true" />
-          <span className="flex-1 text-sm font-semibold text-red-700" role="status">
-            Grabando {reloj(segundos)} / {reloj(MAX_SEGUNDOS)}
+      {grabando && (
+        <div className={
+          "mt-3 flex items-center gap-3 rounded-xl border p-3 " +
+          (cancelando ? "border-slate-300 bg-slate-100" : "border-red-200 bg-red-50")
+        }>
+          <span className={
+            "h-3 w-3 rounded-full " +
+            (cancelando ? "bg-slate-400" : "animate-pulse bg-red-600")
+          } aria-hidden="true" />
+          <span className={
+            "flex-1 text-sm font-semibold " +
+            (cancelando ? "text-slate-600" : "text-red-700")
+          } role="status">
+            {cancelando
+              ? "Suelta para cancelar"
+              : `Grabando ${reloj(segundos)} / ${reloj(MAX_SEGUNDOS)}`}
           </span>
-          <button type="button" onClick={detener}
-            className="btn min-h-[44px] bg-red-600 px-4 text-white">
-            <FiSquare size={16} /> Detener
-          </button>
+          {!cancelando && (
+            <span className="text-xs text-red-600">← Desliza para cancelar</span>
+          )}
         </div>
-      ) : audioUrl ? (
+      )}
+
+      {audioUrl ? (
         <div className="mt-3 space-y-2 rounded-xl border border-gold-200 bg-white p-3">
           <audio src={audioUrl} controls className="w-full" />
           <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -239,30 +368,57 @@ export default function CargaAsistidaIA({ alAplicar }) {
               className="btn-ghost min-h-[48px] px-4 text-red-600">
               <FiTrash2 size={17} />
             </button>
-            <button type="button" onClick={analizarAudio} disabled={!!cargando}
+            <button type="button" onClick={reintentarAudio} disabled={!!cargando}
               className="btn btn-gold min-h-[48px] w-full disabled:opacity-60">
               <FiZap size={17} />
-              {cargando === "audio" ? "Escuchando…" : "Autocompletar con este audio"}
+              {cargando === "audio" ? "Escuchando…" : "Reintentar con este audio"}
             </button>
           </div>
         </div>
       ) : (
-        <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
-          <button type="button" onClick={grabar} disabled={!!cargando}
-            aria-label="Grabar audio"
-            className="btn-ghost min-h-[48px] px-4">
-            <FiMic size={18} /> Grabar
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            aria-label="Mantén pulsado para grabar, suelta para enviar"
+            disabled={!!cargando}
+            onPointerDown={alPresionarPuntero}
+            onPointerMove={alMoverPuntero}
+            onPointerUp={soltar}
+            onPointerCancel={abortarGesto}
+            onContextMenu={e => e.preventDefault()}
+            onKeyDown={alTeclaAbajo}
+            onKeyUp={alTeclaArriba}
+            style={SIN_SELECCION}
+            className={
+              "btn min-h-[48px] w-full transition-transform disabled:opacity-60 " +
+              (grabando ? "scale-105 bg-red-600 text-white" : "btn-ghost")
+            }
+          >
+            <FiMic size={18} />
+            {grabando ? "Suelta para enviar" : "Mantén para grabar"}
           </button>
           <button
             type="button"
             onClick={analizarTexto}
-            disabled={!!cargando}
+            disabled={!!cargando || grabando}
             className="btn btn-gold min-h-[48px] w-full disabled:opacity-60"
           >
             <FiZap size={17} />
             {cargando === "texto" ? "Analizando…" : "Autocompletar con IA"}
           </button>
         </div>
+      )}
+
+      {cargando === "audio" && !audioUrl && (
+        <p role="status" className="mt-3 text-sm font-semibold text-gold-700">
+          Escuchando tu audio y completando datos…
+        </p>
+      )}
+
+      {!grabando && !audioUrl && !cargando && !error && (
+        <p className="mt-2 text-xs text-slate-500">
+          {aviso || "Mantén pulsado mientras hablas y suelta para enviar. Desliza a la izquierda para cancelar."}
+        </p>
       )}
 
       {error && (
