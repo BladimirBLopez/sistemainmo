@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SelectorUbicacion from "@/components/admin/SelectorUbicacion";
 import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
+import FotosNuevas from "@/components/admin/FotosNuevas";
 import {
   OPERACIONES, CAMPOS_POR_TIPO, TIPOS, RANGOS_COLUMNAS
 } from "@/lib/tipos-propiedad";
@@ -268,6 +269,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
   const [archivos, setArchivos] = useState([]);
   const [miniaturas, setMiniaturas] = useState([]);
   const [portadaIndex, setPortadaIndex] = useState(0);
+  const [ambientesFotos, setAmbientesFotos] = useState([]);
   const pendIA = useRef(null);
   const [marcaIA, setMarcaIA] = useState(0);
   const [inicio, setInicio] =
@@ -484,7 +486,8 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         id = String(res.id);
         setPropiedadId(id);
 
-        const elegidas = Array.from(fotosRef.current?.files || []);
+        const elegidas = archivos.map((archivo, i) =>
+          ({ archivo, ambiente: ambientesFotos[i] || "otros" }));
         const portada = elegidas[portadaIndex];
         pendientesRef.current = portada
           ? [portada, ...elegidas.filter((_, i) => i !== portadaIndex)]
@@ -800,36 +803,9 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         {/* FOTOS (solo crear) */}
         {crear && (
           <section hidden={idPaso !== "fotos"} className="animate-entrada space-y-4">
-            <input ref={fotosRef} id="fotos" type="file" multiple
-              accept="image/jpeg,image/png,image/webp"
-              onChange={e => {
-                setArchivos(Array.from(e.target.files || []));
-                setPortadaIndex(0);
-              }}
-              className="w-full rounded-xl border border-slate-300 p-3 text-sm" />
-            <p className="text-xs text-slate-500">
-              Hasta 15 fotos JPG, PNG o WebP, máximo 3 MB cada una. Opcional.
-            </p>
-
-            {miniaturas.length > 0 && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {miniaturas.map((src, i) => (
-                  <label key={src}
-                    className={`cursor-pointer rounded-xl border p-2 ${
-                      portadaIndex === i ? "border-brand-500" : "border-slate-200"}`}>
-                    <Image src={src} alt={`Fotografía ${i + 1}`} width={200}
-                      height={140} unoptimized
-                      className="h-28 w-full rounded-lg object-cover" />
-                    <span className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
-                      <input type="radio" name="portada"
-                        checked={portadaIndex === i}
-                        onChange={() => setPortadaIndex(i)} />
-                      Portada
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
+            <FotosNuevas tipo={tipo} archivos={archivos} setArchivos={setArchivos}
+              miniaturas={miniaturas} ambientes={ambientesFotos} setAmbientes={setAmbientesFotos}
+              portada={portadaIndex} setPortada={setPortadaIndex} />
           </section>
         )}
 
