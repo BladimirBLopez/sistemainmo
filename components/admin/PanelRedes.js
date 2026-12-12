@@ -7,7 +7,7 @@ import Link from "next/link";
 import HojaInferior from "./HojaInferior";
 
 const FORMATOS = [["feed", "Post 4:5"], ["historia", "Historia 9:16"]];
-const PLANTILLAS = [["1", "Foto completa"], ["2", "Tarjeta"]];
+const PLANTILLAS = [["1", "Clásica"], ["2", "Collage"], ["3", "Minimal"]];
 const REDES = [["facebook", "Facebook"], ["instagram", "Instagram"]];
 const TONOS = [["cercano", "Cercano"], ["formal", "Formal"], ["urgente", "Urgente"]];
 const NOMBRE_RED = { facebook: "Facebook", instagram: "Instagram" };
