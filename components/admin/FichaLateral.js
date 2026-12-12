@@ -196,7 +196,9 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
                 {propiedad.tipo_operacion === "venta"
                   ? "Venta"
                   : propiedad.tipo_operacion === "alquiler"
-                    ? "Alquiler" : "Sin operación"}
+                    ? "Alquiler"
+                    : propiedad.tipo_operacion === "anticretico"
+                      ? "Anticrético" : "Sin operación"}
               </span>
               <span className="rounded-full bg-emerald-50 px-3 py-1 capitalize text-emerald-700">
                 {propiedad.estado_comercial}
@@ -249,12 +251,14 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               >
                 Editar ficha
               </Link>
-              <Link
+              {modo !== "admin" && (
+<Link
                 href={`/${modo}/propiedades/${id}`}
                 className="text-sm font-semibold text-brand-600"
               >
                 Abrir página completa
               </Link>
+              )}
             </div>
 
             {modo === "admin" && (

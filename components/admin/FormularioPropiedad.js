@@ -505,7 +505,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
 
       toast.success("Propiedad creada");
       formRef.current?.dispatchEvent(new Event("guardado"));
-      router.push(`/admin/propiedades/${id}`);
+      router.push(`/admin/propiedades?ficha=${id}`);
       router.refresh();
     } catch (f) {
       const msg = f instanceof Error ? f.message : "Error al guardar.";
