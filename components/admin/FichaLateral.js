@@ -1,6 +1,7 @@
 "use client";
 
-import FotosPorAmbiente from "./FotosPorAmbiente";
+import { AMBIENTES } from "@/lib/ambientes-fotos";
+import { IconoAmbiente } from "@/lib/ambientes-iconos";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -239,13 +240,31 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </p>
             )}
 
-            <FotosPorAmbiente
-                propiedadId={String(id)}
-                fotos={fotos}
-                tipo={propiedad.tipo}
-                modo={modo}
-                alActualizar={actualizar}
-              />
+            {fotos.length > 0 && (
+              <div className="space-y-3">
+                <h4 className="font-bold">Fotografías ({fotos.length})</h4>
+                {AMBIENTES.filter(([k]) => fotos.some(f => (f.ambiente || "otros") === k)).map(([k, nombre]) => {
+                  const lista = fotos.filter(f => (f.ambiente || "otros") === k);
+                  return (
+                    <div key={k}>
+                      <p className="mb-1.5 flex items-center gap-2 text-sm font-bold text-slate-800">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                          <IconoAmbiente clave={k} size={16} />
+                        </span>
+                        {nombre} <span className="font-normal text-slate-500">({lista.length})</span>
+                      </p>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {lista.map(f => (
+                          <div key={f.id} className="relative aspect-square overflow-hidden rounded-lg bg-slate-100">
+                            <Image src={f.secure_url} alt={nombre} fill sizes="100px" className="object-cover" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-4">
               <Link

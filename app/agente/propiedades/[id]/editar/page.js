@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
 import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
 import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
+import FotosPorAmbiente from "@/components/admin/FotosPorAmbiente";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,13 @@ export default async function EditarPropiedadAgente({ params }) {
 
   const valor = v => v == null ? "" : String(v);
 
+  const fotos = (await sql`
+    SELECT id, secure_url, es_portada, ambiente
+    FROM public.propiedad_imagenes
+    WHERE propiedad_id = ${id}
+    ORDER BY es_portada DESC, orden, id
+  `).map(f => ({ id: String(f.id), secure_url: f.secure_url, es_portada: f.es_portada, ambiente: f.ambiente }));
+
   const inicial = {
     id: String(p.id),
     titulo: p.titulo,
@@ -86,6 +94,10 @@ export default async function EditarPropiedadAgente({ params }) {
           ← Volver a la ficha
         </Link>
         <FormularioPropiedad propiedad={inicial} modo="agente" />
+
+        <section className="mt-4 rounded-2xl bg-white p-5 shadow-sm">
+          <FotosPorAmbiente propiedadId={String(id)} fotos={fotos} tipo={p.tipo} modo="agente" />
+        </section>
       </div>
     </main>
   );

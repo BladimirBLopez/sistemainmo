@@ -5,6 +5,7 @@ import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
+import FotosPorAmbiente from "@/components/admin/FotosPorAmbiente";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,13 @@ export default async function EditarPropiedadPage({ params }) {
   if (!propiedad) notFound();
 
   const valor = dato => dato == null ? "" : String(dato);
+
+  const fotos = (await sql`
+    SELECT id, secure_url, es_portada, ambiente
+    FROM public.propiedad_imagenes
+    WHERE propiedad_id = ${id}
+    ORDER BY es_portada DESC, orden, id
+  `).map(f => ({ id: String(f.id), secure_url: f.secure_url, es_portada: f.es_portada, ambiente: f.ambiente }));
 
   const inicial = {
     id: String(propiedad.id),
@@ -79,6 +87,10 @@ export default async function EditarPropiedadPage({ params }) {
         </Link>
 
         <FormularioPropiedad propiedad={inicial} proyectos={proyectos} />
+
+        <section className="rounded-2xl bg-white p-5 shadow-sm">
+          <FotosPorAmbiente propiedadId={String(id)} fotos={fotos} tipo={propiedad.tipo} modo="admin" />
+        </section>
       </div>
     </PanelShell>
   );
