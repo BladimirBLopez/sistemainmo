@@ -28,8 +28,7 @@ const BASE = [
 const PASOS_EDITAR = [...BASE, { id: "publicar", nombre: "Publicar" }];
 const PASOS_CREAR = [
   ...BASE,
-  { id: "fotos", nombre: "Fotos" },
-  { id: "publicar", nombre: "Resumen" }
+  { id: "fotos", nombre: "Fotos" }
 ];
 
 const genericas = [
@@ -912,12 +911,12 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
           )}
 
           {ultimo ? (
-            <button type="submit" disabled={guardando}
+            <button key="guardar" type="submit" disabled={guardando}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
               <FiSave size={17} />{textoGuardar}
             </button>
           ) : (
-            <button type="button" onClick={siguiente}
+            <button key="siguiente" type="button" onClick={(e) => { e.preventDefault(); siguiente(); }}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white">
               Siguiente <FiArrowRight size={17} />
             </button>
