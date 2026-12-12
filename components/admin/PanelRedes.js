@@ -54,6 +54,9 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
   const [generando, setGenerando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [guardado, setGuardado] = useState(false);
+  const [publicable, setPublicable] = useState(null);
+  const [publicando, setPublicando] = useState(false);
+  const [publicadoUrl, setPublicadoUrl] = useState("");
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
   const nombre = `bolivia-market-${propiedadId}-${formato}.jpg`;
@@ -183,11 +186,31 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "No se pudo guardar.");
       setGuardado(true);
+      setPublicable(d.id ? { id: String(d.id), canal } : null);
+      setPublicadoUrl("");
       setAviso(d.mensaje || "Guardado en Marketing.");
     } catch (e) {
       setError(e?.message || "No se pudo guardar.");
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function publicar() {
+    if (!publicable || publicando) return;
+    setPublicando(true);
+    setError("");
+    setAviso("");
+    try {
+      const r = await fetch("/api/admin/marketing/contenidos/" + publicable.id + "/publicar", { method: "POST" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "No se pudo publicar.");
+      setPublicadoUrl(d.url || "");
+      setAviso("¡Publicado en " + NOMBRE_CANAL[publicable.canal] + "!");
+    } catch (e) {
+      setError(e?.message || "No se pudo publicar.");
+    } finally {
+      setPublicando(false);
     }
   }
 
@@ -337,6 +360,26 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
           >
             {guardando ? "Guardando…" : `Guardar ${NOMBRE_FORMATO[formato].toLowerCase()} de ${NOMBRE_CANAL[canal]}`}
           </button>
+          {modo === "admin" && guardado && publicable && !publicadoUrl && (
+            <button
+              type="button"
+              onClick={publicar}
+              disabled={publicando}
+              className="btn-primary mt-2 w-full py-3"
+            >
+              {publicando ? "Publicando…" : "Publicar ahora en " + NOMBRE_CANAL[publicable.canal]}
+            </button>
+          )}
+          {publicadoUrl && (
+            <a
+              href={publicadoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 block text-center text-sm font-semibold text-emerald-700 underline"
+            >
+              Ver publicación
+            </a>
+          )}
           {guardado && (
             <Link
               href="/admin/marketing/contenidos"
