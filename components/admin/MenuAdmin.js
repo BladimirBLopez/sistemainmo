@@ -41,8 +41,8 @@ const secciones = [
   {
     titulo: "Obras",
     items: [
-      { nombre: "Gastos de obra", Icono: FiDollarSign },
-      { nombre: "Proveedores", Icono: FiTruck }
+      { nombre: "Gastos de obra", Icono: FiDollarSign, href: "/admin/gastos" },
+      { nombre: "Proveedores", Icono: FiTruck, href: "/admin/proveedores" }
     ]
   },
   {
