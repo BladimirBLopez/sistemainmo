@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar,
+  FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar, FiFileText,
   FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
 } from "react-icons/fi";
 
@@ -49,6 +49,7 @@ const secciones = [
     titulo: "Promoción",
     items: [
       { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" }
+      { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" }
     ]
   },
   {
