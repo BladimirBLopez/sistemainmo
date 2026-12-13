@@ -48,7 +48,7 @@ const secciones = [
   {
     titulo: "Promoción",
     items: [
-      { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" }
+      { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" },
       { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" }
     ]
   },
