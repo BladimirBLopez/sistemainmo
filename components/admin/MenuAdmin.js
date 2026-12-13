@@ -54,7 +54,8 @@ const secciones = [
   {
     titulo: "Equipo",
     items: [
-      { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" }
+      { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" },
+      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" }
     ]
   }
 ];
