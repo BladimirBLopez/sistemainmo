@@ -129,6 +129,164 @@
   }
   .tabla tbody tr:hover { @apply bg-slate-50/60; }
 
+
+  /* ── Tabs / Pestañas ── */
+  .tabs {
+    @apply flex gap-1 rounded-xl bg-slate-100 p-1;
+  }
+  .tab {
+    @apply flex-1 rounded-lg px-4 py-2 text-center text-sm font-medium text-slate-500 transition-all duration-150 cursor-pointer hover:text-slate-700;
+  }
+  .tab-active {
+    @apply tab bg-white text-slate-900 shadow-sm font-semibold;
+  }
+
+  /* ── Toggle / Switch ── */
+  .toggle {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-200 transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+  }
+  .toggle[aria-checked="true"], .toggle.active {
+    @apply bg-brand-600;
+  }
+  .toggle::after {
+    content: "";
+    @apply pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out translate-x-0;
+  }
+  .toggle[aria-checked="true"]::after, .toggle.active::after {
+    @apply translate-x-5;
+  }
+  .toggle:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* ── Modal / Dialog ── */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4;
+  }
+  .modal {
+    @apply relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-lift animate-entrada;
+  }
+  .modal-lg { @apply max-w-2xl; }
+  .modal-xl { @apply max-w-4xl; }
+  .modal-title {
+    @apply font-display text-lg font-bold text-slate-900;
+  }
+  .modal-footer {
+    @apply mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4;
+  }
+
+  /* ── Avatar ── */
+  .avatar {
+    @apply inline-flex items-center justify-center rounded-full bg-brand-100 text-brand-700 font-bold text-sm;
+  }
+  .avatar-sm { @apply h-8 w-8 text-xs; }
+  .avatar-md { @apply h-10 w-10 text-sm; }
+  .avatar-lg { @apply h-12 w-12 text-base; }
+
+  /* ── Progress Bar ── */
+  .progress {
+    @apply h-2 w-full overflow-hidden rounded-full bg-slate-100;
+  }
+  .progress-bar {
+    @apply h-full rounded-full bg-brand-600 transition-all duration-500 ease-out;
+  }
+  .progress-bar-ok { @apply bg-emerald-500; }
+  .progress-bar-warn { @apply bg-amber-500; }
+  .progress-bar-bad { @apply bg-red-500; }
+  .progress-bar-gold { @apply bg-gold-500; }
+
+  /* ── Skeleton Loader ── */
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-slate-200;
+  }
+  .skeleton-text { @apply h-4 w-3/4; }
+  .skeleton-title { @apply h-6 w-1/2; }
+  .skeleton-avatar { @apply h-10 w-10 rounded-full; }
+  .skeleton-card { @apply h-32 w-full rounded-2xl; }
+
+  /* ── Divider ── */
+  .divider {
+    @apply my-4 border-t border-slate-200;
+  }
+  .divider-label {
+    @apply relative my-6 border-t border-slate-200 text-center;
+  }
+  .divider-label span {
+    @apply relative -top-3 bg-white px-3 text-xs font-medium text-slate-400;
+  }
+
+  /* ── Tooltip ── */
+  .tooltip {
+    @apply relative cursor-help;
+  }
+  .tooltip::after {
+    content: attr(data-tip);
+    @apply invisible absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-150;
+  }
+  .tooltip:hover::after {
+    @apply visible opacity-100;
+  }
+
+  /* ── Chip / Tag ── */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600;
+  }
+  .chip-brand { @apply border-brand-200 bg-brand-50 text-brand-700; }
+  .chip-ok { @apply border-emerald-200 bg-emerald-50 text-emerald-700; }
+  .chip-warn { @apply border-amber-200 bg-amber-50 text-amber-700; }
+  .chip-bad { @apply border-red-200 bg-red-50 text-red-700; }
+
+  /* ── Alert / Notificación inline ── */
+  .alert {
+    @apply flex items-start gap-3 rounded-xl border p-4 text-sm;
+  }
+  .alert-info { @apply border-brand-200 bg-brand-50 text-brand-800; }
+  .alert-ok { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
+  .alert-warn { @apply border-amber-200 bg-amber-50 text-amber-800; }
+  .alert-bad { @apply border-red-200 bg-red-50 text-red-800; }
+
+  /* ── Dropdown Menu ── */
+  .dropdown {
+    @apply absolute right-0 z-50 mt-2 min-w-[12rem] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lift;
+  }
+  .dropdown-item {
+    @apply block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50;
+  }
+  .dropdown-item-danger {
+    @apply dropdown-item text-red-600 hover:bg-red-50;
+  }
+  .dropdown-divider {
+    @apply my-1 border-t border-slate-100;
+  }
+
+  /* ── Stat Card (mini KPI) ── */
+  .stat-card {
+    @apply rounded-2xl border border-slate-200/60 bg-white p-5 shadow-soft;
+  }
+  .stat-card-accent {
+    @apply border-l-4;
+  }
+
+  /* ── Search Input ── */
+  .input-search {
+    @apply input pl-10;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m13 13 4 4M8.5 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z'/%3e%3c/svg%3e");
+    background-position: left 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.125rem 1.125rem;
+  }
+
+  /* ── Form Group ── */
+  .form-group {
+    @apply space-y-1.5;
+  }
+  .form-row {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+  .form-error {
+    @apply text-xs text-red-500 mt-1;
+  }
+
   /* ── Animaciones ── */
   @media (prefers-reduced-motion: reduce) {
     .animate-entrada { animation: none; }
