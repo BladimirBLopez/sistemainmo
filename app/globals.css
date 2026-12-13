@@ -9,7 +9,7 @@
   body {
     margin: 0;
     min-height: 100vh;
-    @apply bg-slate-100 text-slate-800 antialiased;
+    @apply bg-slate-50 text-slate-800 antialiased;
   }
   h1, h2, h3 {
     @apply font-display tracking-tight;
@@ -20,35 +20,48 @@
 }
 
 @layer components {
+  /* ── Botones ── */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-700 text-white shadow-soft hover:bg-brand-800;
+    @apply btn bg-brand-700 text-white shadow-soft hover:bg-brand-800 hover:shadow-lift active:scale-[0.98];
   }
   .btn-gold {
-    @apply btn bg-gold-500 text-white hover:bg-gold-600;
+    @apply btn bg-gold-500 text-white hover:bg-gold-600 active:scale-[0.98];
   }
   .btn-ghost {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50;
+    @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300;
   }
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700;
+    @apply btn bg-red-600 text-white hover:bg-red-700 active:scale-[0.98];
   }
+  .btn-secondary {
+    @apply btn-ghost;
+  }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .btn-lg { @apply px-6 py-3 text-base; }
+
+  /* ── Cards ── */
   .card {
-    @apply rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft sm:p-6;
+    @apply rounded-2xl border border-slate-200/60 bg-white p-5 shadow-soft transition-shadow hover:shadow-lift sm:p-6;
   }
+
+  /* ── Inputs ── */
   .input {
-    @apply min-h-[2.75rem] w-full rounded-xl border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
+    @apply min-h-[2.75rem] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
   }
-  select.input {
+  .input-field {
+    @apply input;
+  }
+  select.input, select.input-field {
     @apply cursor-pointer appearance-none pr-10;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
     background-position: right 0.75rem center;
     background-repeat: no-repeat;
     background-size: 1.25rem 1.25rem;
   }
-  textarea.input {
+  textarea.input, textarea.input-field {
     @apply min-h-[6rem] resize-y;
   }
   input[type="date"].input,
@@ -56,9 +69,14 @@
   input[type="datetime-local"].input {
     @apply cursor-pointer;
   }
+  .input[aria-invalid="true"], .input-field[aria-invalid="true"] {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
+  }
   .label {
     @apply mb-1.5 block text-sm font-medium text-slate-700;
   }
+
+  /* ── Badges ── */
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
@@ -69,11 +87,10 @@
   .badge-bad { @apply badge bg-red-50 text-red-700; }
   .badge-neutral { @apply badge bg-slate-100 text-slate-600; }
 
-  .btn-sm { @apply px-3 py-1.5 text-xs; }
-  .btn-lg { @apply px-6 py-3 text-base; }
-
+  /* ── Tipografía ── */
   .num { font-variant-numeric: tabular-nums; }
 
+  /* ── Layout ── */
   .page-head {
     @apply flex flex-wrap items-center justify-between gap-3;
   }
@@ -85,6 +102,7 @@
     @apply font-display text-lg font-bold text-slate-900;
   }
 
+  /* ── KPIs ── */
   .kpi-label { @apply text-sm font-medium text-slate-500; }
   .kpi-valor {
     @apply mt-1.5 font-display text-2xl font-bold text-slate-900 sm:text-3xl;
@@ -92,17 +110,15 @@
   }
   .kpi-detalle { @apply mt-1 text-xs text-slate-400; }
 
+  /* ── Helpers ── */
   .help { @apply mt-1 text-xs text-slate-500; }
-  .input[aria-invalid="true"] {
-    @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
-  }
-
   .vacio {
     @apply rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400;
   }
 
+  /* ── Tablas ── */
   .tabla-wrap {
-    @apply overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-soft;
+    @apply overflow-x-auto rounded-2xl border border-slate-200/60 bg-white shadow-soft;
   }
   .tabla { @apply w-full text-sm; }
   .tabla th {
@@ -113,6 +129,7 @@
   }
   .tabla tbody tr:hover { @apply bg-slate-50/60; }
 
+  /* ── Animaciones ── */
   @media (prefers-reduced-motion: reduce) {
     .animate-entrada { animation: none; }
   }
