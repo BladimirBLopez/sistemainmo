@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar,
-  FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck
+  FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
 } from "react-icons/fi";
 
 const secciones = [
@@ -34,7 +34,8 @@ const secciones = [
   {
     titulo: "Finanzas",
     items: [
-      { nombre: "Historial financiero", Icono: FiDollarSign, href: "/admin/finanzas" }
+      { nombre: "Historial financiero", Icono: FiDollarSign, href: "/admin/finanzas" },
+      { nombre: "Inversionistas", Icono: FiTrendingUp, href: "/admin/inversionistas" }
     ]
   },
   {
