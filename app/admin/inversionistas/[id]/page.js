@@ -4,6 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import NuevaInversion from "@/components/admin/NuevaInversion";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,10 @@ export default async function InversionistaPage({ params }) {
     ORDER BY v.creado_en DESC
   `;
 
+  const proyectos = await sql`
+    SELECT id::text AS id, nombre FROM public.proyectos ORDER BY nombre
+  `;
+
   const datos = [
     ["Documento", inv.documento || "—"],
     ["Teléfono", inv.telefono || "—"],
@@ -74,6 +79,9 @@ export default async function InversionistaPage({ params }) {
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
           <h3 className="font-bold text-slate-900">Inversiones por proyecto</h3>
+          <div className="mt-3">
+            <NuevaInversion inversionistaId={String(id)} proyectos={proyectos} />
+          </div>
           {inversiones.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">Todavía no tiene inversiones registradas.</p>
           ) : (
