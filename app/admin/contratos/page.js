@@ -1,4 +1,4 @@
-import { dinero } from "@/lib/formato";
+import { dineroLabel as dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -8,8 +8,6 @@ import PanelShell from "@/components/admin/PanelShell";
 
 export const dynamic = "force-dynamic";
 
-  `${m === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const badges = {
   borrador: "badge-neutral", pendiente_firma: "badge-warn",
