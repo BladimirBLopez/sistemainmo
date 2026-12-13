@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -18,8 +19,6 @@ const colores = {
   terminado: "badge-brand",
   cancelado: "badge-bad"
 };
-const dinero = v => Number(v || 0).toLocaleString("es-BO",
-  { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default async function ProyectosPage() {
   const store = await cookies();

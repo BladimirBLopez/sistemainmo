@@ -1,3 +1,4 @@
+import { dineroLabel as dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -10,9 +11,6 @@ import BotonComprobante from "@/components/admin/BotonComprobante";
 
 export const dynamic = "force-dynamic";
 
-const dinero = (v, moneda) =>
-  `${moneda === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const badges = {
   activa: "badge-brand",

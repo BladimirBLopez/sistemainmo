@@ -1,3 +1,4 @@
+import { dineroLabel as dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -139,12 +140,7 @@ export default async function AdminPage() {
 
   const c = conteos[0];
 
-  const dinero = (v, moneda) =>
-    `${moneda === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`;
-
+  
   let cobradoMes = [];
   let porCobrar = [];
   let vencido = [];

@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -8,8 +9,6 @@ import NuevaInversion from "@/components/admin/NuevaInversion";
 
 export const dynamic = "force-dynamic";
 
-const dinero = v => Number(v || 0).toLocaleString("es-BO",
-  { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const tipos = { participacion: "Participación", prestamo: "Préstamo", terreno: "Terreno" };
 const estados = { vigente: "Vigente", liquidada: "Liquidada", anulada: "Anulada" };
 const colores = { vigente: "badge-ok", liquidada: "badge-brand", anulada: "badge-bad" };

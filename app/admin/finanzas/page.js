@@ -1,3 +1,4 @@
+import { dineroLabel as dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -48,11 +49,6 @@ const ESTADOS = {
   perdido: "Perdido"
 };
 
-const dinero = (v, moneda) =>
-  `${moneda === "USD" ? "$us" : "Bs"} ${Number(v || 0).toLocaleString("es-BO", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}`;
 
 const fecha = v => v ? String(v).slice(0, 10).split("-").reverse().join("/") : "—";
 

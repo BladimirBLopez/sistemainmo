@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -8,8 +9,6 @@ import EtapasProyecto from "@/components/admin/EtapasProyecto";
 
 export const dynamic = "force-dynamic";
 
-const dinero = v => Number(v || 0).toLocaleString("es-BO",
-  { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default async function ProyectoPage({ params }) {
   const store = await cookies();
