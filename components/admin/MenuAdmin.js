@@ -35,7 +35,8 @@ const secciones = [
     titulo: "Finanzas",
     items: [
       { nombre: "Historial financiero", Icono: FiDollarSign, href: "/admin/finanzas" },
-      { nombre: "Inversionistas", Icono: FiTrendingUp, href: "/admin/inversionistas" }
+      { nombre: "Inversionistas", Icono: FiTrendingUp, href: "/admin/inversionistas" },
+      { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" }
     ]
   },
   {
@@ -48,16 +49,13 @@ const secciones = [
   {
     titulo: "Promoción",
     items: [
-      { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" },
-      { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" },
-      { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" }
+      { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" }
     ]
   },
   {
     titulo: "Equipo",
     items: [
       { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" },
-      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" },
       { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" }
     ]
   }
