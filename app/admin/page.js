@@ -80,7 +80,7 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const [conteos, leadsRecientes, proximas] = await Promise.all([
+  const [conteos, leadsRecientes, proximas, ventasMes, conversionLeads, topVistas] = await Promise.all([
     sql`
       SELECT
         (SELECT COUNT(*)::int FROM public.propiedades) AS propiedades,
@@ -107,6 +107,32 @@ export default async function AdminPage() {
       JOIN public.leads l ON l.id = la.lead_id
       WHERE la.estado = 'pendiente' AND la.programado_en >= NOW()
       ORDER BY la.programado_en ASC
+      LIMIT 5
+    `,
+    sql`
+      SELECT v.moneda,
+        COUNT(*)::int AS cantidad,
+        SUM(v.precio_total)::text AS total
+      FROM public.ventas v
+      WHERE v.estado IN ('activa','completada')
+        AND v.fecha_venta >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
+      GROUP BY v.moneda ORDER BY v.moneda
+    `,
+    sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE estado = 'ganado')::int AS ganados,
+        COUNT(*) FILTER (WHERE estado = 'perdido')::int AS perdidos
+      FROM public.leads
+      WHERE creado_en >= NOW() - INTERVAL '30 days'
+    `,
+    sql`
+      SELECT p.id, p.titulo, p.tipo,
+        COUNT(*)::int AS vistas
+      FROM public.propiedad_vistas pv
+      JOIN public.propiedades p ON p.id = pv.propiedad_id
+      GROUP BY p.id, p.titulo, p.tipo
+      ORDER BY vistas DESC
       LIMIT 5
     `
   ]);
@@ -332,6 +358,74 @@ export default async function AdminPage() {
                       <span className="badge-gold whitespace-nowrap">
                         {fecha(a.programado_en)}
                       </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          <section className="card">
+            <h3 className="section-title">Ventas este mes</h3>
+            {ventasMes.length === 0 ? (
+              <Vacio texto="Sin ventas este mes." />
+            ) : (
+              <div className="mt-3 space-y-3">
+                {ventasMes.map((v) => (
+                  <div key={v.moneda} className="flex items-center justify-between rounded-xl bg-emerald-50 p-4">
+                    <div>
+                      <p className="text-xs text-emerald-600">{v.cantidad} venta{v.cantidad !== 1 ? "s" : ""}</p>
+                      <p className="mt-1 font-display text-xl font-bold text-emerald-700">{dinero(v.total, v.moneda)}</p>
+                    </div>
+                    <FiDollarSign className="text-emerald-400" size={28} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="card">
+            <h3 className="section-title">Conversión de leads</h3>
+            <p className="mt-1 text-xs text-slate-400">Últimos 30 días</p>
+            {conversionLeads[0]?.total === 0 ? (
+              <Vacio texto="Sin leads en los últimos 30 días." />
+            ) : (
+              <div className="mt-3 space-y-3">
+                <div className="flex items-center justify-between rounded-xl bg-brand-50 p-4">
+                  <span className="text-sm text-slate-600">Total leads</span>
+                  <span className="font-display text-xl font-bold text-slate-900">{conversionLeads[0]?.total || 0}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-emerald-50 p-4">
+                  <span className="text-sm text-emerald-700">Ganados</span>
+                  <span className="font-display text-xl font-bold text-emerald-700">{conversionLeads[0]?.ganados || 0}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-red-50 p-4">
+                  <span className="text-sm text-red-600">Perdidos</span>
+                  <span className="font-display text-xl font-bold text-red-600">{conversionLeads[0]?.perdidos || 0}</span>
+                </div>
+                <p className="text-center text-sm font-semibold text-brand-700">
+                  Tasa: {conversionLeads[0]?.total > 0 ? Math.round((conversionLeads[0].ganados / conversionLeads[0].total) * 100) : 0}%
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section className="card">
+            <h3 className="section-title">Más vistas</h3>
+            {topVistas.length === 0 ? (
+              <Vacio texto="Sin vistas registradas." />
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100">
+                {topVistas.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/admin/propiedades/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-800">{p.titulo}</p>
+                        <p className="text-xs text-slate-400">{p.tipo}</p>
+                      </div>
+                      <span className="badge-brand whitespace-nowrap">{p.vistas} vista{p.vistas !== 1 ? "s" : ""}</span>
                     </Link>
                   </li>
                 ))}
