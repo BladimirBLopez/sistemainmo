@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import PanelShell from "@/components/admin/PanelShell";
-import { FiDownload, FiFileText } from "react-icons/fi";
+import { FiDownload, FiShoppingBag, FiCreditCard, FiTruck } from "react-icons/fi";
 import { toast } from "sonner";
 
 const reportes = [
-  { tipo: "ventas", titulo: "Ventas", desc: "Todas las ventas con cliente, agente, comisión y totales por moneda.", color: "bg-emerald-50 text-emerald-700" },
-  { tipo: "cobranza", titulo: "Cobranza", desc: "Pagos recibidos con método, estado y totales verificados.", color: "bg-blue-50 text-blue-700" },
-  { tipo: "gastos", titulo: "Gastos de obra", desc: "Gastos por proyecto, categoría, proveedor y totales.", color: "bg-red-50 text-red-700" }
+  { tipo: "ventas", titulo: "Reporte de Ventas", desc: "Todas las ventas con cliente, agente, comisión y totales por moneda.", Icono: FiShoppingBag, color: "bg-emerald-50 text-emerald-600", borde: "border-emerald-400" },
+  { tipo: "cobranza", titulo: "Reporte de Cobranza", desc: "Pagos recibidos con método de pago, estado de verificación y totales.", Icono: FiCreditCard, color: "bg-blue-50 text-blue-600", borde: "border-blue-400" },
+  { tipo: "gastos", titulo: "Reporte de Gastos", desc: "Gastos de obra por proyecto, categoría, proveedor con totales.", Icono: FiTruck, color: "bg-red-50 text-red-600", borde: "border-red-400" }
 ];
 
 export default function ReportesPage() {
@@ -34,20 +34,22 @@ export default function ReportesPage() {
 
   return (
     <PanelShell>
-      <div className="mx-auto max-w-3xl space-y-6">
-        <h2 className="text-2xl font-black text-slate-900">Reportes</h2>
-        <p className="text-sm text-slate-500">Descarga reportes en PDF con los datos actualizados del sistema.</p>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div>
+          <h2 className="page-title">Reportes</h2>
+          <p className="page-sub">Descarga reportes en PDF con datos actualizados del sistema.</p>
+        </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3">
           {reportes.map(r => (
-            <div key={r.tipo} className="flex flex-col rounded-2xl bg-white p-5 shadow-sm">
-              <div className={"mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl " + r.color}>
-                <FiFileText size={20} />
+            <div key={r.tipo} className={"card border-l-4 " + r.borde + " flex flex-col"}>
+              <div className={"mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl " + r.color}>
+                <r.Icono size={22} />
               </div>
-              <h3 className="font-semibold text-slate-900">{r.titulo}</h3>
-              <p className="mt-1 flex-1 text-xs text-slate-400">{r.desc}</p>
+              <h3 className="font-display font-semibold text-slate-900">{r.titulo}</h3>
+              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-500">{r.desc}</p>
               <button
-                className="btn-primary mt-4 flex items-center justify-center gap-2 text-sm"
+                className="btn-primary mt-5 w-full"
                 disabled={descargando === r.tipo}
                 onClick={() => descargar(r.tipo)}
               >
