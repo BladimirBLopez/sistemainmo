@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar, FiFileText,
-  FiFileText, FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
+  FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
 } from "react-icons/fi";
 
 const secciones = [
