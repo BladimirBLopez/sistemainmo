@@ -5,6 +5,7 @@ import Link from "next/link";
 import GaleriaPublica from "@/components/GaleriaPublica";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
+import SimuladorCuotas from "@/components/SimuladorCuotas";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
@@ -248,6 +249,15 @@ export default async function PropiedadPublica({ params }) {
                 </a>
               )}
             </div>
+
+            {propiedad.tipo_operacion === "venta" && propiedad.precio && (
+              <SimuladorCuotas
+                precio={propiedad.precio}
+                moneda={propiedad.moneda}
+                propiedadId={String(propiedad.id)}
+                titulo={propiedad.titulo}
+              />
+            )}
 
             <Link
               href="/"
