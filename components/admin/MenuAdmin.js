@@ -49,6 +49,7 @@ const secciones = [
     titulo: "Promoción",
     items: [
       { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" },
+      { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" },
       { nombre: "Reportes", Icono: FiFileText, href: "/admin/reportes" }
     ]
   },
@@ -56,6 +57,7 @@ const secciones = [
     titulo: "Equipo",
     items: [
       { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" },
+      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" },
       { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" }
     ]
   }
