@@ -1,49 +1,65 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FiTrendingUp, FiFileText, FiPhone } from "react-icons/fi";
 import { toast } from "sonner";
 
 export default function InversionistaLoginPage() {
   const router = useRouter();
-  const [doc, setDoc] = useState("");
-  const [tel, setTel] = useState("");
+  const [f, setF] = useState({ documento: "", telefono: "" });
   const [busy, setBusy] = useState(false);
+  const set = (k, v) => setF(prev => ({ ...prev, [k]: v }));
 
   const entrar = async (e) => {
     e.preventDefault();
-    if (!doc.trim() || !tel.trim()) return toast.error("Ingrese documento y teléfono");
+    if (!f.documento || !f.telefono) return toast.error("Completa ambos campos");
     setBusy(true);
-    const r = await fetch("/api/inversionista/login", {
+    const res = await fetch("/api/inversionista/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ documento: doc.trim(), telefono: tel.trim() })
+      body: JSON.stringify(f)
     });
-    const data = await r.json();
     setBusy(false);
-    if (!r.ok) return toast.error(data.error || "Error al ingresar");
-    toast.success("Bienvenido, " + data.nombre);
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      return toast.error(d.error || "Datos incorrectos");
+    }
     router.push("/inversionista");
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-900 to-brand-800 p-4">
-      <form onSubmit={entrar} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
-        <h1 className="text-center font-display text-2xl font-black text-slate-900">Portal del inversionista</h1>
-        <p className="mt-2 text-center text-sm text-slate-500">Ingrese con su documento y teléfono registrado</p>
-        <div className="mt-6 space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Número de documento</label>
-            <input className="input-field" placeholder="Ej: 12345678" value={doc} onChange={e => setDoc(e.target.value)} />
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-gold-50/30 p-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-500 shadow-lg shadow-gold-500/25">
+            <FiTrendingUp size={24} className="text-white" />
           </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Teléfono</label>
-            <input className="input-field" type="tel" placeholder="Ej: 70012345" value={tel} onChange={e => setTel(e.target.value)} />
-          </div>
-          <button type="submit" disabled={busy} className="btn-primary w-full">
-            {busy ? "Ingresando..." : "Ingresar"}
-          </button>
+          <h1 className="font-display text-2xl font-bold text-slate-900">Portal del Inversionista</h1>
+          <p className="mt-2 text-sm text-slate-500">Revisa tus inversiones, aportes y rendimientos</p>
         </div>
-      </form>
+        <form onSubmit={entrar} className="card space-y-4">
+          <div>
+            <label className="label">Documento de identidad</label>
+            <div className="relative">
+              <FiFileText className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input className="input pl-10" placeholder="CI o Pasaporte" value={f.documento} onChange={e => set("documento", e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <label className="label">Teléfono</label>
+            <div className="relative">
+              <FiPhone className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input className="input pl-10" placeholder="70012345" value={f.telefono} onChange={e => set("telefono", e.target.value)} />
+            </div>
+          </div>
+          <button className="btn-gold w-full" disabled={busy}>
+            {busy ? "Verificando..." : "Ingresar"}
+          </button>
+        </form>
+        <p className="mt-6 text-center text-xs text-slate-400">
+          Si no tienes acceso, contacta a la administración.
+        </p>
+      </div>
     </div>
   );
 }
