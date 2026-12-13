@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
+const AGENTE_COOKIE_NAME = "sistemainmo_agente_session";
 import { jwtVerify } from "jose";
 
 function secretKey() {
