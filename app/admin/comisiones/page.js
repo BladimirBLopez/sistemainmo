@@ -1,9 +1,9 @@
 "use client";
+import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import PanelShell from "@/components/admin/PanelShell";
 import { FiChevronDown, FiChevronUp, FiDollarSign } from "react-icons/fi";
 
-const dinero = (v, m) => Number(v||0).toLocaleString("es-BO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " " + m;
 
 export default function ComisionesPage() {
   const [data, setData] = useState([]);

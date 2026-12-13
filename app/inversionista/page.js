@@ -1,9 +1,9 @@
 "use client";
+import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { FiTrendingUp, FiDollarSign, FiArrowUpRight, FiArrowDownLeft, FiLogOut, FiPieChart } from "react-icons/fi";
 
-const dinero = (v, m) => Number(v||0).toLocaleString("es-BO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " " + (m||"BOB");
 const movTipo = { aporte:"Aporte", ganancia:"Ganancia", devolucion:"Devolución", retiro:"Retiro" };
 const movIcon = (t) => {
   if (t === "aporte") return <FiArrowUpRight size={14} className="text-brand-500" />;

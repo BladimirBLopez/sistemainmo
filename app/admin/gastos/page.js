@@ -1,4 +1,5 @@
 "use client";
+import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import PanelShell from "@/components/admin/PanelShell";
 import { FiPlus, FiTrash2, FiSearch } from "react-icons/fi";
@@ -7,7 +8,6 @@ import { toast } from "sonner";
 const categorias = ["materiales","mano_de_obra","subcontrato","equipo","permisos","otros"];
 const catLabel = c => ({ materiales:"Materiales", mano_de_obra:"Mano de obra", subcontrato:"Subcontrato", equipo:"Equipo", permisos:"Permisos", otros:"Otros" }[c] || c);
 const catBadge = c => ({ materiales:"badge-brand", mano_de_obra:"badge-gold", subcontrato:"badge-warn", equipo:"badge-neutral", permisos:"badge-ok", otros:"badge-neutral" }[c] || "badge-neutral");
-const dinero = (v, m) => Number(v||0).toLocaleString("es-BO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " " + m;
 
 function Modal({ proyectos, proveedores, etapas, onClose, onSaved }) {
   const [f, setF] = useState({ proyecto_id:"", etapa_id:"", proveedor_id:"", fecha: new Date().toISOString().slice(0,10), categoria:"materiales", concepto:"", monto:"", moneda:"BOB" });

@@ -1,9 +1,9 @@
 "use client";
+import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { FiHome, FiCreditCard, FiCalendar, FiLogOut, FiCheck, FiClock, FiAlertCircle } from "react-icons/fi";
 
-const dinero = (v, m) => Number(v||0).toLocaleString("es-BO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " " + (m||"BOB");
 const estadoBadge = (e) => {
   if (e === "pagado" || e === "verificado") return "badge-ok";
   if (e === "pendiente" || e === "pendiente_verificacion") return "badge-warn";
