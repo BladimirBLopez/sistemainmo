@@ -7,6 +7,60 @@ import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  if (!/^[1-9]\d*$/.test(id)) return {};
+
+  const [p] = await sql`
+    SELECT titulo, tipo, descripcion,
+      departamento, ciudad, zona,
+      tipo_operacion, precio::text AS precio, moneda,
+      dormitorios, banos,
+      (SELECT i.secure_url FROM public.propiedad_imagenes i
+       WHERE i.propiedad_id = propiedades.id
+       ORDER BY i.es_portada DESC, i.orden, i.id LIMIT 1) AS imagen
+    FROM public.propiedades
+    WHERE id = ${id}
+      AND estado_publicacion = 'publicada'
+      AND estado_comercial = 'disponible'
+    LIMIT 1
+  `;
+
+  if (!p) return {};
+
+  const ubicacion = [p.zona, p.ciudad, p.departamento].filter(Boolean).join(", ");
+  const precioTxt = p.precio
+    ? `${p.moneda === "BOB" ? "Bs" : "USD"} ${Number(p.precio).toLocaleString("es-BO")}`
+    : "Consultar";
+  const op = p.tipo_operacion === "venta" ? "Venta"
+    : p.tipo_operacion === "alquiler" ? "Alquiler" : "Anticrético";
+  const titulo = `${p.titulo} | ${op} ${precioTxt}`;
+  const desc = [
+    `${p.tipo} en ${op.toLowerCase()}`,
+    ubicacion ? `en ${ubicacion}` : "",
+    p.dormitorios ? `${p.dormitorios} dorm.` : "",
+    p.banos ? `${p.banos} baños` : "",
+    precioTxt
+  ].filter(Boolean).join(" · ");
+
+  return {
+    title: titulo,
+    description: p.descripcion?.slice(0, 160) || desc,
+    openGraph: {
+      title: titulo,
+      description: desc,
+      type: "website",
+      ...(p.imagen ? { images: [{ url: p.imagen, width: 1200, height: 630 }] } : {})
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titulo,
+      description: desc,
+      ...(p.imagen ? { images: [p.imagen] } : {})
+    }
+  };
+}
+
 
 function formatoPrecio(precio, moneda) {
   if (precio == null) return "Consultar precio";
