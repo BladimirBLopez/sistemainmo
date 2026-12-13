@@ -316,7 +316,7 @@ export default async function Home({ searchParams }) {
             <Link href="/inversionista/login" className="rounded-xl bg-amber-500 px-8 py-3 text-sm font-bold text-slate-900 transition hover:bg-amber-400">
               Acceder como inversionista
             </Link>
-            <a href="https://wa.me/59178XXXXXXX" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-600 px-8 py-3 text-sm font-semibold text-slate-300 transition hover:border-amber-500 hover:text-amber-400">
+            <a href="https://wa.me/59169356292" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-600 px-8 py-3 text-sm font-semibold text-slate-300 transition hover:border-amber-500 hover:text-amber-400">
               Solicitar información
             </a>
           </div>
