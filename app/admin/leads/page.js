@@ -102,9 +102,9 @@ export default async function LeadsPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-sm">
+        <section className="flex flex-wrap items-center justify-between gap-4 card">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Gestión de Leads</h2>
+            <h2 className="page-title">Gestión de Leads</h2>
             <p className="mt-2 text-sm text-slate-500">
               Captación, clasificación y seguimiento de oportunidades comerciales.
             </p>
@@ -122,14 +122,14 @@ export default async function LeadsPage({ searchParams }) {
             ["En negociación", datos.negociacion],
             ["Seguimientos vencidos", datos.pendientes]
           ].map(([titulo, cantidad]) => (
-            <article key={titulo} className="rounded-2xl bg-white p-5 shadow-sm">
+            <article key={titulo} className="card">
               <p className="text-sm text-slate-500">{titulo}</p>
               <p className="mt-2 text-3xl font-bold text-slate-900">{cantidad}</p>
             </article>
           ))}
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <h3 className="mb-4 font-bold text-slate-900">Buscar y filtrar prospectos</h3>
 
           <form method="GET" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -156,25 +156,25 @@ export default async function LeadsPage({ searchParams }) {
               ))}
             </select>
 
-            <button className="rounded-xl bg-slate-900 p-3 text-sm font-semibold text-white">
+            <button className="btn-primary">
               Aplicar filtros
             </button>
 
             <Link href="/admin/leads"
-              className="rounded-xl border p-3 text-center text-sm font-semibold text-slate-700">
+              className="btn-ghost">
               Limpiar
             </Link>
           </form>
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-bold text-slate-900">Oportunidades comerciales</h3>
             <span className="text-sm text-slate-500">{leads.length} resultados</span>
           </div>
 
           {leads.length === 0 ? (
-            <div className="rounded-xl bg-slate-50 p-8 text-center">
+            <div className="vacio">
               <p className="font-semibold text-slate-700">No hay prospectos registrados.</p>
               <p className="mt-2 text-sm text-slate-500">
                 Registra un prospecto para comenzar la gestión comercial.

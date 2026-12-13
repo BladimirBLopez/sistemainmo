@@ -182,7 +182,7 @@ export default async function CampanaPage({ params }) {
           </Link>
         </div>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <h3 className="mb-4 font-bold text-slate-900">
             Información de campaña
           </h3>
@@ -241,7 +241,7 @@ export default async function CampanaPage({ params }) {
         <section className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <article className="card">
               <p className="text-sm text-slate-500">Presupuesto planificado</p>
               <p className="mt-3 text-2xl font-black text-slate-900">
                 {simboloMoneda(campana.moneda)}
@@ -249,7 +249,7 @@ export default async function CampanaPage({ params }) {
               </p>
             </article>
 
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <article className="card">
               <p className="text-sm text-slate-500">Gastos ejecutados</p>
               <p className="mt-3 text-2xl font-black text-brand-700">
                 {simboloMoneda(campana.moneda)}
@@ -257,7 +257,7 @@ export default async function CampanaPage({ params }) {
               </p>
             </article>
 
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <article className="card">
               <p className="text-sm text-slate-500">Saldo disponible</p>
               <p className={`mt-3 text-2xl font-black ${
                 saldo < 0 ? "text-red-600" : "text-emerald-700"
@@ -267,7 +267,7 @@ export default async function CampanaPage({ params }) {
               </p>
             </article>
 
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <article className="card">
               <p className="text-sm text-slate-500">Ejecución presupuestaria</p>
               <p className="mt-3 text-2xl font-black text-slate-900">
                 {porcentaje === null
@@ -314,7 +314,7 @@ export default async function CampanaPage({ params }) {
           )}
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold text-slate-900">
@@ -350,7 +350,7 @@ export default async function CampanaPage({ params }) {
           </div>
 
           {gastos.length === 0 ? (
-            <div className="mt-5 rounded-xl bg-slate-50 p-8 text-center">
+            <div className="mt-5 vacio">
               <p className="font-semibold text-slate-700">
                 Todavía no hay gastos registrados.
               </p>
@@ -404,7 +404,7 @@ export default async function CampanaPage({ params }) {
         </section>
 
         <section className="grid gap-6 lg:grid-cols-5">
-          <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2">
+          <div className="card lg:col-span-2">
             <h3 className="mb-2 text-lg font-bold text-slate-900">
               Registrar rendimiento
             </h3>
@@ -417,7 +417,7 @@ export default async function CampanaPage({ params }) {
             />
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="card lg:col-span-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-slate-900">
                 Historial de rendimiento
@@ -452,7 +452,7 @@ export default async function CampanaPage({ params }) {
             </p>
 
             {metricas.length === 0 ? (
-              <div className="mt-5 rounded-xl bg-slate-50 p-8 text-center">
+              <div className="mt-5 vacio">
                 <p className="font-semibold text-slate-700">
                   Todavía no hay reportes de rendimiento.
                 </p>
@@ -496,7 +496,7 @@ export default async function CampanaPage({ params }) {
         </section>
         <section className="grid gap-6 lg:grid-cols-5">
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2">
+          <div className="card lg:col-span-2">
             <h3 className="mb-5 text-lg font-bold text-slate-900">
               Agregar canal
             </h3>
@@ -504,7 +504,7 @@ export default async function CampanaPage({ params }) {
             <FormularioCanal campanaId={String(campana.id)} />
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="card lg:col-span-3">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-bold text-slate-900">
                 Canales vinculados
@@ -516,7 +516,7 @@ export default async function CampanaPage({ params }) {
             </div>
 
             {canales.length === 0 ? (
-              <div className="mt-5 rounded-xl bg-slate-50 p-8 text-center">
+              <div className="mt-5 vacio">
                 <p className="font-semibold text-slate-700">
                   Todavía no hay canales.
                 </p>

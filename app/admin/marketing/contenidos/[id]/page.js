@@ -82,7 +82,7 @@ export default async function EditarContenidoPage({ params }) {
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-6">
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <Link
             href="/admin/marketing/contenidos"
             className="text-sm font-semibold text-brand-600"
@@ -99,7 +99,7 @@ export default async function EditarContenidoPage({ params }) {
           </p>
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <FormularioContenido
             campanas={campanas}
             contenido={contenido}

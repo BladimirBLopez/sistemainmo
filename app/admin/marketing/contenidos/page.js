@@ -116,7 +116,7 @@ export default async function ContenidosPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <Link
             href="/admin/marketing"
             className="text-sm font-semibold text-brand-600"
@@ -144,7 +144,7 @@ export default async function ContenidosPage({ searchParams }) {
             ["Programados", programados],
             ["Publicados", publicados]
           ].map(([nombre, valor]) => (
-            <article key={nombre} className="rounded-2xl bg-white p-5 shadow-sm">
+            <article key={nombre} className="card">
               <p className="text-sm text-slate-500">{nombre}</p>
               <p className="mt-3 text-3xl font-black text-slate-900">
                 {valor}
@@ -155,7 +155,7 @@ export default async function ContenidosPage({ searchParams }) {
 
         <section className="grid gap-6 lg:grid-cols-5">
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2">
+          <div className="card lg:col-span-2">
             <h3 className="mb-5 text-lg font-bold text-slate-900">
               Nueva publicación
             </h3>
@@ -163,7 +163,7 @@ export default async function ContenidosPage({ searchParams }) {
             <FormularioContenido campanas={campanas} />
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="card lg:col-span-3">
             <h3 className="mb-5 text-lg font-bold text-slate-900">
               Publicaciones registradas
             </h3>
@@ -198,7 +198,7 @@ export default async function ContenidosPage({ searchParams }) {
                 ))}
               </select>
 
-              <button className="rounded-xl bg-slate-900 p-3 text-sm font-semibold text-white">
+              <button className="btn-primary">
                 Filtrar publicaciones
               </button>
 
@@ -215,7 +215,7 @@ export default async function ContenidosPage({ searchParams }) {
             </p>
 
             {contenidos.length === 0 ? (
-              <div className="rounded-xl bg-slate-50 p-8 text-center">
+              <div className="vacio">
                 <p className="font-semibold text-slate-700">
                   {totalPublicaciones === 0 ? "Todavía no hay publicaciones." : "No hay publicaciones que coincidan con los filtros."}
                 </p>

@@ -72,7 +72,7 @@ export default async function ReciboPage({ params }) {
       )}
 
       {r && r.estado === "registrado" && (
-        <section className="rounded-2xl bg-white p-6 shadow-sm print:rounded-none print:shadow-none">
+        <section className="card print:rounded-none print:shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-4">
             <div>
               <h1 className="text-xl font-bold text-slate-900">Bolivia Market</h1>

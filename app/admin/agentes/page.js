@@ -40,9 +40,9 @@ export default async function AgentesPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-sm">
+        <section className="flex flex-wrap items-center justify-between gap-4 card">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Agentes</h2>
+            <h2 className="page-title">Agentes</h2>
             <p className="mt-2 text-sm text-slate-500">
               Administra las cuentas y los recursos asignados a tus agentes.
             </p>
@@ -62,14 +62,14 @@ export default async function AgentesPage() {
             ["Agentes activos", agentes.filter(a => a.estado === "activo").length],
             ["Agentes inactivos", agentes.filter(a => a.estado === "inactivo").length]
           ].map(([titulo, cantidad]) => (
-            <article key={titulo} className="rounded-2xl bg-white p-5 shadow-sm">
+            <article key={titulo} className="card">
               <p className="text-sm text-slate-500">{titulo}</p>
               <p className="mt-2 text-3xl font-bold text-slate-900">{cantidad}</p>
             </article>
           ))}
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-bold text-slate-900">Registro de agentes</h3>
             <span className="text-sm text-slate-500">
@@ -78,7 +78,7 @@ export default async function AgentesPage() {
           </div>
 
           {agentes.length === 0 ? (
-            <div className="rounded-xl bg-slate-50 p-8 text-center">
+            <div className="vacio">
               <p className="font-semibold text-slate-700">
                 Todavía no hay agentes registrados.
               </p>

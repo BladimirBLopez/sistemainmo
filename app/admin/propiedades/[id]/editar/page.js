@@ -88,7 +88,7 @@ export default async function EditarPropiedadPage({ params }) {
 
         <FormularioPropiedad propiedad={inicial} proyectos={proyectos} />
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <FotosPorAmbiente propiedadId={String(id)} fotos={fotos} tipo={propiedad.tipo} modo="admin" />
         </section>
       </div>

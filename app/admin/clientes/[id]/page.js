@@ -73,7 +73,7 @@ export default async function DetalleCliente({ params }) {
           </Link>
         </div>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <h2 className="text-2xl font-bold text-slate-900">
             {cliente.nombre_completo}
           </h2>
@@ -142,7 +142,7 @@ export default async function DetalleCliente({ params }) {
           )}
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <h3 className="text-lg font-bold text-slate-900">
             Propiedades relacionadas
           </h3>
@@ -172,7 +172,7 @@ export default async function DetalleCliente({ params }) {
           )}
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <h3 className="text-lg font-bold text-slate-900">
             Preferencias de búsqueda
           </h3>

@@ -51,7 +51,7 @@ export default async function ProyectoPage({ params }) {
       <div className="mx-auto max-w-5xl space-y-6">
         <Link href="/admin/proyectos" className="text-sm font-semibold text-brand-600">← Volver a proyectos</Link>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-2xl font-black text-slate-900">{proyecto.nombre}</h2>
@@ -79,13 +79,13 @@ export default async function ProyectoPage({ params }) {
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2">
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
+          <article className="card">
             <p className="text-sm text-slate-500">Presupuesto</p>
             <p className="mt-2 text-2xl font-black text-slate-900">
               {proyecto.moneda === "BOB" ? "Bs " : "USD "}{dinero(proyecto.presupuesto)}
             </p>
           </article>
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
+          <article className="card">
             <p className="text-sm text-slate-500">Gastado en obra</p>
             {gastos.length === 0 ? (
               <p className="mt-2 text-2xl font-black text-slate-900">0,00</p>
@@ -99,7 +99,7 @@ export default async function ProyectoPage({ params }) {
 
         <EtapasProyecto proyectoId={String(id)} etapas={etapas} modo={proyecto.avance_modo} />
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <h3 className="font-bold text-slate-900">Unidades del proyecto</h3>
           {unidades.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">

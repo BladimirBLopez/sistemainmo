@@ -58,7 +58,7 @@ export default async function InversionistaPage({ params }) {
       <div className="mx-auto max-w-5xl space-y-6">
         <Link href="/admin/inversionistas" className="text-sm font-semibold text-brand-600">← Volver a inversionistas</Link>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-2xl font-black text-slate-900">{inv.nombre}</h2>
@@ -76,7 +76,7 @@ export default async function InversionistaPage({ params }) {
           {inv.notas && <p className="mt-4 text-sm text-slate-500">{inv.notas}</p>}
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <h3 className="font-bold text-slate-900">Inversiones por proyecto</h3>
           <div className="mt-3">
             <NuevaInversion inversionistaId={String(id)} proyectos={proyectos} />

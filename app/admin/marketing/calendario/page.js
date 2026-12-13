@@ -168,7 +168,7 @@ export default async function CalendarioPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="card">
           <Link
             href="/admin/marketing"
             className="text-sm font-semibold text-brand-600"
@@ -201,7 +201,7 @@ export default async function CalendarioPage({ searchParams }) {
         </section>
 
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
+          <article className="card">
             <p className="text-sm text-slate-500">
               Contenidos del mes
             </p>
@@ -210,7 +210,7 @@ export default async function CalendarioPage({ searchParams }) {
             </p>
           </article>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
+          <article className="card">
             <p className="text-sm text-slate-500">
               Programados
             </p>
@@ -219,7 +219,7 @@ export default async function CalendarioPage({ searchParams }) {
             </p>
           </article>
 
-          <article className="col-span-2 rounded-2xl bg-white p-5 shadow-sm sm:col-span-1">
+          <article className="col-span-2 card sm:col-span-1">
             <p className="text-sm text-slate-500">
               Publicados
             </p>
@@ -229,7 +229,7 @@ export default async function CalendarioPage({ searchParams }) {
           </article>
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
 
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
@@ -354,7 +354,7 @@ export default async function CalendarioPage({ searchParams }) {
 
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-bold text-slate-900">
