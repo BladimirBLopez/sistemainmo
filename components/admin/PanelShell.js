@@ -19,7 +19,12 @@ const TITULOS = {
   cobranza: "Cobranza",
   finanzas: "Finanzas",
   proyectos: "Proyectos",
-  contratos: "Minutas y contratos"
+  contratos: "Minutas y contratos",
+  inversionistas: "Inversionistas",
+  gastos: "Gastos de obra",
+  proveedores: "Proveedores",
+  comisiones: "Comisiones",
+  reportes: "Reportes"
 };
 
 function tituloDe(pathname) {
