@@ -84,19 +84,19 @@ export default function ClientePortal() {
                 <FiHome size={20} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-display font-semibold text-slate-900">{v.propiedad_titulo || "Propiedad"}</p>
-                <p className="text-xs text-slate-400">{v.proyecto_nombre || ""} · {v.moneda} {dinero(v.precio_venta, v.moneda)}</p>
+                <p className="font-display font-semibold text-slate-900">{v.propiedad || "Propiedad"}</p>
+                <p className="text-xs text-slate-400">{v.proyecto || ""} · {v.moneda} {dinero(v.precio, v.moneda)}</p>
               </div>
               <span className={estadoBadge(v.estado)}>{v.estado}</span>
             </div>
-            {v.avance_porcentaje != null && (
+            {v.avance_proyecto != null && (
               <div className="mt-4">
                 <div className="flex justify-between text-xs text-slate-500 mb-1.5">
                   <span>Avance del proyecto</span>
-                  <span className="font-semibold num">{v.avance_porcentaje}%</span>
+                  <span className="font-semibold num">{v.avance_proyecto}%</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-brand-500 transition-all duration-500" style={{ width: v.avance_porcentaje + "%" }} />
+                  <div className="h-full rounded-full bg-brand-500 transition-all duration-500" style={{ width: v.avance_proyecto + "%" }} />
                 </div>
               </div>
             )}
@@ -120,7 +120,7 @@ export default function ClientePortal() {
                     {estadoIcon(c.estado)}
                     <div>
                       <p className="text-sm font-medium text-slate-800">Cuota #{c.numero || c.id}</p>
-                      <p className="text-xs text-slate-400">{c.fecha_vencimiento?.slice(0,10) || "—"}</p>
+                      <p className="text-xs text-slate-400">{c.vence?.slice(0,10) || "—"}</p>
                     </div>
                   </div>
                   <div className="text-right">
