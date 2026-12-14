@@ -49,6 +49,6 @@ export async function GET() {
       ORDER BY c.vence_en ASC`
   ]);
 
-  const [cliente] = await sql`SELECT nombre_completo, email, telefono FROM public.clientes WHERE id = \${clienteId}::bigint`;
+  const [cliente] = await sql`SELECT nombre_completo, email, telefono FROM public.clientes WHERE id = ${clienteId}::bigint`;
   return R.json({ cliente, ventas, pagos, cuotas });
 }
