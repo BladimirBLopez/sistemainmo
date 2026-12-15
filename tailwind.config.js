@@ -10,17 +10,17 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          50: "#eff4ff",
-          100: "#dbe6fe",
-          200: "#bfd3fe",
-          300: "#93b4fd",
-          400: "#6090fa",
-          500: "#3b6cf6",
-          600: "#2550eb",
-          700: "#1d3fd8",
-          800: "#1e35af",
-          900: "#0f1f5c",
-          950: "#0a1440"
+          50: "#f1f0ff",
+          100: "#e4e2ff",
+          200: "#cdc9ff",
+          300: "#aaa3ff",
+          400: "#8378ff",
+          500: "#6a58ff",
+          600: "#4a3aff",
+          700: "#3d2de0",
+          800: "#3224b5",
+          900: "#241b80",
+          950: "#150f4d"
         },
         gold: {
           50: "#fbf8ee",
@@ -38,8 +38,8 @@ module.exports = {
         display: ["var(--font-display)", ...defaultTheme.fontFamily.sans]
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06)",
-        lift: "0 8px 30px rgba(15,23,42,.12)"
+        soft: "0 1px 2px rgba(15,23,42,.03), 0 2px 12px rgba(15,23,42,.04)",
+        lift: "0 12px 32px rgba(15,23,42,.10)"
       },
       keyframes: {
         entrada: {
