@@ -102,8 +102,8 @@ export default async function MarketingPage() {
         COALESCE(SUM(interacciones), 0)::text AS interacciones,
         COALESCE(SUM(mensajes), 0)::text AS mensajes
       FROM public.marketing_metricas_diarias
-      WHERE fecha >= CURRENT_DATE - INTERVAL '29 days'
-        AND fecha <= CURRENT_DATE
+      WHERE fecha >= (NOW() AT TIME ZONE 'America/La_Paz')::date - INTERVAL '29 days'
+        AND fecha <= (NOW() AT TIME ZONE 'America/La_Paz')::date
     `,
 
     sql`

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 function fecha(valor) {
   return valor
-    ? new Date(valor).toLocaleString("es-BO")
+    ? new Date(valor).toLocaleString("es-BO", { timeZone: "America/La_Paz" })
     : "No registrado";
 }
 

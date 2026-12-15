@@ -79,7 +79,7 @@ export default async function GastosMarketingPage({ searchParams }) {
       LIMIT 300
     `,
     sql`
-      SELECT CURRENT_DATE::text AS hoy
+      SELECT (NOW() AT TIME ZONE 'America/La_Paz')::date::text AS hoy
     `
   ]);
 
