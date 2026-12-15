@@ -7,7 +7,7 @@ import {
   FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
 } from "react-icons/fi";
 
-const secciones = [
+export const secciones = [
   {
     titulo: "Comercial",
     items: [

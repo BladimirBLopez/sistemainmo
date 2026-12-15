@@ -3,45 +3,37 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard } from "react-icons/fi";
+import {
+  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiSearch, FiLogOut
+} from "react-icons/fi";
 import MenuAdmin from "./MenuAdmin";
+import MenuAdminCompacto from "./MenuAdminCompacto";
 import BotonSalir from "./BotonSalir";
 import Campanita from "@/components/Campanita";
 
-const TITULOS = {
-  propiedades: "Inmuebles",
-  clientes: "Clientes",
-  leads: "Interesados",
-  agentes: "Asesores",
-  marketing: "Marketing",
-  visitas: "Visitas",
-  ventas: "Ventas y reservas",
-  cobranza: "Cobranza",
-  finanzas: "Finanzas",
-  proyectos: "Proyectos",
-  contratos: "Minutas y contratos",
-  inversionistas: "Inversionistas",
-  gastos: "Gastos de obra",
-  proveedores: "Proveedores",
-  comisiones: "Comisiones",
-  reportes: "Reportes"
-};
-
-function tituloDe(pathname) {
-  const seccion = (pathname || "").split("/")[2];
-  return TITULOS[seccion] || "Inicio";
+function SalirIcono() {
+  const [cargando, setCargando] = useState(false);
+  async function salir() {
+    setCargando(true);
+    try { await fetch("/api/logout", { method: "POST" }); } catch {}
+    window.location.replace("/admin/login");
+  }
+  return (
+    <button type="button" onClick={salir} disabled={cargando}
+      title="Cerrar sesión" aria-label="Cerrar sesión"
+      className="flex h-11 w-11 items-center justify-center rounded-2xl text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50">
+      <FiLogOut size={20} />
+    </button>
+  );
 }
 
 export default function PanelShell({ children }) {
   const [abierto, setAbierto] = useState(false);
-  const pathname = usePathname();
   const [nuevo, setNuevo] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     setNuevo(false);
-  }, [pathname]);
-
-  useEffect(() => {
     setAbierto(false);
   }, [pathname]);
 
@@ -52,7 +44,7 @@ export default function PanelShell({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen min-h-dvh bg-slate-50 lg:flex">
+    <div className="min-h-screen min-h-dvh bg-[#f1f4f9] lg:flex">
       {abierto && (
         <button
           aria-label="Cerrar menú"
@@ -63,7 +55,7 @@ export default function PanelShell({ children }) {
 
       <aside
         id="menu-admin"
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto bg-brand-950 p-5 text-white shadow-lift transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto bg-brand-950 p-5 text-white shadow-lift transition-transform duration-200 lg:hidden ${
           abierto ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -77,64 +69,62 @@ export default function PanelShell({ children }) {
               <p className="text-xs text-brand-300">Gestión inmobiliaria</p>
             </div>
           </div>
-          <button
-            aria-label="Cerrar menú"
-            onClick={() => setAbierto(false)}
-            className="rounded-lg p-1 text-brand-200 hover:bg-white/10 lg:hidden"
-          >
+          <button aria-label="Cerrar menú" onClick={() => setAbierto(false)}
+            className="rounded-lg p-1 text-brand-200 hover:bg-white/10">
             <FiX size={22} />
           </button>
         </div>
-
         <MenuAdmin />
-
         <div className="mt-auto border-t border-white/10 pt-5">
           <BotonSalir />
         </div>
       </aside>
 
+      <aside className="sticky top-0 hidden h-screen w-20 shrink-0 flex-col items-center gap-6 overflow-y-auto border-r border-slate-200/60 bg-white py-5 lg:flex">
+        <Link href="/admin" title="Inicio" aria-label="Inicio"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-500 text-white shadow-soft">
+          <FiHome size={22} />
+        </Link>
+        <MenuAdminCompacto />
+        <div className="mt-auto">
+          <SalirIcono />
+        </div>
+      </aside>
+
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-brand-950 px-4 py-3.5 md:px-6 lg:border-slate-200/70 lg:bg-white/85 lg:backdrop-blur">
-          <div className="flex items-center gap-3">
-            <button
-              aria-label="Abrir menú"
-              aria-expanded={abierto}
-              aria-controls="menu-admin"
-              onClick={() => setAbierto(true)}
-              className="hidden"
-            >
-              <FiMenu size={22} />
-            </button>
-            <div className="leading-tight">
-              <div className="flex items-center gap-2.5 lg:hidden">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-white shadow-soft"><FiHome size={16} /></span>
-              <span className="font-display text-base font-bold text-white">BOLIVIA MARKET</span>
-            </div>
-              <p className="hidden text-xs font-medium uppercase tracking-wider text-gold-600 lg:block">
-                Panel administrativo
-              </p>
-              <h1 className="hidden font-display text-lg font-bold text-slate-900 lg:block">
-                {tituloDe(pathname)}
-              </h1>
-            </div>
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-brand-950 px-4 py-3.5 md:px-6 lg:bg-[#f1f4f9]/90 lg:px-8 lg:py-5 lg:backdrop-blur">
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-white shadow-soft">
+              <FiHome size={16} />
+            </span>
+            <span className="font-display text-base font-bold text-white">BOLIVIA MARKET</span>
           </div>
 
-        <div className="flex items-center gap-3">
-            <Campanita tipo="admin" className="text-white lg:text-slate-600" />
-            <p suppressHydrationWarning className="hidden text-sm text-brand-200 first-letter:uppercase md:block lg:text-slate-500">
+          <div className="hidden items-center gap-5 lg:flex">
+            <div className="flex h-11 w-72 items-center gap-2 rounded-2xl bg-white px-4 text-sm text-slate-400 shadow-soft">
+              <FiSearch size={18} />
+              <span>Buscar (pronto)</span>
+            </div>
+            <p suppressHydrationWarning className="text-sm font-semibold text-brand-600 first-letter:uppercase">
               {new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "America/La_Paz" })}
             </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl lg:bg-white lg:shadow-soft">
+              <Campanita tipo="admin" className="text-white lg:text-slate-600" />
+            </div>
             <div className="relative">
               <button
                 onClick={() => setNuevo(v => !v)}
                 aria-expanded={nuevo}
-                className="btn-gold btn-sm"
+                className="btn-gold btn-sm lg:!bg-slate-900 lg:hover:!bg-slate-700"
               >
                 <FiPlus size={16} /> Nuevo
               </button>
               {nuevo && <button aria-label="Cerrar" onClick={() => setNuevo(false)} className="fixed inset-0 z-40 cursor-default" />}
               {nuevo && (
-                <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lift">
+                <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-slate-100 bg-white p-1.5 shadow-lift">
                   {[
                     ["Nuevo cliente", "/admin/clientes/nuevo"],
                     ["Nueva reserva", "/admin/ventas/reservar"],
@@ -142,17 +132,20 @@ export default function PanelShell({ children }) {
                     ["Nuevo interesado", "/admin/leads/nuevo"],
                     ["Nuevo inmueble", "/admin/propiedades/nueva"]
                   ].map(([t, h]) => (
-                    <Link key={h} href={h} className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    <Link key={h} href={h} className="block rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                       {t}
                     </Link>
                   ))}
                 </div>
               )}
             </div>
+            <span className="hidden h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white lg:flex" title="Administrador">
+              A
+            </span>
           </div>
         </header>
 
-        <main className="p-4 pb-24 md:p-6 lg:pb-6">{children}</main>
+        <main className="p-4 pb-24 md:p-6 lg:px-8 lg:pb-8 lg:pt-2">{children}</main>
 
         <nav aria-label="Barra inferior" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-lift lg:hidden">
           {[
