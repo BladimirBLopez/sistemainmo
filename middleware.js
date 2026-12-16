@@ -1,19 +1,14 @@
 import { NextResponse } from "next/server";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME, verificarSesion, secretKey } from "@/lib/auth";
 const AGENTE_COOKIE_NAME = "sistemainmo_agente_session";
 import { jwtVerify } from "jose";
 
-function secretKey() {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 32) return null;
-  return new TextEncoder().encode(secret);
-}
+
 
 async function tokenAgenteValido(token) {
   if (!token) return false;
-  const key = secretKey();
-  if (!key) return false;
   try {
+    const key = secretKey();
     const { payload } = await jwtVerify(token, key, {
       algorithms: ["HS256"],
       issuer: "sistemainmo",
