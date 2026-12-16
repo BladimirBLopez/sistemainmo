@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import TarjetasResumen from "@/components/admin/TarjetasResumen";
 import { LuPhone as Phone, LuMessageCircle as MessageCircle } from "react-icons/lu";
 import { EtiquetaEstado, PuntoPrioridad, AvatarAgente, AlertaSeguimiento, franjaLead } from "@/components/leads/UiLead";
 
@@ -115,19 +116,12 @@ export default async function LeadsPage({ searchParams }) {
           </Link>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            ["Total de prospectos", datos.total],
-            ["Nuevos", datos.nuevos],
-            ["En negociación", datos.negociacion],
-            ["Seguimientos vencidos", datos.pendientes]
-          ].map(([titulo, cantidad]) => (
-            <article key={titulo} className="card">
-              <p className="text-sm text-slate-500">{titulo}</p>
-              <p className="mt-2 text-3xl font-bold text-slate-900">{cantidad}</p>
-            </article>
-          ))}
-        </section>
+        <TarjetasResumen items={[
+          { titulo: "Total de prospectos", valor: datos.total, detalle: "Registrados", color: "indigo" },
+          { titulo: "Nuevos", valor: datos.nuevos, detalle: "Sin contactar", color: "verde" },
+          { titulo: "En negociación", valor: datos.negociacion, detalle: "En proceso", color: "amarillo" },
+          { titulo: "Seguimientos vencidos", valor: datos.pendientes, detalle: "Requieren atención", color: "naranja" }
+        ]} />
 
         <section className="card">
           <h3 className="mb-4 font-bold text-slate-900">Buscar y filtrar prospectos</h3>
