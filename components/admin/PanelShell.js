@@ -145,7 +145,7 @@ export default function PanelShell({ children }) {
           </div>
         </header>
 
-        <main className="p-4 pb-24 md:p-6 lg:px-8 lg:pb-8 lg:pt-2">{children}</main>
+        <main className="p-4 pb-24 md:p-6 md:pb-28 lg:px-8 lg:pb-8 lg:pt-2">{children}</main>
 
         <nav aria-label="Barra inferior" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-lift lg:hidden">
           {[
