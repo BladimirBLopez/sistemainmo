@@ -9,6 +9,7 @@ import {
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { BarrasVentas, DonaTipos } from "@/components/admin/GraficosInicio";
 import { EtiquetaEstado } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
@@ -140,6 +141,25 @@ export default async function AdminPage() {
   ]);
 
   const c = conteos[0];
+
+  let ventasMeses = [];
+  let tiposProp = [];
+  try {
+    [ventasMeses, tiposProp] = await Promise.all([
+      sql`
+        SELECT to_char(date_trunc('month', v.fecha_venta), 'YYYY-MM') AS mes,
+          v.moneda, SUM(v.precio_total)::text AS total
+        FROM public.ventas v
+        WHERE v.estado IN ('activa','completada')
+          AND v.fecha_venta >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date - INTERVAL '5 months'
+        GROUP BY 1, 2 ORDER BY 1`,
+      sql`
+        SELECT tipo, COUNT(*)::int AS n FROM public.propiedades
+        GROUP BY tipo ORDER BY n DESC`
+    ]);
+  } catch {}
+  const monedasGraf = [...new Set(ventasMeses.map(x => x.moneda))].slice(0, 2);
+  if (monedasGraf.length === 0) monedasGraf.push("BOB");
 
   
   let cobradoMes = [];
@@ -288,6 +308,13 @@ export default async function AdminPage() {
           <Tarjeta titulo="Actividades próximas" valor={c.proximas}
             detalle="Pendientes programadas" Icono={FiCalendar}
             href="/admin/visitas" color="bg-amber-50 text-amber-700" />
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            {monedasGraf.map(m => <BarrasVentas key={m} filas={ventasMeses} moneda={m} />)}
+          </div>
+          <DonaTipos filas={tiposProp} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
