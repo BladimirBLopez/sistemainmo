@@ -13,7 +13,7 @@ import {
   FiX,
   FiBriefcase
 } from "react-icons/fi";
-import BotonSalir from "./BotonSalir";
+import BotonSalir from "@/components/BotonSalir";
 import Campanita from "@/components/Campanita";
 
 const enlaces = [
@@ -117,7 +117,10 @@ export default function PanelShellAgente({ children }) {
               Acceso a tus registros asignados
             </p>
           </div>
-          <BotonSalir />
+          <BotonSalir
+            apiUrl="/api/agente/logout"
+            redirectUrl="/agente/login"
+          />
         </div>
       </aside>
 

@@ -4,28 +4,13 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiSearch, FiLogOut
+  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiSearch
 } from "react-icons/fi";
 import MenuAdmin from "./MenuAdmin";
 import MenuAdminCompacto from "./MenuAdminCompacto";
-import BotonSalir from "./BotonSalir";
+import BotonSalir from "@/components/BotonSalir";
 import Campanita from "@/components/Campanita";
 
-function SalirIcono() {
-  const [cargando, setCargando] = useState(false);
-  async function salir() {
-    setCargando(true);
-    try { await fetch("/api/logout", { method: "POST" }); } catch {}
-    window.location.replace("/admin/login");
-  }
-  return (
-    <button type="button" onClick={salir} disabled={cargando}
-      title="Cerrar sesión" aria-label="Cerrar sesión"
-      className="flex h-11 w-11 items-center justify-center rounded-2xl text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50">
-      <FiLogOut size={20} />
-    </button>
-  );
-}
 
 export default function PanelShell({ children }) {
   const [abierto, setAbierto] = useState(false);
@@ -87,7 +72,7 @@ export default function PanelShell({ children }) {
         </Link>
         <MenuAdminCompacto />
         <div className="mt-auto">
-          <SalirIcono />
+          <BotonSalir compacto />
         </div>
       </aside>
 
