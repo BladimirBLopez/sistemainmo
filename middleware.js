@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
-import { COOKIE_NAME, verificarSesion, secretKey } from "@/lib/auth";
+import {
+  COOKIE_NAME,
+  verificarSesion,
+  verificarTokenSesion
+} from "@/lib/auth";
 const AGENTE_COOKIE_NAME = "sistemainmo_agente_session";
-import { jwtVerify } from "jose";
-
-
 
 async function tokenAgenteValido(token) {
-  if (!token) return false;
-  try {
-    const key = secretKey();
-    const { payload } = await jwtVerify(token, key, {
-      algorithms: ["HS256"],
-      issuer: "sistemainmo",
-      audience: "sistemainmo-agente"
-    });
-    return payload.rol === "agente" && typeof payload.agenteId === "string";
-  } catch {
-    return false;
-  }
+  const payload = await verificarTokenSesion(
+    token,
+    "sistemainmo-agente"
+  );
+
+  return payload?.rol === "agente" &&
+    typeof payload.agenteId === "string";
 }
 
 export async function middleware(request) {
