@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import TarjetasResumen from "@/components/admin/TarjetasResumen";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,14 @@ export default async function ClientesPage({ searchParams }) {
     LIMIT 200
   `;
 
+  const [res] = await sql`
+    SELECT COUNT(*)::int AS total,
+      COUNT(*) FILTER (WHERE estado = 'activo')::int AS activos,
+      COUNT(*) FILTER (WHERE estado = 'inactivo')::int AS inactivos,
+      COUNT(*) FILTER (WHERE creado_en >= NOW() - INTERVAL '30 days')::int AS nuevos
+    FROM public.clientes
+  `;
+
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
@@ -88,6 +97,13 @@ export default async function ClientesPage({ searchParams }) {
             + Registrar cliente
           </Link>
         </section>
+
+        <TarjetasResumen items={[
+          { titulo: "Total clientes", valor: res.total, detalle: "Registrados", color: "indigo" },
+          { titulo: "Activos", valor: res.activos, detalle: "En seguimiento", color: "verde" },
+          { titulo: "Inactivos", valor: res.inactivos, detalle: "Sin movimiento", color: "amarillo" },
+          { titulo: "Nuevos", valor: res.nuevos, detalle: "Últimos 30 días", color: "naranja" }
+        ]} />
 
         <section className="card">
           <form method="GET" className="grid gap-3 sm:grid-cols-3">
