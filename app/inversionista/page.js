@@ -25,7 +25,7 @@ export default function InversionistaPortal() {
   useEffect(() => { cargar(); }, [cargar]);
 
   const logout = async () => {
-    document.cookie = "sistemainmo_inversionista_session=; path=/; max-age=0";
+    await fetch("/api/inversionista/logout", { method: "POST" }).catch(() => {});
     router.push("/inversionista/login");
   };
 

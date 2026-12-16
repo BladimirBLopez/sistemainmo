@@ -1,19 +1,14 @@
 import { cookies } from "next/headers";
-import { jwtVerify } from "jose";
+import { autenticarPortal } from "@/lib/auth-portal";
 import { sql } from "@/lib/db";
 import { NextResponse as R } from "next/server";
 
-const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 const COOKIE = "sistemainmo_inversionista_session";
 
 async function authInv() {
   const s = await cookies();
-  const token = s.get(COOKIE)?.value;
-  if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, SECRET);
-    return payload.inversionistaId;
-  } catch { return null; }
+  const sesion = await autenticarPortal("inversionista", s.get(COOKIE)?.value);
+  return sesion ? sesion.id : null;
 }
 
 export async function GET() {

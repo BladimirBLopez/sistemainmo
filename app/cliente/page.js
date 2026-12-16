@@ -31,7 +31,7 @@ export default function ClientePortal() {
   useEffect(() => { cargar(); }, [cargar]);
 
   const logout = async () => {
-    document.cookie = "sistemainmo_cliente_session=; path=/; max-age=0";
+    await fetch("/api/cliente/logout", { method: "POST" }).catch(() => {});
     router.push("/cliente/login");
   };
 
