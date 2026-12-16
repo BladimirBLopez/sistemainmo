@@ -2,6 +2,7 @@ import ChatPublico from "@/components/ChatPublico";
 import Link from "next/link";
 import Image from "next/image";
 import { sql } from "@/lib/db";
+import BotonMapa from "@/components/BotonMapa";
 
 export const dynamic = "force-dynamic";
 
@@ -196,6 +197,8 @@ export default async function Home({ searchParams }) {
           <p className="text-sm text-slate-500">
             {propiedades.length} resultados
           </p>
+
+          <BotonMapa operacion={operacion} tipo={tipo} />
         </div>
 
         {propiedades.length === 0 ? (
