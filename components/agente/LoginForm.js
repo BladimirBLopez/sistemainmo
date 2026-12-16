@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { FcGoogle } from "react-icons/fc";
 import { useRouter } from "next/navigation";
 import {
   FiLock, FiLogIn, FiMail, FiEye, FiEyeOff, FiAlertCircle
@@ -13,6 +14,18 @@ export default function LoginForm() {
   const [visible, setVisible] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const codigo = new URLSearchParams(window.location.search).get("error");
+    if (!codigo) return;
+    setError(
+      codigo === "sinacceso"
+        ? "Ese correo de Google no tiene acceso de agente."
+        : codigo === "intentos"
+          ? "Demasiados intentos. Intenta más tarde."
+          : "No se pudo iniciar con Google. Intenta de nuevo."
+    );
+  }, []);
 
   async function ingresar(evento) {
     evento.preventDefault();
@@ -115,6 +128,15 @@ export default function LoginForm() {
           <><FiLogIn size={18} /> Iniciar sesión</>
         )}
       </button>
+
+      <div className="flex items-center gap-3 text-xs text-slate-400">
+        <span className="h-px flex-1 bg-slate-200" /> o <span className="h-px flex-1 bg-slate-200" />
+      </div>
+
+      <a href="/api/auth/google"
+        className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+        <FcGoogle size={20} /> Continuar con Google
+      </a>
 
       <p className="flex items-center justify-center gap-2 text-xs text-slate-400">
         <FiLock /> Acceso exclusivo para agentes
