@@ -12,6 +12,7 @@ export default function FormularioAgente({ agente = null }) {
   const formRef = useRef(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [acceso, setAcceso] = useState("google");
 
   async function guardar(evento) {
     evento.preventDefault();
@@ -29,7 +30,8 @@ export default function FormularioAgente({ agente = null }) {
         email: formulario.get("email"),
         telefono: formulario.get("telefono"),
         estado: formulario.get("estado") || "activo",
-        password: formulario.get("password")
+        password: formulario.get("password"),
+        acceso: agente ? undefined : acceso
       };
 
       const respuesta = await fetch(
@@ -113,6 +115,30 @@ export default function FormularioAgente({ agente = null }) {
             />
           </div>
 
+          {!agente && (
+            <div className="sm:col-span-2">
+              <label className="label">¿Cómo entrará? *</label>
+              <div className="grid grid-cols-2 gap-2">
+                {[["google", "Con Google"], ["clave", "Correo y contraseña"]].map(([v, t]) => (
+                  <button key={v} type="button" onClick={() => setAcceso(v)}
+                    aria-pressed={acceso === v}
+                    className={"rounded-xl border px-3 py-3 text-sm font-semibold " +
+                      (acceso === v
+                        ? "border-brand-500 bg-brand-50 text-brand-700"
+                        : "border-slate-300 text-slate-600")}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+              {acceso === "google" && (
+                <p className="mt-2 text-xs text-slate-500">
+                  No lleva contraseña. Entrará con el botón Continuar con Google, usando exactamente este correo.
+                </p>
+              )}
+            </div>
+          )}
+
+          {acceso !== "google" && (
           <div className="sm:col-span-2">
             <label className="label">
               {agente ? "Nueva contraseña (opcional)" : "Contraseña *"}
@@ -120,7 +146,7 @@ export default function FormularioAgente({ agente = null }) {
             <input
               name="password"
               type="password"
-              required={!agente}
+              required={!agente && acceso !== "google"}
               minLength={12}
               maxLength={128}
               autoComplete="new-password"
@@ -131,6 +157,7 @@ export default function FormularioAgente({ agente = null }) {
               La contraseña se almacena mediante un hash seguro. No se muestra posteriormente.
             </p>
           </div>
+          )}
 
           {agente && (
             <div>

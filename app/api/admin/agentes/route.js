@@ -74,7 +74,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "Teléfono inválido" }, { status: 400 });
   }
 
-  if (typeof password !== "string" || password.length < 12 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72) {
+  if (datos.acceso !== "google" && (typeof password !== "string" || password.length < 12 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72)) {
     return NextResponse.json(
       { error: "La contraseña debe tener al menos 12 caracteres y no superar 72 bytes UTF-8" },
       { status: 400 }
@@ -82,7 +82,10 @@ export async function POST(request) {
   }
 
   try {
-    const passwordHash = await bcrypt.hash(password, 12);
+    const claveInterna = datos.acceso === "google"
+      ? (await import("node:crypto")).randomBytes(32).toString("base64url")
+      : password;
+    const passwordHash = await bcrypt.hash(claveInterna, 12);
 
     const [agente] = await sql`
       INSERT INTO public.agentes (
