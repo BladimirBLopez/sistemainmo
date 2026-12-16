@@ -1,22 +1,50 @@
 import { NextResponse } from "next/server";
 import { COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth";
+import { revocarSesionAdmin } from "@/lib/auth-admin";
+
+export const runtime = "nodejs";
 
 export async function POST(request) {
-  const origen = request.headers.get("origin");
-
-  if (!origen || origen !== new URL(request.url).origin) {
+  if (
+    request.headers.get("origin") !==
+    new URL(request.url).origin
+  ) {
     return NextResponse.json(
-      { error: "Solicitud no permitida" },
+      { error: "Origen no permitido" },
       { status: 403 }
     );
   }
 
-  const respuesta = NextResponse.json({ ok: true });
+  try {
+    const token = request.cookies.get(
+      COOKIE_NAME
+    )?.value;
 
-  respuesta.cookies.set(COOKIE_NAME, "", {
-    ...COOKIE_OPTIONS,
-    maxAge: 0
-  });
+    await revocarSesionAdmin(token);
 
-  return respuesta;
+    const respuesta = NextResponse.json(
+      { ok: true },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+
+    respuesta.cookies.set(COOKIE_NAME, "", {
+      ...COOKIE_OPTIONS,
+      maxAge: 0
+    });
+
+    return respuesta;
+  } catch (error) {
+    console.error(
+      "logout admin:",
+      error?.code
+    );
+
+    return NextResponse.json(
+      { error: "No se pudo cerrar la sesion" },
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" }
+      }
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import { leerAdminJson } from "@/lib/api-admin";
 import { validarEtapa } from "@/lib/validacion-etapa";
 import { recalcularAvance } from "@/lib/avance-proyecto";

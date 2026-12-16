@@ -1,4 +1,5 @@
-import{cookies}from"next/headers";import{COOKIE_NAME,verificarSesion}from"@/lib/auth";import{sql}from"@/lib/db";import PDFDocument from"pdfkit";
+import{cookies}from"next/headers";import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";import{sql}from"@/lib/db";import PDFDocument from"pdfkit";
 export async function GET(req){const s=await cookies();if(!(await verificarSesion(s.get(COOKIE_NAME)?.value)))return new Response("No auth",{status:401});
 const{searchParams}=new URL(req.url);const tipo=searchParams.get("tipo");if(!["ventas","cobranza","gastos"].includes(tipo))return new Response("Tipo inválido",{status:400});
 const doc=new PDFDocument({layout:"landscape",size:"letter",margin:40});const chunks=[];doc.on("data",c=>chunks.push(c));

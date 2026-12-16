@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import {
   COOKIE_NAME,
-  verificarSesion,
   verificarTokenSesion
 } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
+
 const AGENTE_COOKIE_NAME = "sistemainmo_agente_session";
 
 async function tokenAgenteValido(token) {
@@ -53,5 +54,6 @@ export async function middleware(request) {
 }
 
 export const config = {
+  runtime: "nodejs",
   matcher: ["/admin/:path*", "/api/admin/:path*", "/agente/:path*", "/api/agente/:path*"]
 };

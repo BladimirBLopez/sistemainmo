@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { COOKIE_NAME, COOKIE_OPTIONS, crearSesion } from "@/lib/auth";
+import { COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth";
+import { crearSesion, limpiarSesionesAdmin } from "@/lib/auth-admin";
 import { obtenerIpHash } from "@/lib/login-ip";
 import { reservarIntento, limpiarFallos } from "@/lib/login-limite";
 import { leerJsonLimitado } from "@/lib/autorizacion-agente";
@@ -81,7 +82,16 @@ export async function POST(request) {
       console.error("login admin: no se pudo limpiar el contador", error?.message);
     }
 
-    const respuesta = NextResponse.json({ ok: true });
+    try {
+      await limpiarSesionesAdmin();
+    } catch (error) {
+      console.error("login admin: limpieza de sesiones", error?.code);
+    }
+
+    const respuesta = NextResponse.json(
+      { ok: true },
+      { headers: { "Cache-Control": "no-store" } }
+    );
     respuesta.cookies.set(COOKIE_NAME, token, COOKIE_OPTIONS);
 
     return respuesta;

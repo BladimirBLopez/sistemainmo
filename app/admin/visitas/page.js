@@ -2,7 +2,8 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import PanelShell from "@/components/admin/PanelShell";
 import AgendaVisitas from "@/components/leads/AgendaVisitas";
 

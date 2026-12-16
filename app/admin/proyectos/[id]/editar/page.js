@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import FormularioProyecto from "@/components/admin/FormularioProyecto";

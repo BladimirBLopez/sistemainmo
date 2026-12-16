@@ -6,7 +6,8 @@ import {
   FiHome, FiUsers, FiTarget, FiCalendar,
   FiPlus, FiArrowRight, FiDollarSign, FiClock, FiAlertCircle
 } from "react-icons/fi";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import { BarrasVentas, DonaTipos } from "@/components/admin/GraficosInicio";

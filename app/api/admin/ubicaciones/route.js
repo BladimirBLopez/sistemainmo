@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import { reservarConsultaGeoapifyAdmin } from "@/lib/admin-api-limite";
 
 export const runtime = "nodejs";

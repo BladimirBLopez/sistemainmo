@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { sql } from "@/lib/db";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import { subirContratoPdf, borrarContratoPdf } from "@/lib/subir-contrato";
 
 export const runtime = "nodejs";

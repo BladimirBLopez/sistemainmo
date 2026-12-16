@@ -1,7 +1,8 @@
 import { reordenarPorAmbiente } from "@/lib/fotos/reordenar";
 import { CLAVES_AMBIENTE } from "@/lib/ambientes-fotos";
 import { NextResponse } from "next/server";
-import { COOKIE_NAME, verificarSesion } from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
 import { subirImagen } from "@/lib/subir-imagen";
 import { cloudinary } from "@/lib/cloudinary";
 import { sql } from "@/lib/db";

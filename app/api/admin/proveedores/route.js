@@ -1,4 +1,5 @@
-import{cookies}from"next/headers";import{COOKIE_NAME,verificarSesion}from"@/lib/auth";import{sql}from"@/lib/db";
+import{cookies}from"next/headers";import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";import{sql}from"@/lib/db";
 async function auth(){const s=await cookies();return verificarSesion(s.get(COOKIE_NAME)?.value)}
 export async function GET(){if(!(await auth()))return Response.json([],{status:401});const r=await sql`SELECT*FROM proveedores ORDER BY nombre`;return Response.json(r)}
 export async function POST(req){if(!(await auth()))return Response.json({error:"No auth"},{status:401});const b=await req.json();if(!b.nombre?.trim())return Response.json({error:"Nombre requerido"},{status:400});const[r]=await sql`INSERT INTO proveedores(nombre,tipo,telefono,email,nit,notas)VALUES(${b.nombre},${b.tipo||"proveedor"},${b.telefono||null},${b.email||null},${b.nit||null},${b.notas||null})RETURNING*`;return Response.json(r)}
