@@ -28,7 +28,11 @@ async function tokenAgenteValido(token) {
 export async function middleware(request) {
   const ruta = request.nextUrl.pathname;
 
-  if (ruta === "/admin/login" || ruta === "/agente/login") {
+  if (
+    ruta === "/admin/login" ||
+    ruta === "/agente/login" ||
+    ruta === "/api/agente/login"
+  ) {
     return NextResponse.next();
   }
 
