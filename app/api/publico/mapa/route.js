@@ -31,6 +31,8 @@ export async function GET(request) {
   const operacionPedida = sp.get("operacion") || "";
   const tipo = TIPOS.includes(tipoPedido) ? tipoPedido : "";
   const operacion = OPERACIONES.includes(operacionPedida) ? operacionPedida : "";
+  const busqueda = (sp.get("q") || "").trim().slice(0, 100);
+  const patron = "%" + busqueda.replace(/[\\%_]/g, "\\$&") + "%";
 
   try {
     const [filas, conteo] = await Promise.all([
@@ -57,6 +59,7 @@ export async function GET(request) {
           AND p.latitud::float8 BETWEEN ${sur}::float8 AND ${norte}::float8
           AND p.longitud::float8 BETWEEN ${oeste}::float8 AND ${este}::float8
           AND (${tipo} = '' OR p.tipo = ${tipo})
+          AND (${busqueda} = '' OR p.titulo ILIKE ${patron} OR COALESCE(p.departamento, '') ILIKE ${patron} OR COALESCE(p.ciudad, '') ILIKE ${patron} OR COALESCE(p.zona, '') ILIKE ${patron})
         ORDER BY p.creado_en DESC
         LIMIT 100`,
       sql`
@@ -68,6 +71,7 @@ export async function GET(request) {
           AND p.latitud::float8 BETWEEN ${sur}::float8 AND ${norte}::float8
           AND p.longitud::float8 BETWEEN ${oeste}::float8 AND ${este}::float8
           AND (${tipo} = '' OR p.tipo = ${tipo})
+          AND (${busqueda} = '' OR p.titulo ILIKE ${patron} OR COALESCE(p.departamento, '') ILIKE ${patron} OR COALESCE(p.ciudad, '') ILIKE ${patron} OR COALESCE(p.zona, '') ILIKE ${patron})
           AND EXISTS (
             SELECT 1 FROM public.propiedad_operaciones x
             WHERE x.propiedad_id = p.id AND x.activa

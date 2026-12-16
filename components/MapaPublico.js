@@ -30,7 +30,7 @@ function icono(texto) {
   return iconos.get(texto);
 }
 
-function Cargador({ operacion, tipo, alCargar }) {
+function Cargador({ operacion, tipo, busqueda, alCargar }) {
   const map = useMap();
   const timer = useRef(null);
   const ctrl = useRef(null);
@@ -42,6 +42,7 @@ function Cargador({ operacion, tipo, alCargar }) {
     });
     if (operacion) q.set("operacion", operacion);
     if (tipo) q.set("tipo", tipo);
+    if (busqueda) q.set("q", busqueda);
     ctrl.current?.abort();
     ctrl.current = new AbortController();
     fetch("/api/publico/mapa?" + q.toString(), { signal: ctrl.current.signal })
@@ -63,12 +64,12 @@ function Cargador({ operacion, tipo, alCargar }) {
       clearTimeout(timer.current);
       ctrl.current?.abort();
     };
-  }, []);
+  }, [operacion, tipo, busqueda]);
 
   return null;
 }
 
-export default function MapaPublico({ operacion = "", tipo = "" }) {
+export default function MapaPublico({ operacion = "", tipo = "", busqueda = "" }) {
   const [datos, setDatos] = useState({ total: 0, mostrando: 0, items: [] });
 
   if (!CLAVE) {
@@ -86,7 +87,7 @@ export default function MapaPublico({ operacion = "", tipo = "" }) {
           url={"https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=" + CLAVE}
           attribution="&copy; MapTiler &copy; OpenStreetMap contributors"
         />
-        <Cargador operacion={operacion} tipo={tipo} alCargar={setDatos} />
+        <Cargador operacion={operacion} tipo={tipo} busqueda={busqueda} alCargar={setDatos} />
         {datos.items.map(p => (
           <Marker key={p.id} position={[p.lat, p.lng]} icon={icono(textoPrecio(p))}>
             <Popup>

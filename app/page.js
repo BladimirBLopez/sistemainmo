@@ -2,7 +2,7 @@ import ChatPublico from "@/components/ChatPublico";
 import Link from "next/link";
 import Image from "next/image";
 import { sql } from "@/lib/db";
-import BotonMapa from "@/components/BotonMapa";
+import InicioMapa from "@/components/InicioMapa";
 
 export const dynamic = "force-dynamic";
 
@@ -108,81 +108,10 @@ export default async function Home({ searchParams }) {
   `;
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-          <Link href="/" className="text-2xl font-black tracking-tight text-slate-900">
-            BOLIVIA MARKET<span className="text-brand-600">.</span>
-          </Link>
-
-          <span className="text-sm font-medium text-slate-500">
-            Mercado inmobiliario
-          </span>
-        </div>
-      </header>
-
-      <section className="bg-slate-950 px-5 py-16 text-white md:py-24">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-300">
-            Tu próximo inmueble comienza aquí
-          </p>
-
-          <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight md:text-6xl">
-            Encuentra el lugar ideal para tu próxima etapa.
-          </h1>
-
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
-            Explora propiedades para comprar, alquilar o adquirir
-            mediante anticrético.
-          </p>
-        </div>
-      </section>
-
-      <section className="relative mx-auto -mt-6 max-w-7xl px-5">
-        <form
-          method="GET"
-          action="/"
-          className="grid gap-3 rounded-2xl bg-white p-4 shadow-xl md:grid-cols-4 md:p-5"
-        >
-          <input
-            name="q"
-            type="search"
-            defaultValue={busqueda}
-            placeholder="Ciudad, zona o inmueble..."
-            className="input"
-          />
-
-          <select
-            name="operacion"
-            defaultValue={operacion}
-            className="input"
-          >
-            <option value="">Todas las operaciones</option>
-            {operaciones.map(([valor, etiqueta]) => (
-              <option key={valor} value={valor}>{etiqueta}</option>
-            ))}
-          </select>
-
-          <select
-            name="tipo"
-            defaultValue={tipo}
-            className="input"
-          >
-            <option value="">Todos los inmuebles</option>
-            {tipos.map(valor => (
-              <option key={valor} value={valor}>{valor}</option>
-            ))}
-          </select>
-
-          <button
-            type="submit"
-            className="btn-primary min-h-[2.75rem]"
-          >
-            Buscar propiedades
-          </button>
-        </form>
-      </section>
-
+    <main className="bg-slate-50">
+      <h1 className="sr-only">Propiedades en venta, alquiler y anticrético en Bolivia</h1>
+      <InicioMapa q={busqueda} operacion={operacion} tipo={tipo} total={propiedades.length}>
+      
       <section className="mx-auto max-w-7xl px-5 py-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -198,7 +127,7 @@ export default async function Home({ searchParams }) {
             {propiedades.length} resultados
           </p>
 
-          <BotonMapa operacion={operacion} tipo={tipo} />
+          
         </div>
 
         {propiedades.length === 0 ? (
@@ -342,7 +271,8 @@ export default async function Home({ searchParams }) {
           <p className="text-xs text-slate-500">© {new Date().getFullYear()} Bolivia Market. Todos los derechos reservados.</p>
         </div>
       </footer>
-    <ChatPublico />
+    </InicioMapa>
+      <ChatPublico />
     </main>
   );
 }
