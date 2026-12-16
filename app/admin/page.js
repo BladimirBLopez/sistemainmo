@@ -24,22 +24,23 @@ const fecha = (valor) =>
       })
     : "—";
 
-function Tarjeta({ titulo, valor, detalle, Icono, href, color }) {
+function Tarjeta({ titulo, valor, detalle, Icono, href, destacada }) {
+  const caja = destacada ? "bg-brand-600 text-white" : "bg-white text-slate-900";
+  const sub = destacada ? "text-white/70" : "text-slate-400";
+  const icono = destacada ? "bg-white text-brand-600" : "bg-slate-100 text-slate-600";
   return (
-    <Link
-      href={href}
-      className="card group flex items-start justify-between transition hover:shadow-lift"
-    >
-      <div>
-        <p className="text-sm font-medium text-slate-500">{titulo}</p>
-        <p className="mt-2 font-display text-3xl font-bold text-slate-900">
-          {valor}
-        </p>
-        <p className="mt-1 text-xs text-slate-400">{detalle}</p>
+    <Link href={href}
+      className={`group flex min-h-[9.5rem] flex-col justify-between rounded-3xl p-5 shadow-soft transition hover:shadow-lift ${caja}`}>
+      <div className="flex items-start justify-between gap-3">
+        <p className={`text-sm font-medium ${destacada ? "text-white/85" : "text-slate-500"}`}>{titulo}</p>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${icono}`}>
+          <Icono size={18} />
+        </span>
       </div>
-      <span className={`rounded-xl p-3 ${color}`}>
-        <Icono size={22} />
-      </span>
+      <div>
+        <p className="num font-display text-4xl font-bold">{valor}</p>
+        <p className={`mt-1 text-xs ${sub}`}>{detalle}</p>
+      </div>
     </Link>
   );
 }
@@ -57,7 +58,7 @@ function Plata({ titulo, href, borde, Icono, tono, detalle, children }) {
   return (
     <Raiz
       {...(href ? { href } : {})}
-      className={`card border-l-4 ${borde} ${href ? "transition hover:shadow-lift" : ""}`}
+      className={`card ${href ? "transition hover:shadow-lift" : ""}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -228,26 +229,21 @@ export default async function AdminPage() {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-6xl space-y-6">
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 to-brand-700 p-6 text-white shadow-lift md:p-8">
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold-500/20 blur-2xl" />
-          <h2 className="relative font-display text-2xl font-bold">
-            Bienvenido de nuevo
-          </h2>
-          <p className="relative mt-1 text-sm text-brand-100">
-            Tienes {c.leads_nuevos} interesados nuevos y {c.proximas} actividades
-            programadas.
-          </p>
-          <div className="relative mt-5 flex flex-wrap gap-3">
-            <Link href="/admin/ventas/vender"
-              className="btn bg-gold-500 text-white hover:bg-gold-600">
+        <section className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-3xl font-black text-slate-900">Hola, administrador 👋</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Tienes {c.leads_nuevos} interesados nuevos y {c.proximas} actividades programadas.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/admin/ventas/vender" className="btn bg-slate-900 text-white hover:bg-slate-700">
               <FiPlus /> Nueva venta
             </Link>
-            <Link href="/admin/propiedades/nueva"
-              className="btn border border-white/30 text-white hover:bg-white/10">
+            <Link href="/admin/propiedades/nueva" className="btn-ghost">
               <FiPlus /> Nuevo inmueble
             </Link>
-            <Link href="/admin/clientes/nuevo"
-              className="btn border border-white/30 text-white hover:bg-white/10">
+            <Link href="/admin/clientes/nuevo" className="btn-ghost">
               <FiPlus /> Nuevo cliente
             </Link>
           </div>
@@ -280,7 +276,7 @@ export default async function AdminPage() {
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Tarjeta titulo="Propiedades" valor={c.propiedades}
+          <Tarjeta destacada titulo="Propiedades" valor={c.propiedades}
             detalle="Registradas" Icono={FiHome}
             href="/admin/propiedades" color="bg-brand-50 text-brand-700" />
           <Tarjeta titulo="Clientes" valor={c.clientes}
