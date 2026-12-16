@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import {
-  obtenerAgenteDeRequest,
-  leerJsonLimitado
+  obtenerAgenteDeRequest
 } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

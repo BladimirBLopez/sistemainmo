@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 import { reservarConsultaGemini } from "@/lib/gemini-api-limite";
 import { TIPOS } from "@/lib/tipos-propiedad";
 

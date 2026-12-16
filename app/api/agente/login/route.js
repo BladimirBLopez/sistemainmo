@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import {
+  passwordProcesable,
+  verificarPassword
+} from "@/lib/password";
 import { sql } from "@/lib/db";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 import { obtenerIpHash, obtenerEmailHash } from "@/lib/login-ip";
 import {
   reservarIntentoAgente,
@@ -14,9 +17,6 @@ import {
 } from "@/lib/auth-agente";
 
 export const runtime = "nodejs";
-
-// Hash falso para que bcrypt corra siempre, exista o no el correo.
-const HASH_FALSO = bcrypt.hashSync("clave-falsa-sistemainmo", 12);
 
 export async function POST(request) {
   const origen = request.headers.get("origin");
@@ -67,9 +67,7 @@ export async function POST(request) {
     if (
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       email.length > 180 ||
-      typeof password !== "string" ||
-      !password ||
-      password.length > 256 || Buffer.byteLength(password, "utf8") > 72
+      !passwordProcesable(password)
     ) {
       return NextResponse.json(
         { error: "Credenciales incorrectas" },
@@ -93,8 +91,10 @@ export async function POST(request) {
       LIMIT 1
     `;
 
-    const hashComparado = agente?.password_hash || HASH_FALSO;
-    const claveCorrecta = await bcrypt.compare(password, hashComparado);
+    const claveCorrecta = await verificarPassword(
+      password,
+      agente?.password_hash
+    );
 
     if (
       !agente ||

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 import { validarLead } from "@/lib/validacion-lead";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
 import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";

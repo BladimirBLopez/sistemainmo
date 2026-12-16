@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { generarHashPassword } from "@/lib/password";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,7 +100,7 @@ export async function PUT(request, { params }) {
     let resultado;
 
     if (password) {
-      const passwordHash = await bcrypt.hash(password, 12);
+      const passwordHash = await generarHashPassword(password);
 
       resultado = await sql`
         UPDATE public.agentes

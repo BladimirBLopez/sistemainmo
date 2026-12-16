@@ -3,9 +3,9 @@ import { sql } from "@/lib/db";
 import {
   obtenerAgenteDeRequest,
   agenteTieneCliente,
-  agenteTienePropiedad,
-  leerJsonLimitado
+  agenteTienePropiedad
 } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 import { validarLead } from "@/lib/validacion-lead";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
 import { programarPrimerContacto } from "@/lib/leads-alta";

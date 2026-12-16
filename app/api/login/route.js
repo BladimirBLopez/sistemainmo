@@ -4,7 +4,7 @@ import { COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth";
 import { crearSesion, limpiarSesionesAdmin } from "@/lib/auth-admin";
 import { obtenerIpHash } from "@/lib/login-ip";
 import { reservarIntento, limpiarFallos } from "@/lib/login-limite";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 

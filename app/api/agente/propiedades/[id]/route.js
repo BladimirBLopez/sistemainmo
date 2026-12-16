@@ -3,9 +3,9 @@ import { sql } from "@/lib/db";
 import { editarPropiedad } from "@/lib/propiedades-servicio";
 import {
   obtenerAgenteDeRequest,
-  agenteTienePropiedad,
-  leerJsonLimitado
+  agenteTienePropiedad
 } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 import { prepararEdicion } from "@/lib/preparar-edicion";
 
 export const runtime = "nodejs";

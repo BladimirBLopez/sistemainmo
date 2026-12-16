@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { generarHashPassword } from "@/lib/password";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,6 +54,15 @@ export async function POST(request) {
 
   const password = datos.password;
 
+  if (datos.acceso === "google") {
+    return NextResponse.json(
+      {
+        error: "El registro exclusivo con Google no esta disponible. Debe establecer una contrasena."
+      },
+      { status: 400 }
+    );
+  }
+
   if (nombre.length < 2 || nombre.length > 150) {
     return NextResponse.json({ error: "Nombre inválido" }, { status: 400 });
   }
@@ -75,7 +84,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "Teléfono inválido" }, { status: 400 });
   }
 
-  if (datos.acceso !== "google" && (typeof password !== "string" || password.length < 12 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72)) {
+  if ((typeof password !== "string" || password.length < 12 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72)) {
     return NextResponse.json(
       { error: "La contraseña debe tener al menos 12 caracteres y no superar 72 bytes UTF-8" },
       { status: 400 }
@@ -83,10 +92,7 @@ export async function POST(request) {
   }
 
   try {
-    const claveInterna = datos.acceso === "google"
-      ? (await import("node:crypto")).randomBytes(32).toString("base64url")
-      : password;
-    const passwordHash = await bcrypt.hash(claveInterna, 12);
+    const passwordHash = await generarHashPassword(password);
 
     const [agente] = await sql`
       INSERT INTO public.agentes (

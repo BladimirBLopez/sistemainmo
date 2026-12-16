@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import {
   obtenerAgenteDeRequest,
-  agenteTieneCliente,
-  leerJsonLimitado
+  agenteTieneCliente
 } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 import { validarCliente } from "@/lib/validacion-cliente";
 
 export const runtime = "nodejs";

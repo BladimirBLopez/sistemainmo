@@ -3,7 +3,7 @@ import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { validarCliente } from "@/lib/validacion-cliente";
-import { leerJsonLimitado } from "@/lib/autorizacion-agente";
+import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 
