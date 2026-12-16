@@ -2,6 +2,20 @@
 const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
 
 const nextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:ruta(acceso|verificar-correo|recuperar-contrasena)",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" }
+        ]
+      }
+    ];
+  },
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
     "/api/admin/contratos/[[]id[]]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
