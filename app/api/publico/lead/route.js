@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { z } from "zod";
 import { sql } from "@/lib/db";
+import { reservarCaptacionLead } from "@/lib/login-limite";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
 import { avisar } from "@/lib/notificaciones";
 import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
@@ -71,19 +72,8 @@ export async function POST(request) {
       .update(`${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
       .digest("hex");
 
-    const [lim] = await sql`
-      INSERT INTO public.lead_captacion_limites AS l
-        (ip_hash, intentos, ventana_inicio, actualizado_en)
-      VALUES (${hash}, 1, NOW(), NOW())
-      ON CONFLICT (ip_hash) DO UPDATE SET
-        intentos = CASE WHEN l.ventana_inicio <= NOW() - INTERVAL '1 hour'
-          THEN 1 ELSE l.intentos + 1 END,
-        ventana_inicio = CASE WHEN l.ventana_inicio <= NOW() - INTERVAL '1 hour'
-          THEN NOW() ELSE l.ventana_inicio END,
-        actualizado_en = NOW()
-      RETURNING intentos
-    `;
-    if (Number(lim.intentos) > LIMITE_POR_HORA) {
+    const intentosCaptacion = await reservarCaptacionLead(hash);
+    if (intentosCaptacion > LIMITE_POR_HORA) {
       return NextResponse.json(
         { error: "Demasiados envíos. Intenta más tarde o escríbenos por WhatsApp." },
         { status: 429 }

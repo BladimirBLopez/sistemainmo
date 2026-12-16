@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { sql } from "@/lib/db";
+import { reservarCaptacionLead } from "@/lib/login-limite";
 import { hashIp, reservarMensajeIA } from "@/lib/asistente-limites";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
 import { avisar } from "@/lib/notificaciones";
@@ -260,26 +261,15 @@ ${JSON.stringify({
         const hash = createHash("sha256")
           .update(`chat|${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
           .digest("hex");
-        const [lm] = await sql`
-          INSERT INTO public.lead_captacion_limites AS l
-            (ip_hash, intentos, ventana_inicio, actualizado_en)
-          VALUES (${hash}, 1, NOW(), NOW())
-          ON CONFLICT (ip_hash) DO UPDATE SET
-            intentos = CASE WHEN l.ventana_inicio <= NOW() - INTERVAL '1 hour'
-              THEN 1 ELSE l.intentos + 1 END,
-            ventana_inicio = CASE WHEN l.ventana_inicio <= NOW() - INTERVAL '1 hour'
-              THEN NOW() ELSE l.ventana_inicio END,
-            actualizado_en = NOW()
-          RETURNING intentos
-        `;
-        const existente = Number(lm.intentos) <= LEADS_POR_HORA ? await buscarLeadAbierto(telefono) : null;
+        const intentosCaptacion = await reservarCaptacionLead(hash);
+        const existente = intentosCaptacion <= LEADS_POR_HORA ? await buscarLeadAbierto(telefono) : null;
         if (existente) {
           await sumarContactoRepetido(existente.id, `Chat IA: ${String(g.resumen || "").trim().slice(0, 600)}`);
       if (existente.agente_id) {
         await avisar(`agente:${existente.agente_id}`, "lead_repetido", "Un prospecto tuyo volvió a escribir. Respóndele pronto.", existente.id);
       }
           lead_creado = true;
-        } else if (Number(lm.intentos) <= LEADS_POR_HORA) {
+        } else if (intentosCaptacion <= LEADS_POR_HORA) {
           const partes = [
             filtros.operacion && `Operación: ${filtros.operacion}`,
             filtros.tipo && `Inmueble: ${filtros.tipo}`,
