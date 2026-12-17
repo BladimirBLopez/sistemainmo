@@ -67,6 +67,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
   const [menu, setMenu] = useState("");
   const [resultadosMapa, setResultadosMapa] = useState(null);
   const [seleccionada, setSeleccionada] = useState("");
+  const [agrupacion, setAgrupacion] = useState([]);
   const [enfocada, setEnfocada] = useState("");
   const [limiteVisible, setLimiteVisible] = useState(12);
   const [modoListado, setModoListado] = useState("zona");
@@ -89,6 +90,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
         ? propiedadesIniciales.length : null
     );
     setResultadosMapa(null);
+    setAgrupacion([]);
     setSeleccionada("");
     setEnfocada("");
     setLimiteVisible(12);
@@ -199,15 +201,58 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
   const usarZona =
     modoListado === "zona" && resultadosMapa !== null;
 
-  const propiedades = usarZona
+  const baseListado = usarZona
     ? resultadosMapa.items
     : inventario;
 
-  const totalActual = usarZona
-    ? resultadosMapa.total
-    : totalInventario;
+  const idsAgrupados = new Set(agrupacion);
+  const propiedades = agrupacion.length
+    ? baseListado.filter(p => idsAgrupados.has(String(p.id)))
+    : baseListado;
+
+  const totalActual = agrupacion.length
+    ? propiedades.length
+    : usarZona ? resultadosMapa.total : totalInventario;
+
+  function cerrarSeleccion() {
+    setLimiteVisible(12);
+    setAgrupacion([]);
+    setSeleccionada("");
+    setEnfocada("");
+    setObjetivoMapa(null);
+  }
+
+  function recibirResultadosMapa(datos) {
+    setResultadosMapa(datos);
+
+    const disponibles = new Set(
+      datos.items.map(p => String(p.id))
+    );
+
+    setAgrupacion(anterior => {
+      const vigentes = anterior.filter(
+        id => disponibles.has(id)
+      );
+
+      return vigentes.length === anterior.length
+        ? anterior : vigentes;
+    });
+
+    setSeleccionada(anterior =>
+      disponibles.has(anterior) ? anterior : ""
+    );
+  }
+
+  function seleccionarAgrupacion(ids) {
+    cerrarSeleccion();
+    setAgrupacion([...new Set(ids)]);
+    setModoListado("zona");
+    setLimiteVisible(12);
+    setAbierto(true);
+  }
 
   function seleccionarTarjeta(id) {
+    setAgrupacion([]);
     setSeleccionada(id);
     setEnfocada(id);
 
@@ -221,21 +266,14 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
   }
 
   function seleccionarMarcador(id) {
+    setAgrupacion([id]);
     setObjetivoMapa(null);
     setEnfocada("");
     setSeleccionada(id);
     setModoListado("zona");
     setAbierto(true);
 
-    const indice = (
-      resultadosMapa?.items ?? propiedades
-    ).findIndex(
-      p => String(p.id) === id
-    );
-
-    if (indice >= 0) {
-      setLimiteVisible(v => Math.max(v, indice + 1));
-    }
+    setLimiteVisible(12);
   }
 
   useEffect(() => {
@@ -605,8 +643,11 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             dormitorios={filtros.dormitorios}
             banos={filtros.banos}
             superficie={filtros.superficie}
-            onResultados={setResultadosMapa}
+            onResultados={recibirResultadosMapa}
             onSeleccion={seleccionarMarcador}
+            onAgrupacion={seleccionarAgrupacion}
+            panelIntegrado
+            seleccionActiva={seleccionada}
             seleccionada={enfocada}
             objetivoMapa={objetivoMapa}
             propiedadesIniciales={propiedadesIniciales}
@@ -615,8 +656,12 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
 
         <section
           aria-label="Lista de propiedades"
-          className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-slate-50 shadow-lift transition-[height] duration-300 lg:relative lg:inset-auto lg:!h-full lg:rounded-none lg:border-l lg:border-t-0"
-          style={{ height: abierto ? "65%" : BARRA }}
+          className="absolute inset-x-0 bottom-0 z-20 flex max-h-[75%] flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-slate-50 shadow-lift transition-[height] duration-300 lg:relative lg:inset-auto lg:!h-full lg:max-h-none lg:rounded-none lg:border-l lg:border-t-0"
+          style={{
+            height: abierto
+              ? agrupacion.length === 1 ? "auto" : "55%"
+              : BARRA
+          }}
         >
           <div
             role="button"
@@ -651,7 +696,24 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
           </div>
           <div className={"min-h-0 flex-1 overflow-y-auto overscroll-contain " +
             (abierto ? "visible" : "invisible lg:visible")}>
-            <section className="px-4 py-5">
+            <section className="px-4 py-4">
+              {agrupacion.length > 0 && (
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-slate-900">
+                    {agrupacion.length === 1
+                      ? "Propiedad seleccionada"
+                      : "Propiedades en esta ubicación"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={cerrarSeleccion}
+                    className="rounded-lg border bg-white px-3 py-2 text-xs font-bold"
+                  >
+                    Ver todas
+                  </button>
+                </div>
+              )}
+              {!agrupacion.length && (
               <div className="mb-4">
                 <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
                   {usarZona ? "Área visible" : "Inventario publicado"}
@@ -665,8 +727,10 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                   {Math.min(limiteVisible, propiedades.length)} de {totalActual} propiedades
                 </p>
               </div>
+              )}
 
-              <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
+              <div className={"mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 " +
+                (agrupacion.length ? "hidden" : "")}>
                 {[
                   ["zona", "En el mapa"],
                   ["general", "Inventario general"]
@@ -676,6 +740,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     type="button"
                     aria-pressed={modoListado === valor}
                     onClick={() => {
+                      cerrarSeleccion();
                       setModoListado(valor);
                       setLimiteVisible(12);
                     }}
@@ -704,7 +769,11 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                   </Link>
                 </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+                <div className={
+                  agrupacion.length === 1
+                    ? "bm-seleccion-panel"
+                    : "grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2"
+                }>
             {propiedades.slice(0, limiteVisible).map(propiedad => (
               <article
                 key={String(propiedad.id)}
@@ -799,7 +868,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
 
               {(
                 limiteVisible < propiedades.length ||
-                (!usarZona && siguientePagina != null)
+                (!agrupacion.length && !usarZona && siguientePagina != null)
               ) && (
                 <button
                   type="button"

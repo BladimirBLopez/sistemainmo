@@ -44,6 +44,34 @@ function geojson(items) {
   };
 }
 
+function registrarCapsula(mapa, id, fondo, borde) {
+  if (mapa.hasImage(id)) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 72;
+  canvas.height = 64;
+
+  const ctx = canvas.getContext("2d");
+  ctx.beginPath();
+  ctx.moveTo(32, 2);
+  ctx.lineTo(40, 2);
+  ctx.arc(40, 32, 30, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(32, 62);
+  ctx.arc(32, 32, 30, Math.PI / 2, Math.PI * 1.5);
+  ctx.closePath();
+  ctx.fillStyle = fondo;
+  ctx.fill();
+  ctx.strokeStyle = borde;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  mapa.addImage(id, ctx.getImageData(0, 0, 72, 64), {
+    pixelRatio: 2,
+    stretchX: [[32, 40]],
+    content: [16, 8, 56, 56]
+  });
+}
+
 function actualizarCapas(mapa, items) {
   const datos = geojson(items);
   const existente = mapa.getSource(FUENTE);
@@ -54,6 +82,13 @@ function actualizarCapas(mapa, items) {
   }
 
   if (!mapa.isStyleLoaded()) return;
+
+  registrarCapsula(
+    mapa, "bm-precio", "#ffffff", "#94a3b8"
+  );
+  registrarCapsula(
+    mapa, "bm-seleccion", "#101827", "#ffffff"
+  );
 
   mapa.addSource(FUENTE, {
     type: "geojson",
@@ -69,7 +104,7 @@ function actualizarCapas(mapa, items) {
     source: FUENTE,
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": "#101827",
+      "circle-color": "#4a3aff",
       "circle-radius": [
         "step", ["get", "point_count"],
         19, 10, 22, 50, 26
@@ -95,35 +130,62 @@ function actualizarCapas(mapa, items) {
   });
 
   mapa.addLayer({
-    id: "inmuebles-puntos",
-    type: "circle",
-    source: FUENTE,
-    filter: ["!", ["has", "point_count"]],
-    paint: {
-      "circle-radius": 7,
-      "circle-color": "#4a3aff",
-      "circle-stroke-width": 3,
-      "circle-stroke-color": "#ffffff"
-    }
-  });
-
-  mapa.addLayer({
     id: "inmuebles-precios",
     type: "symbol",
     source: FUENTE,
     filter: ["!", ["has", "point_count"]],
     layout: {
+      "icon-image": "bm-precio",
+      "icon-text-fit": "both",
+      "icon-text-fit-padding": [5, 10, 5, 10],
       "text-field": ["get", "precio"],
       "text-size": 13,
-      "text-offset": [0, -1.1],
-      "text-anchor": "bottom"
+      "icon-rotation-alignment": "viewport",
+      "icon-pitch-alignment": "viewport",
+      "text-rotation-alignment": "viewport",
+      "text-pitch-alignment": "viewport"
     },
     paint: {
-      "text-color": "#101827",
-      "text-halo-color": "#ffffff",
-      "text-halo-width": 5
+      "text-color": "#101827"
     }
   });
+
+  mapa.addLayer({
+    id: "inmuebles-seleccion",
+    type: "symbol",
+    source: FUENTE,
+    filter: ["==", ["get", "id"], ""],
+    layout: {
+      "icon-image": "bm-seleccion",
+      "icon-text-fit": "both",
+      "icon-text-fit-padding": [5, 10, 5, 10],
+      "text-field": ["get", "precio"],
+      "text-size": 13,
+      "icon-allow-overlap": true,
+      "text-allow-overlap": true,
+      "icon-rotation-alignment": "viewport",
+      "icon-pitch-alignment": "viewport",
+      "text-rotation-alignment": "viewport",
+      "text-pitch-alignment": "viewport"
+    },
+    paint: {
+      "text-color": "#ffffff"
+    }
+  });
+}
+
+function resaltarPropiedad(mapa, id = "") {
+  if (!mapa?.getLayer("inmuebles-seleccion")) return;
+
+  mapa.setFilter("inmuebles-seleccion",
+    ["==", ["get", "id"], String(id)]
+  );
+
+  mapa.setFilter("inmuebles-precios", [
+    "all",
+    ["!", ["has", "point_count"]],
+    ["!=", ["get", "id"], String(id)]
+  ]);
 }
 
 function crearFicha(p) {
@@ -191,6 +253,9 @@ export default function MapaPublico({
   superficie = null,
   onResultados,
   onSeleccion,
+  onAgrupacion,
+  panelIntegrado = false,
+  seleccionActiva = "",
   seleccionada = "",
   propiedadesIniciales = INVENTARIO_VACIO,
   objetivoMapa = null
@@ -205,7 +270,10 @@ export default function MapaPublico({
   });
   const cargarRef = useRef(null);
   const estiloRef = useRef("calles");
-  const eventosRef = useRef({ onResultados, onSeleccion });
+  const eventosRef = useRef({
+    onResultados, onSeleccion, onAgrupacion, panelIntegrado
+  });
+  const seleccionRef = useRef(seleccionActiva);
   const enfocarRef = useRef(null);
   const ajustarRef = useRef(null);
   const invalidarRef = useRef(null);
@@ -216,10 +284,18 @@ export default function MapaPublico({
   }, [propiedadesIniciales]);
 
   useEffect(() => {
-    eventosRef.current = { onResultados, onSeleccion };
-  }, [onResultados, onSeleccion]);
+    eventosRef.current = {
+      onResultados, onSeleccion, onAgrupacion, panelIntegrado
+    };
+  }, [onResultados, onSeleccion, onAgrupacion, panelIntegrado]);
+
+  useEffect(() => {
+    seleccionRef.current = seleccionActiva;
+    resaltarPropiedad(mapaRef.current, seleccionActiva);
+  }, [seleccionActiva]);
 
   const [estilo, setEstilo] = useState("calles");
+  const [capasAbiertas, setCapasAbiertas] = useState(false);
   const [listo, setListo] = useState(false);
   const [intento, setIntento] = useState(0);
   const [cargando, setCargando] = useState(true);
@@ -383,6 +459,7 @@ export default function MapaPublico({
         const acumulados = new Map();
         let offset = 0;
         let totalZona = 0;
+        let parcial = false;
 
         // Carga progresiva limitada a 1000 inmuebles.
         for (let pagina = 0; pagina < 5; pagina++) {
@@ -408,14 +485,11 @@ export default function MapaPublico({
           itemsRef.current = [...acumulados.values()];
 
           actualizarCapas(mapa, itemsRef.current);
+          resaltarPropiedad(mapa, seleccionRef.current);
           setTotal(totalZona);
           setMostrando(itemsRef.current.length);
 
-          eventosRef.current.onResultados?.({
-            items: itemsRef.current,
-            total: totalZona,
-            parcial: datos.siguiente != null
-          });
+          parcial = datos.siguiente != null;
 
           const siguiente = Number(datos.siguiente);
 
@@ -426,6 +500,14 @@ export default function MapaPublico({
           ) break;
 
           offset = siguiente;
+        }
+
+        if (activo && turno === solicitud) {
+          eventosRef.current.onResultados?.({
+            items: itemsRef.current,
+            total: totalZona,
+            parcial
+          });
         }
 
       } catch (e) {
@@ -460,6 +542,7 @@ export default function MapaPublico({
     mapa.on("style.load", () => {
       if (!activo) return;
       actualizarCapas(mapa, itemsRef.current);
+      resaltarPropiedad(mapa, seleccionRef.current);
       setListo(true);
     });
 
@@ -472,6 +555,7 @@ export default function MapaPublico({
     mapa.on("idle", () => {
       if (activo && !mapa.getSource(FUENTE)) {
         actualizarCapas(mapa, itemsRef.current);
+        resaltarPropiedad(mapa, seleccionRef.current);
       }
     });
 
@@ -508,7 +592,7 @@ export default function MapaPublico({
     mapa.on("click", async e => {
       const capas = [
         "inmuebles-grupos",
-        "inmuebles-puntos",
+        "inmuebles-seleccion",
         "inmuebles-precios"
       ].filter(id => mapa.getLayer(id));
 
@@ -602,6 +686,20 @@ export default function MapaPublico({
         item => item.lat === p.lat && item.lng === p.lng
       );
 
+      if (eventosRef.current.panelIntegrado) {
+        popup?.remove();
+
+        if (coincidentes.length > 1) {
+          eventosRef.current.onAgrupacion?.(
+            coincidentes.map(item => String(item.id))
+          );
+        } else {
+          eventosRef.current.onSeleccion?.(String(p.id));
+        }
+
+        return;
+      }
+
       let contenido = crearFicha(p);
 
       if (coincidentes.length > 1) {
@@ -665,6 +763,8 @@ export default function MapaPublico({
         zoom: Math.max(mapa.getZoom(), 14),
         duration: 500
       });
+
+      if (eventosRef.current.panelIntegrado) return;
 
       popup = new maplibregl.Popup({
         offset: 18,
@@ -737,8 +837,9 @@ export default function MapaPublico({
 
   function cambiarEstilo(nuevo) {
     const mapa = mapaRef.current;
-    if (!mapa || nuevo === estiloRef.current) return;
+    setCapasAbiertas(false);
 
+    if (!mapa || nuevo === estiloRef.current) return;
     estiloRef.current = nuevo;
     setEstilo(nuevo);
     setListo(false);
@@ -759,7 +860,17 @@ export default function MapaPublico({
       <div ref={contenedor} className="absolute inset-0" />
 
       <div className="absolute left-3 top-3 z-10 flex max-w-[75%] flex-col items-start gap-2">
-        <div className="flex rounded-xl bg-white p-1 shadow-lift">
+        <button
+          type="button"
+          aria-expanded={capasAbiertas}
+          onClick={() => setCapasAbiertas(v => !v)}
+          className="rounded-xl bg-white px-4 py-2.5 text-xs font-bold shadow-lift"
+        >
+          Capas {capasAbiertas ? "−" : "+"}
+        </button>
+
+        {capasAbiertas && (
+        <div className="flex flex-wrap rounded-xl bg-white p-1 shadow-lift">
           {[
             ["calles", "Mapa"],
             ["satelite", "Satélite"],
@@ -778,7 +889,23 @@ export default function MapaPublico({
               {nombre}
             </button>
           ))}
+          <button
+            type="button"
+            disabled={!listo}
+            className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-700"
+            onClick={() => {
+              const mapa = mapaRef.current;
+              if (mapa) mapa.easeTo({
+                pitch: mapa.getPitch() > 10 ? 0 : 55,
+                duration: 600
+              });
+              setCapasAbiertas(false);
+            }}
+          >
+            Perspectiva
+          </button>
         </div>
+        )}
 
         <div aria-live="polite" className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-soft">
           {cargando || !listo
@@ -809,22 +936,7 @@ export default function MapaPublico({
         )}
       </div>
 
-      <div className="absolute right-3 top-48 z-10 flex flex-col gap-2">
-        <button
-          type="button"
-          disabled={!listo}
-          className="rounded-xl bg-white px-3 py-3 text-xs font-bold shadow-lift disabled:opacity-50"
-          onClick={() => {
-            const m = mapaRef.current;
-            if (m) m.easeTo({
-              pitch: m.getPitch() > 10 ? 0 : 55,
-              duration: 600
-            });
-          }}
-        >
-          2D/3D
-        </button>
-
+      <div className="absolute right-3 top-48 z-10">
         <button
           type="button"
           disabled={!listo}

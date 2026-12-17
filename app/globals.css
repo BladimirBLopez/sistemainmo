@@ -388,3 +388,35 @@
   width: 40px;
   height: 40px;
 }
+
+
+/* Seleccion integrada: reutiliza la tarjeta del inventario */
+@media (max-width: 1023px) {
+  .bm-seleccion-panel article > a {
+    display: grid;
+    grid-template-columns: minmax(100px, 36%) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .bm-seleccion-panel article > a > div:first-child {
+    aspect-ratio: auto;
+    min-height: 150px;
+  }
+
+  .bm-seleccion-panel article > a > div:nth-child(2) {
+    padding: 12px;
+  }
+
+  .bm-seleccion-panel article h3 {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .bm-seleccion-panel article p {
+    margin-top: 5px;
+  }
+
+  .bm-seleccion-panel article > button {
+    display: none;
+  }
+}
