@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as maplibregl from "maplibre-gl";
+
 
 import {
+  maplibregl,
+  configurarCartografia,
   CLAVE_MAPTILER,
   estiloMapa,
   coordenadasValidas
@@ -70,6 +72,7 @@ export default function MapaUbicacion({
     let activo = true;
 
     try {
+      configurarCartografia();
       mapa = new maplibregl.Map({
         container: contenedor.current,
         style: estiloMapa("calles"),

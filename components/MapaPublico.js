@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as maplibregl from "maplibre-gl";
+
 
 import {
+  maplibregl,
+  configurarCartografia,
   CLAVE_MAPTILER as CLAVE,
   CENTRO_BOLIVIA_MARKET as CENTRO,
   estiloMapa,
@@ -233,6 +235,7 @@ export default function MapaPublico({
     let ultimaConsulta = "";
 
     try {
+      configurarCartografia();
       mapa = new maplibregl.Map({
         container: contenedor.current,
         style: estiloMapa("calles"),
