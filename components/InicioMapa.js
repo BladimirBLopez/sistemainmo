@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   FiBriefcase, FiChevronUp, FiGrid, FiHome, FiLayers, FiMap,
@@ -43,17 +44,224 @@ const ACCESOS = [
   ["/agente/login", "Agente"]
 ];
 
-export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 0, children }) {
+function etiquetaOperacion(valor) {
+  return OPERACIONES.find(([clave]) => clave === valor)?.[1] || valor;
+}
+
+function formatoPrecio(precio, moneda) {
+  if (precio == null) return "Consultar precio";
+
+  const numero = Number(precio);
+  if (!Number.isFinite(numero)) return "Consultar precio";
+
+  const valor = numero.toLocaleString("es-BO", {
+    maximumFractionDigits: 2
+  });
+
+  return `${moneda === "BOB" ? "Bs" : moneda || ""} ${valor}`;
+}
+
+export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [], children }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [menu, setMenu] = useState("");
+  const [resultadosMapa, setResultadosMapa] = useState(null);
+  const [seleccionada, setSeleccionada] = useState("");
+  const [enfocada, setEnfocada] = useState("");
+  const [limiteVisible, setLimiteVisible] = useState(12);
+  const [modoListado, setModoListado] = useState("zona");
+  const [inventario, setInventario] = useState(propiedadesIniciales);
+  const [totalInventario, setTotalInventario] = useState(total);
+  const [siguientePagina, setSiguientePagina] = useState(
+    propiedadesIniciales.length < total
+      ? propiedadesIniciales.length : null
+  );
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [errorPagina, setErrorPagina] = useState("");
+  const paginaRef = useRef(null);
+  const [objetivoMapa, setObjetivoMapa] = useState(null);
+
+  useEffect(() => {
+    setInventario(propiedadesIniciales);
+    setTotalInventario(total);
+    setSiguientePagina(
+      propiedadesIniciales.length < total
+        ? propiedadesIniciales.length : null
+    );
+    setResultadosMapa(null);
+    setSeleccionada("");
+    setEnfocada("");
+    setLimiteVisible(12);
+    setErrorPagina("");
+    setCargandoMas(false);
+    setObjetivoMapa(null);
+
+    return () => {
+      paginaRef.current?.abort();
+      paginaRef.current = null;
+    };
+  }, [propiedadesIniciales, total]);
+
+  async function mostrarMas() {
+    if (limiteVisible < propiedades.length) {
+      setLimiteVisible(v => v + 12);
+      return;
+    }
+
+    if (usarZona || siguientePagina == null ||
+        paginaRef.current) return;
+
+    const controlador = new AbortController();
+    paginaRef.current = controlador;
+
+    const params = new URLSearchParams({
+      modo: "general",
+      offset: String(siguientePagina)
+    });
+
+    for (const [k, v] of Object.entries({
+      ...filtros, q, operacion, tipo
+    })) {
+      if (v != null && v !== "") {
+        params.set(k, String(v));
+      }
+    }
+
+    setCargandoMas(true);
+    setErrorPagina("");
+
+    try {
+      const r = await fetch(
+        "/api/publico/mapa?" + params,
+        { signal: controlador.signal }
+      );
+
+      if (!r.ok) throw new Error("API");
+
+      const datos = await r.json();
+
+      if (
+        controlador.signal.aborted ||
+        paginaRef.current !== controlador
+      ) return;
+
+      setTotalInventario(Number(datos.total || 0));
+
+      const siguiente = Number(datos.siguiente);
+
+      setSiguientePagina(
+        datos.siguiente != null &&
+        Number.isInteger(siguiente) &&
+        siguiente > siguientePagina
+          ? siguiente : null
+      );
+
+      if (!Array.isArray(datos.items) ||
+          !datos.items.length) {
+        setErrorPagina(
+          "El inventario cambió. Actualiza la búsqueda."
+        );
+        return;
+      }
+
+      const unicos = new Map(
+        inventario.map(p => [String(p.id), p])
+      );
+
+      for (const item of datos.items) {
+        unicos.set(String(item.id), item);
+      }
+
+      if (unicos.size === inventario.length) {
+        setErrorPagina(
+          "El inventario cambió. Actualiza la búsqueda."
+        );
+        return;
+      }
+
+      setInventario([...unicos.values()]);
+      setLimiteVisible(v => v + 12);
+
+    } catch (e) {
+      if (e.name !== "AbortError") {
+        setErrorPagina(
+          "No se pudieron cargar más propiedades."
+        );
+      }
+    } finally {
+      if (paginaRef.current === controlador) {
+        paginaRef.current = null;
+        setCargandoMas(false);
+      }
+    }
+  }
+
+  const usarZona =
+    modoListado === "zona" && resultadosMapa !== null;
+
+  const propiedades = usarZona
+    ? resultadosMapa.items
+    : inventario;
+
+  const totalActual = usarZona
+    ? resultadosMapa.total
+    : totalInventario;
+
+  function seleccionarTarjeta(id) {
+    setSeleccionada(id);
+    setEnfocada(id);
+
+    const p = propiedades.find(
+      item => String(item.id) === id
+    );
+
+    if (p) setObjetivoMapa({ ...p });
+
+    setAbierto(false);
+  }
+
+  function seleccionarMarcador(id) {
+    setObjetivoMapa(null);
+    setEnfocada("");
+    setSeleccionada(id);
+    setModoListado("zona");
+    setAbierto(true);
+
+    const indice = (
+      resultadosMapa?.items ?? propiedades
+    ).findIndex(
+      p => String(p.id) === id
+    );
+
+    if (indice >= 0) {
+      setLimiteVisible(v => Math.max(v, indice + 1));
+    }
+  }
+
+  useEffect(() => {
+    if (!seleccionada) return;
+
+    if (
+      !abierto &&
+      !window.matchMedia("(min-width: 1024px)").matches
+    ) return;
+
+    document.getElementById(
+      "inmueble-" + seleccionada
+    )?.scrollIntoView({
+      block: "nearest",
+      behavior: "smooth"
+    });
+  }, [seleccionada, abierto, limiteVisible]);
   const inicioY = useRef(null);
 
   const hrefDe = cambios => {
     const params = new URLSearchParams();
-    const valores = { q, operacion, tipo, ...cambios };
+    const valores = { ...filtros, q, operacion, tipo, ...cambios };
     for (const [clave, valor] of Object.entries(valores)) {
-      if (valor) params.set(clave, valor);
+      if (valor !== "" && valor != null) {
+        params.set(clave, String(valor));
+      }
     }
     const texto = params.toString();
     return texto ? "/?" + texto : "/";
@@ -77,6 +285,43 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
     router.push(hrefDe({ q: valor }), { scroll: false });
   }
 
+  function aplicarFiltros(e) {
+    e.preventDefault();
+
+    const datos = new FormData(e.currentTarget);
+    const nuevos = Object.fromEntries(datos.entries());
+
+    if (!nuevos.moneda) {
+      nuevos.min = "";
+      nuevos.max = "";
+    }
+
+    if (
+      nuevos.min !== "" &&
+      nuevos.max !== "" &&
+      nuevos.min != null &&
+      nuevos.max != null &&
+      Number(nuevos.min) > Number(nuevos.max)
+    ) {
+      window.alert(
+        "El precio mínimo no puede superar al máximo."
+      );
+      return;
+    }
+
+    setMenu("");
+    router.push(hrefDe(nuevos), { scroll: false });
+  }
+
+  const filtrosActivos = [
+    filtros.moneda,
+    filtros.min,
+    filtros.max,
+    filtros.dormitorios,
+    filtros.banos,
+    filtros.superficie
+  ].filter(v => v !== "" && v != null).length;
+
   function alBajarDedo(e) {
     inicioY.current = e.clientY;
   }
@@ -96,13 +341,13 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
     setAbierto(v => !v);
   }
 
-  const textoTotal = total >= 60
-    ? "60+ propiedades"
-    : total + (total === 1 ? " propiedad" : " propiedades");
+  const textoTotal =
+    totalActual.toLocaleString("es-BO") +
+    (totalActual === 1 ? " propiedad" : " propiedades");
 
   return (
     <div className="flex h-screen flex-col bg-white" style={{ height: "100dvh" }}>
-      <header className="relative z-40 border-b border-slate-200 bg-white">
+      <header className="relative z-40 border-b border-slate-200 bg-white shadow-soft">
         {menu && (
           <button
             type="button"
@@ -113,9 +358,14 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
           />
         )}
 
-        <div className="flex items-center gap-2 px-4 py-3">
+        <div className="flex items-center gap-2 px-4 py-4 lg:px-8">
           <Link href="/" className="mr-auto text-lg font-black tracking-tight text-slate-900 sm:text-2xl">
-            BOLIVIA MARKET<span className="text-brand-600">.</span>
+            <span className="block font-display">
+              BOLIVIA MARKET<span className="text-brand-600">.</span>
+            </span>
+            <span className="hidden text-[10px] font-medium uppercase tracking-widest text-slate-500 sm:block">
+              Bienes raíces · Constructoras · Inversiones
+            </span>
           </Link>
 
           <a
@@ -166,18 +416,18 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
             defaultValue={q}
             maxLength={100}
             aria-label="Buscar propiedades"
-            placeholder="Ciudad, zona o inmueble..."
+            placeholder="¿Dónde quieres vivir?"
             className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-slate-900 focus:border-transparent focus:outline-none focus:ring-0"
           />
           <div className="relative">
             <button
               type="button"
-              aria-label="Filtrar por operación"
+              aria-label="Filtros avanzados"
               aria-expanded={menu === "filtros"}
               onClick={() => setMenu(menu === "filtros" ? "" : "filtros")}
               className={
                 "flex h-10 w-10 items-center justify-center rounded-full border " +
-                (operacion
+                ((operacion || filtrosActivos)
                   ? "border-brand-500 bg-brand-50 text-brand-700"
                   : "border-slate-200 bg-white text-slate-700")
               }
@@ -185,30 +435,113 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
               <FiSliders size={18} />
             </button>
             {menu === "filtros" && (
-              <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1 shadow-lift">
-                <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  Operación
-                </p>
-                {OPERACIONES.map(([valor, etiqueta]) => (
-                  <Link
-                    key={etiqueta}
-                    href={hrefDe({ operacion: valor })}
-                    scroll={false}
+              <div className="fixed inset-x-3 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="font-display text-lg font-bold text-slate-900">
+                    Filtros avanzados
+                  </h2>
+                  <button
+                    type="button"
                     onClick={() => setMenu("")}
-                    className={
-                      "block px-4 py-2.5 text-sm font-medium " +
-                      (operacion === valor
-                        ? "bg-brand-50 text-brand-700"
-                        : "text-slate-700 hover:bg-slate-50")
-                    }
+                    className="rounded-lg border px-3 py-1 text-sm"
                   >
-                    {etiqueta}
-                  </Link>
-                ))}
+                    Cerrar
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block text-xs font-semibold text-slate-600">
+                    Operación
+                    <select
+                      name="operacion"
+                      form="filtros-inmobiliarios"
+                      defaultValue={operacion}
+                      className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                    >
+                      {OPERACIONES.map(([v, t]) => (
+                        <option key={v} value={v}>{t}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="block text-xs font-semibold text-slate-600">
+                    Moneda
+                    <select
+                      name="moneda"
+                      form="filtros-inmobiliarios"
+                      defaultValue={filtros.moneda || ""}
+                      className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                    >
+                      <option value="">Cualquier moneda</option>
+                      <option value="BOB">Bolivianos (Bs)</option>
+                      <option value="USD">Dólares (USD)</option>
+                    </select>
+                  </label>
+
+                  <p className="text-xs text-slate-500">
+                    Selecciona una moneda para filtrar por precio.
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      ["min", "Precio mínimo"],
+                      ["max", "Precio máximo"],
+                      ["dormitorios", "Dormitorios mín."],
+                      ["banos", "Baños mín."],
+                      ["superficie", "Superficie mín. m²"]
+                    ].map(([nombre, etiqueta]) => (
+                      <label key={nombre} className="block text-xs font-semibold text-slate-600">
+                        {etiqueta}
+                        <input
+                          form="filtros-inmobiliarios"
+                          name={nombre}
+                          type="number"
+                          min="0"
+                          step={nombre === "dormitorios" || nombre === "banos" ? "1" : "0.01"}
+                          defaultValue={filtros[nombre] ?? ""}
+                          placeholder="Sin límite"
+                          className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                        />
+                      </label>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 border-t pt-4">
+                    <Link
+                      href={hrefDe({
+                        operacion: "",
+                        moneda: "",
+                        min: "",
+                        max: "",
+                        dormitorios: "",
+                        banos: "",
+                        superficie: ""
+                      })}
+                      scroll={false}
+                      onClick={() => setMenu("")}
+                      className="rounded-xl border px-3 py-3 text-center text-sm font-semibold"
+                    >
+                      Limpiar
+                    </Link>
+
+                    <button
+                      type="submit"
+                      form="filtros-inmobiliarios"
+                      className="rounded-xl bg-slate-900 px-3 py-3 text-sm font-bold text-white"
+                    >
+                      Aplicar filtros
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
         </form>
+
+        <form
+          id="filtros-inmobiliarios"
+          onSubmit={aplicarFiltros}
+        />
 
         <nav
           aria-label="Tipo de inmueble"
@@ -237,14 +570,29 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
         </nav>
       </header>
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        <div className="absolute inset-x-0 top-0 isolate" style={{ bottom: BARRA }}>
-          <MapaPublico operacion={operacion} tipo={tipo} busqueda={q} />
+      <div className="relative min-h-0 flex-1 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,38%)]">
+        <div className="absolute inset-x-0 top-0 bottom-[76px] isolate lg:relative lg:inset-auto lg:min-w-0">
+          <MapaPublico
+            operacion={operacion}
+            tipo={tipo}
+            busqueda={q}
+            moneda={filtros.moneda}
+            minimo={filtros.min}
+            maximo={filtros.max}
+            dormitorios={filtros.dormitorios}
+            banos={filtros.banos}
+            superficie={filtros.superficie}
+            onResultados={setResultadosMapa}
+            onSeleccion={seleccionarMarcador}
+            seleccionada={enfocada}
+            objetivoMapa={objetivoMapa}
+            propiedadesIniciales={propiedadesIniciales}
+          />
         </div>
 
         <section
           aria-label="Lista de propiedades"
-          className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-slate-50 shadow-lift transition-[height] duration-300"
+          className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-slate-50 shadow-lift transition-[height] duration-300 lg:relative lg:inset-auto lg:!h-full lg:rounded-none lg:border-l lg:border-t-0"
           style={{ height: abierto ? "88%" : BARRA }}
         >
           <div
@@ -256,7 +604,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
             onPointerUp={alSoltarDedo}
             onPointerCancel={() => { inicioY.current = null; }}
             onKeyDown={alTeclaBarra}
-            className="flex shrink-0 cursor-pointer select-none flex-col items-center justify-center gap-2 bg-white"
+            className="flex shrink-0 cursor-pointer select-none flex-col items-center justify-center gap-2 bg-white lg:hidden"
             style={{ height: BARRA, touchAction: "none" }}
           >
             <span className="h-1.5 w-12 rounded-full bg-slate-300" aria-hidden="true" />
@@ -270,7 +618,191 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", total = 
             </span>
           </div>
 
-          <div inert={!abierto} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="hidden border-b border-slate-200 bg-white px-6 py-4 lg:block">
+            <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
+              Explora Bolivia
+            </p>
+            <p className="mt-1 font-display text-xl font-bold text-slate-900">
+              {textoTotal}
+            </p>
+          </div>
+          <div className={"min-h-0 flex-1 overflow-y-auto overscroll-contain " +
+            (abierto ? "visible" : "invisible lg:visible")}>
+            <section className="px-4 py-5">
+              <div className="mb-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
+                  {usarZona ? "Área visible" : "Inventario publicado"}
+                </p>
+
+                <h2 className="mt-1 font-display text-xl font-bold text-slate-900">
+                  Encuentra tu próximo inmueble
+                </h2>
+
+                <p className="mt-2 text-xs text-slate-500">
+                  {Math.min(limiteVisible, propiedades.length)} de {totalActual} propiedades
+                </p>
+              </div>
+
+              <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
+                {[
+                  ["zona", "En el mapa"],
+                  ["general", "Inventario general"]
+                ].map(([valor, etiqueta]) => (
+                  <button
+                    key={valor}
+                    type="button"
+                    aria-pressed={modoListado === valor}
+                    onClick={() => {
+                      setModoListado(valor);
+                      setLimiteVisible(12);
+                    }}
+                    className={
+                      "rounded-lg px-2 py-2.5 text-xs font-bold " +
+                      (modoListado === valor
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500")
+                    }
+                  >
+                    {etiqueta}
+                  </button>
+                ))}
+              </div>
+
+              {propiedades.length === 0 ? (
+                <div className="rounded-2xl border bg-white p-8 text-center">
+                  <h3 className="font-bold text-slate-800">
+                    No hay inmuebles en esta búsqueda.
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-500">
+                    Mueve el mapa o modifica los filtros.
+                  </p>
+                  <Link href="/" className="mt-4 inline-block text-sm font-bold text-brand-600">
+                    Restablecer búsqueda
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+            {propiedades.slice(0, limiteVisible).map(propiedad => (
+              <article
+                key={String(propiedad.id)}
+                id={"inmueble-" + propiedad.id}
+                className={
+                  "overflow-hidden rounded-2xl border bg-white transition " +
+                  (seleccionada === String(propiedad.id)
+                    ? "border-brand-600 ring-2 ring-brand-200"
+                    : "border-slate-200")
+                }
+              >
+              <Link
+                href={`/propiedad/${propiedad.id}`}
+                className="group block overflow-hidden"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                  {propiedad.portada_url ? (
+                    <Image
+                      src={propiedad.portada_url}
+                      alt={propiedad.titulo}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-slate-400">
+                      Sin fotografía
+                    </div>
+                  )}
+
+                  <span className="absolute left-3 top-3 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white">
+                    {etiquetaOperacion(propiedad.tipo_operacion)}
+                  </span>
+                </div>
+
+                <div className="p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    {propiedad.tipo}
+                  </p>
+
+                  <h3 className="mt-2 line-clamp-2 text-lg font-bold text-slate-900">
+                    {propiedad.titulo}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    {[propiedad.zona, propiedad.ciudad, propiedad.departamento]
+                      .filter(Boolean).join(", ") || "Ubicación no registrada"}
+                  </p>
+
+                  <p className="mt-5 text-2xl font-black text-brand-700">
+                    {formatoPrecio(propiedad.precio, propiedad.moneda)}
+
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                    {propiedad.dormitorios != null && (
+                      <span>{propiedad.dormitorios} dormitorios</span>
+                    )}
+                    {propiedad.banos != null && (
+                      <span>{propiedad.banos} baños</span>
+                    )}
+                    {propiedad.parqueos != null && (
+                      <span>{propiedad.parqueos} parqueos</span>
+                    )}
+                  </div>
+
+                  <p className="mt-4 text-sm font-bold text-brand-600">
+                    Ver propiedad →
+                  </p>
+                </div>
+              </Link>
+
+              {propiedad.lat != null && propiedad.lng != null && (
+                <button
+                  type="button"
+                  onClick={() => seleccionarTarjeta(String(propiedad.id))}
+                  className="mx-4 mb-4 rounded-xl border border-brand-200 px-4 py-2 text-xs font-bold text-brand-700 hover:bg-brand-50"
+                >
+                  Ver ubicación aproximada
+                </button>
+              )}
+
+              {(propiedad.lat == null || propiedad.lng == null) && (
+                <p className="mx-4 mb-4 text-xs text-slate-500">
+                  Ubicación cartográfica no disponible
+                </p>
+              )}
+              </article>
+            ))}
+                </div>
+              )}
+
+              {(
+                limiteVisible < propiedades.length ||
+                (!usarZona && siguientePagina != null)
+              ) && (
+                <button
+                  type="button"
+                  onClick={mostrarMas}
+                  disabled={cargandoMas}
+                  className="mt-5 w-full rounded-xl border bg-white py-3 text-sm font-bold text-slate-800"
+                >
+                  {cargandoMas
+                    ? "Cargando..."
+                    : "Mostrar más propiedades"}
+                </button>
+              )}
+
+              {errorPagina && (
+                <p role="alert" className="mt-3 text-sm text-red-700">
+                  {errorPagina}
+                </p>
+              )}
+
+              {usarZona && resultadosMapa?.parcial && (
+                <p className="mt-4 text-center text-xs text-slate-500">
+                  Acerca el mapa para explorar más resultados de esta zona.
+                </p>
+              )}
+            </section>
+
             {children}
           </div>
         </section>

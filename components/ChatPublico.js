@@ -20,7 +20,7 @@ const utmGuardados = () => {
 const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
-export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLanzador = false }) {
+export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLanzador = false, modoMapa = false }) {
   const [abierto, setAbierto] = useState(false);
   const [paso, setPaso] = useState("libre");
   const [f, setF] = useState({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
@@ -175,7 +175,10 @@ export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLa
         <button
           onClick={() => setAbierto(true)}
           aria-label="Abrir chat"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-gold-500 px-5 py-3.5 text-sm font-semibold text-white shadow-lift transition hover:bg-gold-600"
+          className={
+            "fixed right-5 z-50 flex items-center gap-2 rounded-full bg-gold-500 px-5 py-3.5 text-sm font-semibold text-white shadow-lift transition hover:bg-gold-600 " +
+            (modoMapa ? "bottom-24 lg:bottom-5" : "bottom-5")
+          }
         >
           <FiMessageCircle size={20} /> ¿Te ayudamos?
         </button>

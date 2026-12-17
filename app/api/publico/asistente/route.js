@@ -1,3 +1,9 @@
+import {
+  buscarPropiedadesPublicas,
+  catalogoPropiedadesPublicas,
+  fichaPublicaResumen
+} from "@/lib/propiedades-publicas";
+
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { GoogleGenAI } from "@google/genai";
@@ -140,29 +146,20 @@ export async function POST(request) {
     const pid = d.propiedad_id || null;
 
     let interes = null;
+
     if (pid) {
-      const [p] = await sql`
-        SELECT titulo, tipo, zona, ciudad, tipo_operacion,
-          precio::text AS precio, moneda
-        FROM public.propiedades
-        WHERE id = ${pid} AND estado_publicacion = 'publicada'
-          AND estado_comercial = 'disponible'
-        LIMIT 1
-      `;
-      interes = p || null;
+      const datos = await buscarPropiedadesPublicas(
+        {},
+        { id: pid, limite: 1 }
+      );
+
+      interes = datos.items[0]
+        ? fichaPublicaResumen(datos.items[0])
+        : null;
     }
 
-    const catalogo = await sql`
-
-      SELECT p.tipo, p.tipo_operacion AS operacion, COUNT(*)::int AS n
-
-      FROM public.propiedades p
-
-      WHERE p.estado_publicacion = 'publicada' AND p.estado_comercial = 'disponible'
-
-      GROUP BY p.tipo, p.tipo_operacion
-
-    `;
+    const catalogo =
+      await catalogoPropiedadesPublicas();
 
     const prompt = `
 Eres el asistente virtual de una inmobiliaria y constructora en Bolivia. Chateas por una ventana tipo WhatsApp.
@@ -337,32 +334,17 @@ ${JSON.stringify({
     let resultados = [];
     const pideVer = /\b(otras?|m[aá]s|ver)\b.*\b(opciones?|propiedades|inmuebles)\b/i.test(d.mensaje);
     if (!interes && (cambio || pideVer) && (filtros.operacion || filtros.tipo || filtros.zona || filtros.max)) {
-      const zona = filtros.zona === "cualquiera" ? "" : filtros.zona;
-      const patron = `%${zona.replace(/[\\%_]/g, "\\$&")}%`;
-      const op = filtros.operacion;
-      const tipo = filtros.tipo;
-      const max = filtros.max;
-      const moneda = filtros.moneda;
-      const filas = await sql`
-        SELECT p.id, p.titulo, p.tipo, p.ciudad, p.zona, p.tipo_operacion,
-          p.precio::text AS precio, p.moneda,
-          (SELECT i.secure_url FROM public.propiedad_imagenes i
-            WHERE i.propiedad_id = p.id
-            ORDER BY i.es_portada DESC, i.orden, i.id LIMIT 1) AS portada_url
-        FROM public.propiedades p
-        WHERE p.estado_publicacion = 'publicada'
-          AND p.estado_comercial = 'disponible'
-          AND (${op} = '' OR p.tipo_operacion = ${op})
-          AND (${tipo} = '' OR p.tipo = ${tipo})
-          AND (${zona} = '' OR COALESCE(p.zona,'') ILIKE ${patron}
-               OR COALESCE(p.ciudad,'') ILIKE ${patron}
-               OR p.titulo ILIKE ${patron})
-          AND (${max} = '' OR (p.moneda = ${moneda}
-               AND p.precio <= NULLIF(${max}, '')::numeric))
-        ORDER BY p.creado_en DESC
-        LIMIT 3
-      `;
-      resultados = filas.map(f => ({ ...f, id: String(f.id) }));
+      const datos = await buscarPropiedadesPublicas({
+        q: filtros.zona === "cualquiera"
+          ? "" : filtros.zona,
+        operacion: filtros.operacion,
+        tipo: filtros.tipo,
+        moneda: filtros.max ? filtros.moneda : "",
+        max: filtros.max
+      }, { limite: 3 });
+
+      resultados = datos.items.map(fichaPublicaResumen);
+
       if (!resultados.length && !lead_creado && !quiereContacto) {
         respuesta = `${respuesta} Por ahora no tengo opciones publicadas con esos datos, pero un asesor puede avisarte cuando haya.`.slice(0, 500);
       }
