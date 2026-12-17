@@ -1,21 +1,11 @@
 import { NextResponse } from "next/server";
-import {
-  COOKIE_NAME,
-  verificarTokenSesion
-} from "@/lib/auth";
+import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 
-const AGENTE_COOKIE_NAME = "sistemainmo_agente_session";
-
-async function tokenAgenteValido(token) {
-  const payload = await verificarTokenSesion(
-    token,
-    "sistemainmo-agente"
-  );
-
-  return payload?.rol === "agente" &&
-    typeof payload.agenteId === "string";
-}
+import {
+  AGENTE_COOKIE_NAME,
+  verificarSesionAgente
+} from "@/lib/auth-agente";
 
 export async function middleware(request) {
   const ruta = request.nextUrl.pathname;
@@ -41,7 +31,7 @@ export async function middleware(request) {
 
   if (ruta.startsWith("/agente") || ruta.startsWith("/api/agente/")) {
     const token = request.cookies.get(AGENTE_COOKIE_NAME)?.value;
-    const valido = await tokenAgenteValido(token);
+    const valido = await verificarSesionAgente(token);
     if (valido) return NextResponse.next();
 
     if (ruta.startsWith("/api/agente/")) {

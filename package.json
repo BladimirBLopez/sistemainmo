@@ -10,6 +10,8 @@
   "dependencies": {
     "@google/genai": "^3.6.1",
     "@neondatabase/serverless": "1.2.1",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "bcryptjs": "3.0.3",
     "cloudinary": "2.11.0",
     "jose": "6.2.18",
