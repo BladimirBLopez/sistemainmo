@@ -210,6 +210,7 @@ export default function MapaPublico({
 
   const [estilo, setEstilo] = useState("calles");
   const [listo, setListo] = useState(false);
+  const [intento, setIntento] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [total, setTotal] = useState(0);
@@ -217,6 +218,10 @@ export default function MapaPublico({
 
   useEffect(() => {
     if (!CLAVE || !contenedor.current) return;
+
+    setError("");
+    setCargando(true);
+    setListo(false);
 
     let mapa;
     let activo = true;
@@ -238,8 +243,15 @@ export default function MapaPublico({
         maxPitch: 65,
         renderWorldCopies: false
       });
-    } catch {
-      setError("El dispositivo no admite el mapa vectorial.");
+    } catch (e) {
+      const detalle = String(
+        e?.message || "Error desconocido"
+      ).replace(/https?:\/\/\S+/g, "[URL]")
+       .slice(0, 300);
+
+      console.error("MapLibre:", detalle);
+      contenedor.current?.replaceChildren();
+      setError("No se pudo iniciar el mapa: " + detalle);
       setCargando(false);
       return;
     }
@@ -596,7 +608,7 @@ export default function MapaPublico({
       ajustarRef.current = null;
       invalidarRef.current = null;
     };
-  }, []);
+  }, [intento]);
 
   useEffect(() => {
     filtros.current = {
@@ -691,12 +703,12 @@ export default function MapaPublico({
               className="ml-2 font-bold underline"
               onClick={() => {
                 setError("");
-                if (!listo) {
-                  mapaRef.current?.setStyle(
-                    estiloMapa(estiloRef.current),
-                    { diff: false }
-                  );
+
+                if (!mapaRef.current || !listo) {
+                  setIntento(v => v + 1);
+                  return;
                 }
+
                 cargarRef.current?.(true);
               }}
             >
