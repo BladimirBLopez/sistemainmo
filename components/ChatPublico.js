@@ -176,17 +176,20 @@ export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLa
           onClick={() => setAbierto(true)}
           aria-label="Abrir chat"
           className={
-            "fixed right-5 z-50 flex items-center gap-2 rounded-full bg-gold-500 px-5 py-3.5 text-sm font-semibold text-white shadow-lift transition hover:bg-gold-600 " +
-            (modoMapa ? "bottom-24 lg:bottom-5" : "bottom-5")
+            "fixed right-5 z-50 flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-lift transition hover:bg-slate-800 " +
+            (modoMapa ? "bottom-28 lg:bottom-6" : "bottom-5")
           }
         >
-          <FiMessageCircle size={20} /> ¿Te ayudamos?
+          <FiMessageCircle size={20} />
+          <span className={modoMapa ? "hidden lg:inline" : ""}>
+            ¿Te ayudamos?
+          </span>
         </button>
       )}
 
       {abierto && (
         <div className="fixed bottom-4 right-[5vw] z-50 flex max-h-[80vh] w-[90vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-[#d1d7db] bg-white shadow-2xl sm:bottom-6 sm:right-6">
-          <header className="flex items-center gap-3 bg-[#075e54] px-3 py-3 text-white"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a24b] text-xs font-bold text-[#1a0505]">BM</div>
+          <header className="flex items-center gap-3 bg-slate-900 px-3 py-3 text-white"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a24b] text-xs font-bold text-[#1a0505]">BM</div>
             <div className="flex-1 leading-tight">
               <p className="text-sm font-semibold leading-tight">Asistente inmobiliario</p>
               <p className="text-[11px] leading-tight text-white/70">{pensando ? "escribiendo..." : "en línea"}</p>

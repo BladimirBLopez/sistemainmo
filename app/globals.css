@@ -323,3 +323,68 @@
   font-size: 20px;
   padding: 2px 6px;
 }
+
+
+/* Bolivia Market: interfaz cartografica publica */
+.bm-mapa .bm-popup .maplibregl-popup-content {
+  padding: 10px;
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(15,23,42,.20);
+}
+
+.bm-mapa .bm-popup .maplibregl-popup-close-button {
+  top: 5px;
+  right: 5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: white;
+  color: #101827;
+  font-size: 18px;
+  z-index: 1;
+}
+
+.bm-ficha-mapa {
+  display: block;
+  width: 224px;
+  max-width: calc(100vw - 76px);
+  color: #101827;
+  overflow: hidden;
+}
+
+.bm-ficha-imagen {
+  display: block;
+  width: 100%;
+  height: 108px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.bm-ficha-titulo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bm-grupo-mapa {
+  width: 224px;
+  max-width: calc(100vw - 76px);
+  max-height: 230px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bm-mapa .maplibregl-ctrl-group {
+  border: 1px solid rgba(15,23,42,.08);
+  box-shadow: 0 3px 14px rgba(15,23,42,.10);
+}
+
+.bm-mapa .maplibregl-ctrl-group button {
+  width: 40px;
+  height: 40px;
+}

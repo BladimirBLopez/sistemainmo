@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-
 import {
   maplibregl,
   configurarCartografia,
@@ -73,7 +72,7 @@ function actualizarCapas(mapa, items) {
       "circle-color": "#101827",
       "circle-radius": [
         "step", ["get", "point_count"],
-        20, 10, 25, 50, 30
+        19, 10, 22, 50, 26
       ],
       "circle-stroke-width": 3,
       "circle-stroke-color": "#ffffff"
@@ -101,7 +100,7 @@ function actualizarCapas(mapa, items) {
     source: FUENTE,
     filter: ["!", ["has", "point_count"]],
     paint: {
-      "circle-radius": 8,
+      "circle-radius": 7,
       "circle-color": "#4a3aff",
       "circle-stroke-width": 3,
       "circle-stroke-color": "#ffffff"
@@ -116,13 +115,13 @@ function actualizarCapas(mapa, items) {
     layout: {
       "text-field": ["get", "precio"],
       "text-size": 13,
-      "text-offset": [0, -1.5],
+      "text-offset": [0, -1.1],
       "text-anchor": "bottom"
     },
     paint: {
       "text-color": "#101827",
       "text-halo-color": "#ffffff",
-      "text-halo-width": 3
+      "text-halo-width": 5
     }
   });
 }
@@ -130,7 +129,7 @@ function actualizarCapas(mapa, items) {
 function crearFicha(p) {
   const ficha = document.createElement("a");
   ficha.href = "/propiedad/" + encodeURIComponent(p.id);
-  ficha.className = "block w-56 overflow-hidden text-slate-900";
+  ficha.className = "bm-ficha-mapa";
 
   if (p.portada_url) {
     try {
@@ -140,14 +139,14 @@ function crearFicha(p) {
         imagen.src = url.href;
         imagen.alt = p.titulo || "Propiedad";
         imagen.loading = "lazy";
-        imagen.className = "mb-3 h-32 w-full rounded-lg object-cover";
+        imagen.className = "bm-ficha-imagen";
         ficha.append(imagen);
       }
     } catch {}
   }
 
   const titulo = document.createElement("p");
-  titulo.className = "font-semibold";
+  titulo.className = "bm-ficha-titulo";
   titulo.textContent = p.titulo || "Propiedad";
 
   const ubicacion = document.createElement("p");
@@ -155,7 +154,7 @@ function crearFicha(p) {
   ubicacion.textContent = [p.zona, p.ciudad].filter(Boolean).join(", ");
 
   const precio = document.createElement("p");
-  precio.className = "mt-2 text-lg font-bold text-brand-600";
+  precio.className = "mt-2 text-lg font-extrabold text-slate-900";
   precio.textContent = textoPrecio(p);
 
   const enlace = document.createElement("p");
@@ -166,7 +165,17 @@ function crearFicha(p) {
   aviso.className = "mt-2 text-xs text-slate-500";
   aviso.textContent = "Ubicación aproximada";
 
-  ficha.append(titulo, ubicacion, precio, aviso, enlace);
+  const detalles = document.createElement("p");
+  detalles.className = "mt-2 text-xs text-slate-600";
+  detalles.textContent = [
+    p.dormitorios > 0 ? p.dormitorios + " dorm." : "",
+    p.banos > 0 ? p.banos + " baños" : "",
+    p.parqueos > 0 ? p.parqueos + " garajes" : ""
+  ].filter(Boolean).join(" · ");
+
+  ficha.append(precio, titulo, ubicacion);
+  if (detalles.textContent) ficha.append(detalles);
+  ficha.append(aviso, enlace);
   return ficha;
 }
 
@@ -238,7 +247,7 @@ export default function MapaPublico({
       configurarCartografia();
       mapa = new maplibregl.Map({
         container: contenedor.current,
-        style: estiloMapa("calles"),
+        style: estiloMapa(estiloRef.current),
         center: CENTRO,
         zoom: 12,
         minZoom: 5,
@@ -598,7 +607,7 @@ export default function MapaPublico({
       if (coincidentes.length > 1) {
         contenido = document.createElement("div");
         contenido.className =
-          "w-64 max-h-72 overflow-y-auto space-y-2";
+          "bm-grupo-mapa space-y-2";
 
         const titulo = document.createElement("p");
         titulo.className = "font-bold text-slate-900";
@@ -634,7 +643,8 @@ export default function MapaPublico({
       popup = new maplibregl.Popup({
         offset: 18,
         closeOnClick: false,
-        maxWidth: "280px"
+        maxWidth: "260px",
+        className: "bm-popup"
       })
         .setLngLat([p.lng, p.lat])
         .setDOMContent(contenido)
@@ -652,14 +662,15 @@ export default function MapaPublico({
 
       mapa.easeTo({
         center: [p.lng, p.lat],
-        zoom: Math.max(mapa.getZoom(), 17),
+        zoom: Math.max(mapa.getZoom(), 14),
         duration: 500
       });
 
       popup = new maplibregl.Popup({
         offset: 18,
         closeOnClick: false,
-        maxWidth: "280px"
+        maxWidth: "260px",
+        className: "bm-popup"
       })
         .setLngLat([p.lng, p.lat])
         .setDOMContent(crearFicha(p))
@@ -744,7 +755,7 @@ export default function MapaPublico({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-slate-100">
+    <div className="bm-mapa relative h-full w-full overflow-hidden bg-slate-100">
       <div ref={contenedor} className="absolute inset-0" />
 
       <div className="absolute left-3 top-3 z-10 flex max-w-[75%] flex-col items-start gap-2">
@@ -772,7 +783,7 @@ export default function MapaPublico({
         <div aria-live="polite" className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-soft">
           {cargando || !listo
             ? "Cargando mapa..."
-            : `${mostrando} de ${total} propiedades en esta zona`}
+            : `${mostrando} de ${total} propiedades`}
         </div>
 
         {error && (

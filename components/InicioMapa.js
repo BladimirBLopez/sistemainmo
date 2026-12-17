@@ -17,7 +17,7 @@ const MapaPublico = dynamic(() => import("./MapaPublico"), {
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "59169356292";
 const MENSAJE_PUBLICAR = "Hola, quiero publicar mi propiedad en Bolivia Market.";
-const BARRA = 76;
+const BARRA = 64;
 
 const FICHAS = [
   { valor: "", etiqueta: "Todo", Icono: FiGrid },
@@ -358,7 +358,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
           />
         )}
 
-        <div className="flex items-center gap-2 px-4 py-4 lg:px-8">
+        <div className="flex items-center gap-2 px-4 py-3 lg:px-8">
           <Link href="/" className="mr-auto text-lg font-black tracking-tight text-slate-900 sm:text-2xl">
             <span className="block font-display">
               BOLIVIA MARKET<span className="text-brand-600">.</span>
@@ -416,7 +416,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             defaultValue={q}
             maxLength={100}
             aria-label="Buscar propiedades"
-            placeholder="¿Dónde quieres vivir?"
+            placeholder="Ciudad, zona o propiedad"
             className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-slate-900 focus:border-transparent focus:outline-none focus:ring-0"
           />
           <div className="relative">
@@ -544,6 +544,29 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
         />
 
         <nav
+          aria-label="Operación inmobiliaria"
+          className="flex items-center gap-1.5 overflow-x-auto px-4 pb-3"
+        >
+          {OPERACIONES.map(([valor, etiqueta]) => (
+            <Link
+              key={valor}
+              href={hrefDe({ operacion: valor })}
+              scroll={false}
+              aria-current={operacion === valor ? "true" : undefined}
+              className={
+                "shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition " +
+                (operacion === valor
+                  ? "bg-slate-900 text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200")
+              }
+            >
+              {valor === "venta" ? "Comprar" :
+               valor === "alquiler" ? "Alquilar" : etiqueta}
+            </Link>
+          ))}
+        </nav>
+
+        <nav
           aria-label="Tipo de inmueble"
           className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
@@ -571,7 +594,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
       </header>
 
       <div className="relative min-h-0 flex-1 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,38%)]">
-        <div className="absolute inset-x-0 top-0 bottom-[76px] isolate lg:relative lg:inset-auto lg:min-w-0">
+        <div className="absolute inset-x-0 top-0 bottom-[64px] isolate lg:relative lg:inset-auto lg:min-w-0">
           <MapaPublico
             operacion={operacion}
             tipo={tipo}
@@ -593,7 +616,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
         <section
           aria-label="Lista de propiedades"
           className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-slate-50 shadow-lift transition-[height] duration-300 lg:relative lg:inset-auto lg:!h-full lg:rounded-none lg:border-l lg:border-t-0"
-          style={{ height: abierto ? "88%" : BARRA }}
+          style={{ height: abierto ? "65%" : BARRA }}
         >
           <div
             role="button"
@@ -697,7 +720,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                 href={`/propiedad/${propiedad.id}`}
                 className="group block overflow-hidden"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   {propiedad.portada_url ? (
                     <Image
                       src={propiedad.portada_url}
@@ -712,7 +735,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     </div>
                   )}
 
-                  <span className="absolute left-3 top-3 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white">
+                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-sm">
                     {etiquetaOperacion(propiedad.tipo_operacion)}
                   </span>
                 </div>
@@ -731,7 +754,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                       .filter(Boolean).join(", ") || "Ubicación no registrada"}
                   </p>
 
-                  <p className="mt-5 text-2xl font-black text-brand-700">
+                  <p className="mt-3 text-2xl font-extrabold text-slate-900">
                     {formatoPrecio(propiedad.precio, propiedad.moneda)}
 
                   </p>
@@ -760,7 +783,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                   onClick={() => seleccionarTarjeta(String(propiedad.id))}
                   className="mx-4 mb-4 rounded-xl border border-brand-200 px-4 py-2 text-xs font-bold text-brand-700 hover:bg-brand-50"
                 >
-                  Ver ubicación aproximada
+                  Ver en el mapa
                 </button>
               )}
 
