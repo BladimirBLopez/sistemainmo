@@ -262,9 +262,13 @@ export default function MapaPublico({
     mapaRef.current = mapa;
 
     function ajustarVista(items) {
-      const puntos = items.filter(p =>
-        coordenadasValidas(p.lat, p.lng)
-      );
+      const puntos = Array.from(new Map(
+        items.filter(p =>
+          coordenadasValidas(p.lat, p.lng)
+        ).map(p => [
+          `${p.lng},${p.lat}`, p
+        ])
+      ).values());
 
       if (!puntos.length) {
         mapa.jumpTo({
@@ -279,7 +283,9 @@ export default function MapaPublico({
       if (puntos.length === 1) {
         mapa.jumpTo({
           center: [puntos[0].lng, puntos[0].lat],
-          zoom: 13
+          zoom: 13,
+          pitch: 0,
+          bearing: 0
         });
         return;
       }
@@ -293,6 +299,8 @@ export default function MapaPublico({
       mapa.fitBounds(limites, {
         padding: 65,
         maxZoom: 14,
+        pitch: 0,
+        bearing: 0,
         duration: 0
       });
     }
@@ -498,28 +506,86 @@ export default function MapaPublico({
       if (!capas.length) return;
 
       const encontrados = mapa.queryRenderedFeatures(
-        e.point, { layers: capas }
+        [
+          [e.point.x - 12, e.point.y - 12],
+          [e.point.x + 12, e.point.y + 12]
+        ],
+        { layers: capas }
       );
 
       const feature = encontrados[0];
       if (!feature) return;
 
+      let p;
+
       if (feature.properties.cluster) {
         try {
-          const zoom = await mapa.getSource(FUENTE)
-            .getClusterExpansionZoom(feature.properties.cluster_id);
+          const fuente = mapa.getSource(FUENTE);
+          const cantidad = Number(
+            feature.properties.point_count
+          );
 
-          if (activo) mapa.easeTo({
-            center: feature.geometry.coordinates,
-            zoom: Math.min(mapa.getMaxZoom(), zoom)
-          });
-        } catch {}
-        return;
+          const turno = solicitud;
+          const hojas = await fuente.getClusterLeaves(
+            feature.properties.cluster_id,
+            cantidad,
+            0
+          );
+
+          if (!activo || turno !== solicitud ||
+              fuente !== mapa.getSource(FUENTE)) return;
+
+          const ids = new Set(
+            hojas.map(h => String(h.properties.id))
+          );
+
+          const agrupadas = itemsRef.current.filter(
+            item => ids.has(String(item.id))
+          );
+
+          const primera = agrupadas[0];
+
+          const mismaUbicacion =
+            primera &&
+            agrupadas.length === cantidad &&
+            agrupadas.every(item =>
+              item.lat === primera.lat &&
+              item.lng === primera.lng
+            );
+
+          if (mismaUbicacion) {
+            p = primera;
+          } else {
+            const zoom = await fuente
+              .getClusterExpansionZoom(
+                feature.properties.cluster_id
+              );
+
+            if (activo && turno === solicitud &&
+                fuente === mapa.getSource(FUENTE)) {
+              mapa.easeTo({
+                center: feature.geometry.coordinates,
+                zoom: Math.min(mapa.getMaxZoom(), zoom)
+              });
+            }
+
+            return;
+          }
+        } catch (error) {
+          if (activo) {
+            console.warn(
+              "No se pudo seleccionar la agrupacion",
+              error?.name
+            );
+          }
+          return;
+        }
+      } else {
+        p = itemsRef.current.find(
+          item => String(item.id) ===
+            String(feature.properties.id)
+        );
       }
-
-      const p = itemsRef.current.find(
-        item => String(item.id) === String(feature.properties.id)
-      );
 
       if (!p) return;
 
