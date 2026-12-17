@@ -444,7 +444,7 @@ export default function MapaPublico({
     });
 
     mapa.on("load", () => {
-      iniciado = true;
+      if (!activo) return;
       actualizarCapas(mapa, itemsRef.current);
       cargar();
     });
@@ -455,11 +455,19 @@ export default function MapaPublico({
       }
     });
 
-    mapa.on("error", () => {
-      if (activo && !mapa.isStyleLoaded()) {
-        setError("No se pudo cargar la cartografia.");
-        setCargando(false);
-      }
+    mapa.on("error", evento => {
+      if (!activo) return;
+
+      const detalle = String(
+        evento?.error?.message ||
+        "Error cartografico desconocido"
+      ).replace(/https?:\/\/\S+/g, "[URL]")
+       .replace(/([?&]key=)[^&\s]+/gi, "$1[OCULTO]")
+       .slice(0, 300);
+
+      console.error("MapLibre recurso:", detalle);
+
+      setError("Cartografia: " + detalle);
     });
 
     mapa.on("movestart", () => {
@@ -594,6 +602,9 @@ export default function MapaPublico({
     });
 
     observador.observe(contenedor.current);
+
+    iniciado = true;
+    cargar();
 
     return () => {
       activo = false;
