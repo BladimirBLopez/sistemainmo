@@ -1,8 +1,28 @@
+import {
+  obtenerSesionesAnteriores,
+  cookiesComerciales,
+  eliminarCookiesComerciales
+} from "@/lib/auth-portal";
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { sqlAuth as sql } from "@/lib/db";
+import {
+  authUsuarioHabilitado
+} from "@/lib/activacion-usuario";
+import {
+  identificarUsuarioGoogle,
+  registrarUsuarioGoogle,
+  vincularUsuarioGoogle
+} from "@/lib/identidad-google";
+import {
+  USUARIO_COOKIE_NAME,
+  USUARIO_COOKIE_OPTIONS,
+  crearSesionUsuario,
+  leerTokenUsuario
+} from "@/lib/auth-usuario";
 import {
   GOOGLE_OAUTH_ORIGEN,
   origenGoogleValido,
+  leerRetornoGoogle,
   verificarIdentidadGoogle,
   limpiarCookieGoogle
 } from "@/lib/oauth-google";
@@ -24,11 +44,15 @@ function finalizar(respuesta) {
   return limpiarCookieGoogle(respuesta);
 }
 
-function volver(codigo) {
+function volver(codigo, modo = "agente") {
   return finalizar(
     NextResponse.redirect(
       new URL(
-        "/agente/login?error=" + codigo,
+        (modo === "vincular"
+          ? "/acceso?seleccionar=1&vinculacion=error&error="
+          : modo === "usuario"
+            ? "/acceso?error="
+            : "/agente/login?error=") + codigo,
         GOOGLE_OAUTH_ORIGEN
       )
     )
@@ -36,9 +60,30 @@ function volver(codigo) {
 }
 
 export async function GET(request) {
+  let modo = "agente";
+
   try {
     if (!origenGoogleValido(request)) {
       return volver("google");
+    }
+
+    const retorno = leerRetornoGoogle(request);
+
+    if (!retorno) {
+      return volver("google");
+    }
+
+    modo = retorno.modo;
+
+    if (retorno.cancelado) {
+      return volver("google", modo);
+    }
+
+    if (
+      ["usuario", "vincular"].includes(modo) &&
+      !authUsuarioHabilitado()
+    ) {
+      return volver("sinacceso", modo);
     }
 
     const clave = obtenerClaveIpUsuario(
@@ -47,20 +92,103 @@ export async function GET(request) {
     );
 
     if (!(await reservarIntentoUsuario(clave, 20))) {
-      return volver("intentos");
+      return volver("intentos", modo);
+    }
+
+    let sesionVinculacion = null;
+
+    if (modo === "vincular") {
+      const token = request.cookies.get(
+        USUARIO_COOKIE_NAME
+      )?.value;
+
+      if (!token) return volver("sinacceso", modo);
+
+      sesionVinculacion = await leerTokenUsuario(token);
+
+      if (
+        !sesionVinculacion ||
+        sesionVinculacion.hash !== retorno.vinculacion
+      ) return volver("sinacceso", modo);
     }
 
     const identidad = await verificarIdentidadGoogle(
       request
     );
 
-    if (!identidad) {
-      return volver("google");
+    if (!identidad || identidad.modo !== modo) {
+      return volver("google", modo);
     }
 
-    // El modo central se habilitara posteriormente.
-    if (identidad.modo !== "agente") {
-      return volver("sinacceso");
+    if (modo === "vincular") {
+      if (!authUsuarioHabilitado()) {
+        return volver("sinacceso", modo);
+      }
+
+      if (!(await vincularUsuarioGoogle(
+        identidad, sesionVinculacion
+      ))) return volver("sinacceso", modo);
+
+      return finalizar(
+        NextResponse.redirect(
+          new URL(
+            "/acceso?seleccionar=1&vinculacion=ok",
+            GOOGLE_OAUTH_ORIGEN
+          )
+        )
+      );
+    }
+
+    if (modo === "usuario") {
+      if (!authUsuarioHabilitado()) {
+        return volver("sinacceso", modo);
+      }
+
+      let acceso = await identificarUsuarioGoogle(
+        identidad
+      );
+
+      if (acceso.estado === "nueva") {
+        acceso = await registrarUsuarioGoogle(
+          identidad
+        );
+      }
+
+      if (
+        !["autorizada", "registrada"]
+          .includes(acceso.estado)
+      ) {
+        return volver("sinacceso", modo);
+      }
+
+      const token = await crearSesionUsuario(
+        acceso.usuarioId,
+        acceso.sessionVersion,
+        await obtenerSesionesAnteriores(request.cookies)
+      );
+
+      if (!token) {
+        return volver("sinacceso", modo);
+      }
+
+      const respuesta = NextResponse.redirect(
+        new URL("/acceso", GOOGLE_OAUTH_ORIGEN)
+      );
+
+
+      eliminarCookiesComerciales(respuesta, cookiesComerciales());
+
+      respuesta.cookies.set(
+        USUARIO_COOKIE_NAME,
+        token,
+        USUARIO_COOKIE_OPTIONS
+      );
+
+      return finalizar(respuesta);
+    }
+
+    if (modo !== "agente") {
+      return volver("sinacceso", modo);
     }
 
     // Identificacion exclusiva por Google sub.
@@ -70,9 +198,11 @@ export async function GET(request) {
       SELECT
         id::text AS id,
         session_version::text AS session_version
-      FROM public.agentes
+      FROM public.agentes a
       WHERE google_sub = ${identidad.sub}
         AND estado = 'activo'
+      AND a.usuario_id IS NULL
+      AND (to_jsonb(a)->>'acceso_central_desde') IS NULL
       LIMIT 1
     `;
 
@@ -82,12 +212,20 @@ export async function GET(request) {
 
     const token = await crearSesionAgente(
       agente.id,
-      agente.session_version
+      agente.session_version,
+        await obtenerSesionesAnteriores(request.cookies)
     );
+
+    if (!token) {
+      return volver("sinacceso");
+    }
 
     const respuesta = NextResponse.redirect(
       new URL("/agente", GOOGLE_OAUTH_ORIGEN)
     );
+
+
+    eliminarCookiesComerciales(respuesta, cookiesComerciales());
 
     respuesta.cookies.set(
       AGENTE_COOKIE_NAME,
@@ -98,6 +236,6 @@ export async function GET(request) {
     return finalizar(respuesta);
 
   } catch {
-    return volver("google");
+    return volver("google", modo);
   }
 }

@@ -1,21 +1,22 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import Link from "next/link";
 import TarjetaInteractiva from "@/components/admin/TarjetaInteractiva";
 import TarjetaPropiedad from "@/components/TarjetaPropiedad";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
-import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 
 export const dynamic = "force-dynamic";
 
 export default async function MisPropiedades({ searchParams }) {
   const store = await cookies();
-  const agente = await obtenerAgenteActivo(
-    store.get(AGENTE_COOKIE_NAME)?.value
-  );
+  const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect("/agente/login");
+  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
 
   const parametros = searchParams ? await searchParams : {};
   const ficha = typeof parametros.ficha === "string" ? parametros.ficha : "";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generarHashPassword } from "@/lib/password";
-import { sql } from "@/lib/db";
+import { sqlAuth as sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { leerJsonLimitado } from "@/lib/http-json";

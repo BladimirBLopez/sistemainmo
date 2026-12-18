@@ -1406,17 +1406,10 @@ BEGIN
         WHERE agente_id = v_destino
           AND revocado_en IS NULL;
 
-    ELSIF v_inv.tipo IN (
-        'cliente','inversionista'
-    ) THEN
-
-        UPDATE public.portal_sesiones
-        SET revocado_en = v_ahora
-        WHERE rol = v_inv.tipo
-          AND persona_id = v_destino
-          AND revocado_en IS NULL;
-
     END IF;
+
+    -- Clientes e inversionistas:
+    -- revocacion automatica mediante triggers de perfil.
 
     -- Invalidar sesiones centrales anteriores.
     PERFORM public.invalidar_acceso_usuario(
@@ -2366,5 +2359,734 @@ REVOKE ALL ON FUNCTION
         bigint,bigint,text
     )
 FROM PUBLIC;
+
+
+
+-- Proteccion de asignaciones directas de roles.
+-- El propietario conserva las operaciones administrativas.
+-- Los privilegios del rol de aplicacion se conceden
+-- separadamente durante el aprovisionamiento.
+
+ALTER TABLE public.usuario_roles
+    ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY usuario_roles_lectura
+ON public.usuario_roles
+FOR SELECT
+TO PUBLIC
+USING (true);
+
+CREATE POLICY usuario_roles_registro_basico
+ON public.usuario_roles
+FOR INSERT
+TO PUBLIC
+WITH CHECK (
+    EXISTS (
+        SELECT 1
+        FROM public.roles r
+        WHERE r.id = rol_id
+          AND r.codigo = 'usuario'
+          AND r.activo = true
+          AND r.alcance = 'global'
+    )
+);
+
+
+REVOKE ALL ON FUNCTION public.proteger_auditoria_seguridad() FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.usuario_permiso_vigente(bigint,text,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.usuario_sesion_vigente(bigint,bigint,text,boolean) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.usuario_autorizacion_vigente(bigint,bigint,text,text,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.invitacion_permiso(text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.invitacion_destino_disponible(text,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.invitacion_correo_coincide(text,bigint,text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.emitir_invitacion(bigint,bigint,text,text,bigint,text,text,text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.invalidar_acceso_usuario(bigint,timestamptz) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.aceptar_invitacion(bigint,bigint,text,text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.revocar_invitacion(bigint,bigint,text,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.suspender_membresia(bigint,bigint,text,bigint,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.desvincular_perfil_usuario(bigint,bigint,text,text,bigint,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.retirar_rol_empresarial(bigint,bigint,text,bigint,bigint,text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.revocar_factor_mfa(bigint,bigint,text,bigint) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.emitir_desafio_mfa(bigint,bigint,text,text,text,text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.finalizar_desafio_mfa(bigint,bigint,text,text,text,bytea,bytea,bigint,bigint,text) FROM PUBLIC;
+
+
+-- Compatibilidad con identidades Google heredadas.
+-- Conserva la columna y los valores existentes.
+ALTER TABLE public.agentes
+    ADD COLUMN IF NOT EXISTS google_sub text;
+
+CREATE UNIQUE INDEX IF NOT EXISTS agentes_google_sub_uq
+    ON public.agentes (google_sub)
+    WHERE google_sub IS NOT NULL;
+
+
+
+-- Revocacion compartida durante la emision de sesiones.
+-- No concede privilegios adicionales.
+CREATE FUNCTION public.revocar_sesiones_comerciales_anteriores(
+    p_usuario text,
+    p_agente text,
+    p_cliente text,
+    p_inversionista text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+VOLATILE
+SECURITY INVOKER
+SET search_path = pg_catalog, public
+AS $$
+BEGIN
+    UPDATE public.usuario_sesiones
+    SET revocado_en = now()
+    WHERE jti_hash = p_usuario
+      AND revocado_en IS NULL;
+
+    UPDATE public.agente_sesiones
+    SET revocado_en = now()
+    WHERE jti_hash = p_agente
+      AND revocado_en IS NULL;
+
+    UPDATE public.portal_sesiones
+    SET revocado_en = now()
+    WHERE (
+        (rol = 'cliente' AND jti_hash = p_cliente)
+        OR
+        (rol = 'inversionista'
+         AND jti_hash = p_inversionista)
+    )
+    AND revocado_en IS NULL;
+
+    RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION
+public.revocar_sesiones_comerciales_anteriores(
+    text,text,text,text
+) FROM PUBLIC;
+
+-- Separacion de responsabilidades de autenticacion.
+-- Roles de grupo sin credenciales ni acceso directo.
+
+DO $roles$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname='inmo_comercial'
+  ) THEN
+    CREATE ROLE inmo_comercial
+      NOLOGIN NOSUPERUSER NOCREATEDB
+      NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname='inmo_autenticacion'
+  ) THEN
+    CREATE ROLE inmo_autenticacion
+      NOLOGIN NOSUPERUSER NOCREATEDB
+      NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname IN (
+      'inmo_comercial','inmo_autenticacion'
+    )
+    AND (
+      rolcanlogin OR rolsuper OR rolcreatedb
+      OR rolcreaterole OR rolbypassrls
+      OR rolreplication OR rolinherit
+    )
+  ) THEN
+    RAISE EXCEPTION
+      'Roles de aplicacion incompatibles';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_auth_members m
+    JOIN pg_roles r ON r.oid=m.member
+    WHERE r.rolname IN (
+      'inmo_comercial','inmo_autenticacion'
+    )
+  ) THEN
+    RAISE EXCEPTION
+      'Roles de aplicacion con membresias previas';
+  END IF;
+END
+$roles$;
+
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
+GRANT USAGE ON SCHEMA public
+TO inmo_comercial,inmo_autenticacion;
+
+GRANT SELECT ON
+  public.roles,
+  public.usuario_roles,
+  public.usuarios,
+  public.usuario_identidades,
+  public.usuario_sesiones,
+  public.usuario_tokens,
+  public.usuario_factores_mfa,
+  public.usuario_desafios_mfa,
+  public.usuario_codigos_recuperacion,
+  public.agentes,
+  public.clientes,
+  public.inversionistas,
+  public.agente_sesiones,
+  public.portal_sesiones,
+  public.admin_sesiones
+TO inmo_autenticacion;
+
+GRANT INSERT (
+  nombre_completo,email,
+  email_verificado_en,password_hash,estado
+) ON public.usuarios
+TO inmo_autenticacion;
+
+GRANT UPDATE (
+  nombre_completo,password_hash,
+  email_verificado_en,estado,
+  session_version,actualizado_en
+) ON public.usuarios
+TO inmo_autenticacion;
+
+GRANT INSERT,UPDATE
+ON public.usuario_identidades
+TO inmo_autenticacion;
+
+GRANT INSERT,UPDATE,DELETE ON
+  public.usuario_sesiones,
+  public.usuario_tokens,
+  public.agente_sesiones,
+  public.portal_sesiones,
+  public.admin_sesiones
+TO inmo_autenticacion;
+
+GRANT INSERT,UPDATE ON
+  public.usuario_factores_mfa,
+  public.usuario_desafios_mfa,
+  public.usuario_codigos_recuperacion
+TO inmo_autenticacion;
+
+GRANT INSERT (usuario_id,rol_id)
+ON public.usuario_roles
+TO inmo_autenticacion;
+
+GRANT INSERT
+ON public.agentes
+TO inmo_autenticacion;
+
+GRANT UPDATE
+ON public.agentes
+TO inmo_autenticacion;
+
+GRANT UPDATE (
+  usuario_id,acceso_central_desde
+) ON public.clientes,public.inversionistas
+TO inmo_autenticacion;
+
+GRANT SELECT,INSERT,UPDATE,DELETE ON
+  public.admin_login_intentos,
+  public.agente_login_intentos,
+  public.portal_login_intentos,
+  public.usuario_login_intentos
+TO inmo_autenticacion;
+
+GRANT EXECUTE ON FUNCTION
+  public.revocar_sesiones_comerciales_anteriores(
+    text,text,text,text
+  )
+TO inmo_autenticacion;
+
+GRANT EXECUTE ON FUNCTION
+  public.usuario_sesion_vigente(
+    bigint,bigint,text,boolean
+  ),
+  public.usuario_permiso_vigente(
+    bigint,text,bigint
+  ),
+  public.usuario_autorizacion_vigente(
+    bigint,bigint,text,text,bigint
+  ),
+  public.emitir_desafio_mfa(
+    bigint,bigint,text,text,text,text
+  ),
+  public.finalizar_desafio_mfa(
+    bigint,bigint,text,text,text,
+    bytea,bytea,bigint,bigint,text
+  )
+TO inmo_autenticacion;
+
+-- No conceder bootstrap administrativo.
+REVOKE ALL ON FUNCTION
+  public.asignar_primer_administrador(
+    bigint,bigint,text
+  )
+FROM PUBLIC,inmo_comercial,inmo_autenticacion;
+
+GRANT SELECT ("id", "nombre_completo", "email", "telefono", "estado", "creado_en", "actualizado_en")
+ON public.agentes
+TO inmo_comercial;
+
+GRANT UPDATE ("nombre_completo", "email", "telefono", "actualizado_en")
+ON public.agentes
+TO inmo_comercial;
+
+GRANT SELECT ("id", "nombre_completo", "telefono", "telefono_secundario", "email", "tipo_documento", "numero_documento", "roles", "departamento", "ciudad", "zona", "direccion", "notas", "estado", "creado_en", "actualizado_en")
+ON public.clientes
+TO inmo_comercial;
+
+GRANT UPDATE ("nombre_completo", "telefono", "telefono_secundario", "email", "tipo_documento", "numero_documento", "roles", "departamento", "ciudad", "zona", "direccion", "notas", "actualizado_en")
+ON public.clientes
+TO inmo_comercial;
+
+GRANT SELECT ("id", "nombre", "documento", "telefono", "email", "notas", "estado", "creado_en", "actualizado_en")
+ON public.inversionistas
+TO inmo_comercial;
+
+GRANT UPDATE ("nombre", "documento", "telefono", "email", "notas", "actualizado_en")
+ON public.inversionistas
+TO inmo_comercial;
+
+GRANT USAGE ON SEQUENCE public.agentes_id_seq
+TO inmo_autenticacion;
+
+GRANT USAGE ON SEQUENCE public.usuario_factores_mfa_id_seq
+TO inmo_autenticacion;
+
+GRANT USAGE ON SEQUENCE public.usuario_identidades_id_seq
+TO inmo_autenticacion;
+
+GRANT USAGE ON SEQUENCE public.usuarios_id_seq
+TO inmo_autenticacion;
+
+-- Dependencias de autorizacion y auditoria MFA.
+
+GRANT SELECT ON
+  public.permisos,
+  public.rol_permisos,
+  public.empresas,
+  public.empresa_miembros,
+  public.empresa_miembro_roles
+TO inmo_autenticacion;
+
+GRANT INSERT ON public.auditoria_seguridad
+TO inmo_autenticacion;
+
+GRANT EXECUTE ON FUNCTION
+  public.invalidar_acceso_usuario(
+    bigint,timestamptz
+  ),
+  public.revocar_factor_mfa(
+    bigint,bigint,text,bigint
+  )
+TO inmo_autenticacion;
+
+GRANT USAGE ON SEQUENCE public.auditoria_seguridad_id_seq TO inmo_autenticacion;
+
+
+-- Permisos comerciales de perfiles F.4.
+-- No incluyen credenciales ni vinculaciones de identidad.
+
+GRANT INSERT (
+  nombre_completo,telefono,telefono_secundario,
+  email,tipo_documento,numero_documento,
+  roles,departamento,ciudad,zona,
+  direccion,notas,estado
+) ON public.clientes
+TO inmo_comercial;
+
+GRANT INSERT (
+  nombre,documento,telefono,email,notas,estado
+) ON public.inversionistas
+TO inmo_comercial;
+
+GRANT UPDATE (estado)
+ON public.clientes,public.inversionistas
+TO inmo_comercial;
+
+-- Secuencias asociadas exclusivamente a los perfiles.
+
+DO $secuencias_perfiles$
+DECLARE
+  tabla text;
+  secuencia text;
+BEGIN
+  FOREACH tabla IN ARRAY ARRAY[
+    'public.clientes',
+    'public.inversionistas'
+  ]
+  LOOP
+    secuencia := pg_catalog.pg_get_serial_sequence(
+      tabla, 'id'
+    );
+
+    IF secuencia IS NOT NULL THEN
+      EXECUTE format(
+        'GRANT USAGE ON SEQUENCE %s TO inmo_comercial',
+        secuencia
+      );
+    END IF;
+  END LOOP;
+END
+$secuencias_perfiles$;
+
+
+-- F.4.F: revocacion automatica de sesiones de portal.
+-- Una funcion compartida para ambos perfiles comerciales.
+
+CREATE FUNCTION public.revocar_portal_por_cambio_perfil()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $func$
+DECLARE
+    v_rol text;
+    v_anterior jsonb;
+    v_nuevo jsonb;
+    v_documento text;
+BEGIN
+    IF TG_TABLE_SCHEMA <> 'public' OR TG_OP <> 'UPDATE' THEN
+        RAISE EXCEPTION 'Contexto de revocacion invalido';
+    END IF;
+
+    CASE TG_TABLE_NAME
+        WHEN 'clientes' THEN
+            v_rol := 'cliente';
+            v_documento := 'numero_documento';
+        WHEN 'inversionistas' THEN
+            v_rol := 'inversionista';
+            v_documento := 'documento';
+        ELSE
+            RAISE EXCEPTION 'Perfil no permitido';
+    END CASE;
+
+    v_anterior := to_jsonb(OLD);
+    v_nuevo := to_jsonb(NEW);
+
+    IF
+        (v_anterior ->> v_documento)
+            IS DISTINCT FROM (v_nuevo ->> v_documento)
+        OR OLD.telefono IS DISTINCT FROM NEW.telefono
+        OR OLD.email IS DISTINCT FROM NEW.email
+        OR OLD.estado IS DISTINCT FROM NEW.estado
+        OR OLD.usuario_id IS DISTINCT FROM NEW.usuario_id
+        OR OLD.acceso_central_desde
+            IS DISTINCT FROM NEW.acceso_central_desde
+    THEN
+        UPDATE public.portal_sesiones
+        SET revocado_en = clock_timestamp()
+        WHERE rol = v_rol
+          AND persona_id = OLD.id
+          AND revocado_en IS NULL;
+    END IF;
+
+    RETURN NEW;
+END;
+$func$;
+
+REVOKE ALL ON FUNCTION
+    public.revocar_portal_por_cambio_perfil()
+FROM PUBLIC,inmo_comercial,inmo_autenticacion;
+
+CREATE TRIGGER clientes_revocar_portal
+AFTER UPDATE OF
+    numero_documento,telefono,email,estado,
+    usuario_id,acceso_central_desde
+ON public.clientes
+FOR EACH ROW
+EXECUTE FUNCTION
+    public.revocar_portal_por_cambio_perfil();
+
+CREATE TRIGGER inversionistas_revocar_portal
+AFTER UPDATE OF
+    documento,telefono,email,estado,
+    usuario_id,acceso_central_desde
+ON public.inversionistas
+FOR EACH ROW
+EXECUTE FUNCTION
+    public.revocar_portal_por_cambio_perfil();
+
+
+-- F.4.H: permisos comerciales consolidados
+
+GRANT SELECT ON
+    public.admin_api_limites,
+    public.agente_api_limites,
+    public.agente_clientes,
+    public.agente_propiedades,
+    public.asistente_ia_limite_diario,
+    public.asistente_ia_limites_ip,
+    public.cliente_intereses,
+    public.cliente_propiedades,
+    public.contrato_documentos,
+    public.contrato_eventos,
+    public.contratos,
+    public.cuotas,
+    public.gemini_api_limites,
+    public.inversion_movimientos,
+    public.inversiones,
+    public.lead_actividades,
+    public.lead_captacion_limites,
+    public.leads,
+    public.marketing_campana_canales,
+    public.marketing_campanas,
+    public.marketing_contenidos,
+    public.marketing_gastos,
+    public.marketing_metricas_diarias,
+    public.movimientos_reserva,
+    public.notificaciones,
+    public.pago_comprobantes,
+    public.pagos,
+    public.propiedad_archivos,
+    public.propiedad_imagenes,
+    public.propiedad_operaciones,
+    public.propiedad_vistas_limites,
+    public.propiedades,
+    public.proveedores,
+    public.proyecto_etapas,
+    public.proyecto_gastos,
+    public.proyectos,
+    public.reservas,
+    public.ventas
+TO inmo_comercial;
+
+GRANT INSERT ON
+    public.admin_api_limites,
+    public.agente_api_limites,
+    public.agente_clientes,
+    public.agente_propiedades,
+    public.asistente_ia_limite_diario,
+    public.asistente_ia_limites_ip,
+    public.contrato_documentos,
+    public.contrato_eventos,
+    public.contratos,
+    public.cuotas,
+    public.gemini_api_limites,
+    public.inversiones,
+    public.lead_actividades,
+    public.lead_asignaciones_historial,
+    public.lead_captacion_limites,
+    public.leads,
+    public.marketing_campana_canales,
+    public.marketing_campanas,
+    public.marketing_contenidos,
+    public.marketing_gastos,
+    public.marketing_metricas_diarias,
+    public.movimientos_reserva,
+    public.notificaciones,
+    public.pago_comprobantes,
+    public.pagos,
+    public.propiedad_imagenes,
+    public.propiedad_operaciones,
+    public.propiedad_vistas_limites,
+    public.propiedades,
+    public.proveedores,
+    public.proyecto_etapas,
+    public.proyecto_gastos,
+    public.proyectos,
+    public.reservas,
+    public.ventas
+TO inmo_comercial;
+
+GRANT UPDATE ON
+    public.admin_api_limites,
+    public.agente_api_limites,
+    public.asistente_ia_limite_diario,
+    public.asistente_ia_limites_ip,
+    public.contratos,
+    public.gemini_api_limites,
+    public.lead_actividades,
+    public.lead_captacion_limites,
+    public.leads,
+    public.marketing_campanas,
+    public.marketing_contenidos,
+    public.notificaciones,
+    public.pagos,
+    public.propiedad_imagenes,
+    public.propiedad_operaciones,
+    public.propiedad_vistas_limites,
+    public.propiedades,
+    public.proveedores,
+    public.proyecto_etapas,
+    public.proyectos,
+    public.reservas,
+    public.ventas
+TO inmo_comercial;
+
+GRANT DELETE ON
+    public.agente_clientes,
+    public.agente_propiedades,
+    public.propiedad_imagenes,
+    public.propiedad_operaciones,
+    public.propiedades,
+    public.proyecto_etapas,
+    public.proyecto_gastos
+TO inmo_comercial;
+
+
+-- Secuencias de las tablas con permiso de insercion.
+
+DO $secuencias_comerciales$
+DECLARE
+    tabla text;
+    secuencia text;
+BEGIN
+    FOR tabla IN
+        SELECT unnest(ARRAY[
+        'admin_api_limites',
+        'agente_api_limites',
+        'agente_clientes',
+        'agente_propiedades',
+        'asistente_ia_limite_diario',
+        'asistente_ia_limites_ip',
+        'contrato_documentos',
+        'contrato_eventos',
+        'contratos',
+        'cuotas',
+        'gemini_api_limites',
+        'inversiones',
+        'lead_actividades',
+        'lead_asignaciones_historial',
+        'lead_captacion_limites',
+        'leads',
+        'marketing_campana_canales',
+        'marketing_campanas',
+        'marketing_contenidos',
+        'marketing_gastos',
+        'marketing_metricas_diarias',
+        'movimientos_reserva',
+        'notificaciones',
+        'pago_comprobantes',
+        'pagos',
+        'propiedad_imagenes',
+        'propiedad_operaciones',
+        'propiedad_vistas_limites',
+        'propiedades',
+        'proveedores',
+        'proyecto_etapas',
+        'proyecto_gastos',
+        'proyectos',
+        'reservas',
+        'ventas'
+        ])
+    LOOP
+        FOR secuencia IN
+            SELECT pg_catalog.pg_get_serial_sequence(
+                format('public.%I', tabla),
+                a.attname
+            )
+            FROM pg_catalog.pg_attribute a
+            WHERE a.attrelid =
+                to_regclass(format('public.%I', tabla))
+              AND a.attnum > 0
+              AND NOT a.attisdropped
+        LOOP
+            IF secuencia IS NOT NULL THEN
+                EXECUTE format(
+                    'GRANT USAGE ON SEQUENCE %s TO inmo_comercial',
+                    secuencia
+                );
+            END IF;
+        END LOOP;
+    END LOOP;
+END
+$secuencias_comerciales$;
+
+-- Compatibilidad con propiedad_vistas existente en Neon.
+
+DO $vistas_propiedades$
+DECLARE
+    secuencia text;
+BEGIN
+    IF to_regclass('public.propiedad_vistas') IS NOT NULL THEN
+        GRANT SELECT,INSERT
+        ON public.propiedad_vistas
+        TO inmo_comercial;
+
+        secuencia := pg_get_serial_sequence(
+            'public.propiedad_vistas', 'id'
+        );
+
+        IF secuencia IS NOT NULL THEN
+            EXECUTE format(
+                'GRANT USAGE ON SEQUENCE %s TO inmo_comercial',
+                secuencia
+            );
+        END IF;
+    END IF;
+END
+$vistas_propiedades$;
+
+
+-- F.5.B: cierre empresarial.
+-- Funciones reservadas hasta integrar rutas autorizadas.
+
+REVOKE ALL ON FUNCTION
+    public.emitir_invitacion(
+        bigint,bigint,text,text,bigint,text,text,text
+    ),
+    public.aceptar_invitacion(
+        bigint,bigint,text,text
+    ),
+    public.revocar_invitacion(
+        bigint,bigint,text,bigint
+    ),
+    public.suspender_membresia(
+        bigint,bigint,text,bigint,bigint
+    ),
+    public.desvincular_perfil_usuario(
+        bigint,bigint,text,text,bigint,bigint
+    ),
+    public.retirar_rol_empresarial(
+        bigint,bigint,text,bigint,bigint,text
+    )
+FROM PUBLIC,inmo_comercial,inmo_autenticacion;
+
+-- MFA conserva sus funciones existentes.
+
+
+-- F.7.B: permiso requerido por el bloqueo
+-- de cuotas durante la validacion de pagos.
+
+GRANT UPDATE (id)
+ON public.cuotas
+TO inmo_comercial;
+
+
+-- F.7.D: cierre de permisos operativos.
+
+GRANT SELECT
+ON public.propiedad_archivos
+TO inmo_comercial;
+
+GRANT UPDATE (es_actual)
+ON public.contrato_documentos
+TO inmo_comercial;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.admin_sesiones
+TO inmo_autenticacion;
 
 COMMIT;

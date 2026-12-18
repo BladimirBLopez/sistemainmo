@@ -1,19 +1,29 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import { cookies } from "next/headers";
-import { autenticarPortal } from "@/lib/auth-portal";
+import { autenticarPortalDesdeCookies } from "@/lib/auth-portal";
 import { sql } from "@/lib/db";
 import { NextResponse as R } from "next/server";
 
-const COOKIE = "sistemainmo_cliente_session";
-
-async function authCliente() {
-  const s = await cookies();
-  const sesion = await autenticarPortal("cliente", s.get(COOKIE)?.value);
-  return sesion ? sesion.id : null;
-}
-
 export async function GET() {
-  const clienteId = await authCliente();
-  if (!clienteId) return R.json({ error: "No autorizado" }, { status: 401 });
+  const almacen = await cookies();
+
+  const sesion = await autenticarPortalDesdeCookies(
+    "cliente", almacen
+  );
+
+  const headers = { "Cache-Control": "no-store" };
+
+  if (!sesion) {
+    return R.json({
+      error: "No autorizado",
+      destino: destinoAccesoComercial(almacen, "cliente")
+    }, { status: 401, headers });
+  }
+
+  const clienteId = sesion.id;
 
   const [ventas, pagos, cuotas] = await Promise.all([
     sql`
@@ -45,5 +55,8 @@ export async function GET() {
   ]);
 
   const [cliente] = await sql`SELECT nombre_completo, email, telefono FROM public.clientes WHERE id = ${clienteId}::bigint`;
-  return R.json({ cliente, ventas, pagos, cuotas });
+  return R.json({
+    cliente, ventas, pagos, cuotas,
+    accesoCentral: sesion.central === true
+  }, { headers });
 }

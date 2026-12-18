@@ -1,19 +1,29 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import { cookies } from "next/headers";
-import { autenticarPortal } from "@/lib/auth-portal";
+import { autenticarPortalDesdeCookies } from "@/lib/auth-portal";
 import { sql } from "@/lib/db";
 import { NextResponse as R } from "next/server";
 
-const COOKIE = "sistemainmo_inversionista_session";
-
-async function authInv() {
-  const s = await cookies();
-  const sesion = await autenticarPortal("inversionista", s.get(COOKIE)?.value);
-  return sesion ? sesion.id : null;
-}
-
 export async function GET() {
-  const invId = await authInv();
-  if (!invId) return R.json({ error: "No autorizado" }, { status: 401 });
+  const almacen = await cookies();
+
+  const sesion = await autenticarPortalDesdeCookies(
+    "inversionista", almacen
+  );
+
+  const headers = { "Cache-Control": "no-store" };
+
+  if (!sesion) {
+    return R.json({
+      error: "No autorizado",
+      destino: destinoAccesoComercial(almacen, "inversionista")
+    }, { status: 401, headers });
+  }
+
+  const invId = sesion.id;
 
   const [inversiones, movimientos] = await Promise.all([
     sql`
@@ -42,5 +52,8 @@ export async function GET() {
       ORDER BY m.fecha DESC`
   ]);
 
-  return R.json({ inversiones, movimientos });
+  return R.json({
+    inversiones, movimientos,
+    accesoCentral: sesion.central === true
+  }, { headers });
 }

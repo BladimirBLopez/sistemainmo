@@ -1,9 +1,12 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
-import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import { LuPhone as Phone, LuMessageCircle as MessageCircle } from "react-icons/lu";
 import { EtiquetaEstado, PuntoPrioridad, AlertaSeguimiento, linkWhatsapp, franjaLead } from "@/components/leads/UiLead";
 
@@ -22,11 +25,9 @@ const estados = {
 
 export default async function MisLeads({ searchParams }) {
   const store = await cookies();
-  const agente = await obtenerAgenteActivo(
-    store.get(AGENTE_COOKIE_NAME)?.value
-  );
+  const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect("/agente/login");
+  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
 
   const p = searchParams ? await searchParams : {};
   const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";

@@ -20,7 +20,7 @@ export default async function EditarClientePage({ params }) {
   if (!/^[1-9]\d{0,18}$/.test(id)) notFound();
 
   const [cliente] = await sql`
-    SELECT *
+    SELECT id, nombre_completo, telefono, telefono_secundario, email, tipo_documento, numero_documento, roles, departamento, ciudad, zona, direccion, notas, estado, creado_en, actualizado_en
     FROM public.clientes
     WHERE id = ${id}
     LIMIT 1

@@ -1,26 +1,27 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
-import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import FormularioCliente from "@/components/admin/FormularioCliente";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditarClienteAgente({ params }) {
   const store = await cookies();
-  const agente = await obtenerAgenteActivo(
-    store.get(AGENTE_COOKIE_NAME)?.value
-  );
+  const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect("/agente/login");
+  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
 
   const { id } = await params;
   if (!/^[1-9]\d{0,18}$/.test(id)) notFound();
 
   const [cliente] = await sql`
-    SELECT c.*
+    SELECT c.id, c.nombre_completo, c.telefono, c.telefono_secundario, c.email, c.tipo_documento, c.numero_documento, c.roles, c.departamento, c.ciudad, c.zona, c.direccion, c.notas, c.estado, c.creado_en, c.actualizado_en
     FROM public.clientes c
     WHERE c.id = ${id}
       AND EXISTS (

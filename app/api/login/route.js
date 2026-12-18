@@ -1,3 +1,7 @@
+import {
+  adminCentralHabilitado
+} from "@/lib/activacion-usuario";
+
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { COOKIE_NAME, COOKIE_OPTIONS } from "@/lib/auth";
@@ -9,6 +13,16 @@ import { leerJsonLimitado } from "@/lib/http-json";
 export const runtime = "nodejs";
 
 export async function POST(request) {
+  if (adminCentralHabilitado()) {
+    return NextResponse.json(
+      { error: "Utiliza el acceso central" },
+      {
+        status: 403,
+        headers: { "Cache-Control": "no-store" }
+      }
+    );
+  }
+
   const origen = request.headers.get("origin");
   if (!origen || origen !== new URL(request.url).origin) {
     return NextResponse.json(

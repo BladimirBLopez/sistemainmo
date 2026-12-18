@@ -1,8 +1,9 @@
 "use client";
+import BotonSalir from "@/components/BotonSalir";
 import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { FiTrendingUp, FiDollarSign, FiArrowUpRight, FiArrowDownLeft, FiLogOut, FiPieChart } from "react-icons/fi";
+import { FiTrendingUp, FiDollarSign, FiArrowUpRight, FiArrowDownLeft, FiPieChart } from "react-icons/fi";
 
 const movTipo = { aporte:"Aporte", ganancia:"Ganancia", devolucion:"Devolución", retiro:"Retiro" };
 const movIcon = (t) => {
@@ -15,21 +16,52 @@ export default function InversionistaPortal() {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorCarga, setErrorCarga] = useState("");
 
   const cargar = useCallback(async () => {
-    const r = await fetch("/api/inversionista/mis-inversiones");
-    if (r.status === 401) return router.push("/inversionista/login");
-    if (r.ok) setData(await r.json());
-    setLoading(false);
+    setLoading(true);
+    setErrorCarga("");
+    setData(null);
+
+    try {
+      const r = await fetch("/api/inversionista/mis-inversiones", {
+        cache: "no-store"
+      });
+
+      if (r.status === 401) {
+        const respuesta = await r.json();
+
+        const destino =
+          respuesta.destino === "/acceso?seleccionar=1"
+            ? respuesta.destino
+            : "/inversionista/login";
+
+        router.replace(destino);
+        return;
+      }
+
+      if (!r.ok) throw new Error("carga_fallida");
+
+      setData(await r.json());
+    } catch {
+      setErrorCarga("No se pudo cargar el portal.");
+    } finally {
+      setLoading(false);
+    }
   }, [router]);
+
   useEffect(() => { cargar(); }, [cargar]);
 
-  const logout = async () => {
-    await fetch("/api/inversionista/logout", { method: "POST" }).catch(() => {});
-    router.push("/inversionista/login");
-  };
-
   if (loading) return <div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-gold-200 border-t-gold-500" /></div>;
+  if (errorCarga) return (
+    <main className="card mx-auto mt-12 max-w-md space-y-4">
+      <p role="alert">{errorCarga}</p>
+      <button className="btn-primary" onClick={cargar}>
+        Reintentar
+      </button>
+    </main>
+  );
+
   if (!data) return null;
 
   const inversiones = data.inversiones || [];
@@ -46,11 +78,26 @@ export default function InversionistaPortal() {
             <h1 className="font-display text-lg font-bold text-slate-900">Mis Inversiones</h1>
             <p className="text-xs text-slate-400">{data.inversionista?.nombre || "Inversionista"}</p>
           </div>
-          <button className="rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" onClick={logout}>
-            <FiLogOut size={18} />
-          </button>
+          <BotonSalir
+            apiUrl="/api/inversionista/logout"
+            redirectUrl={data.accesoCentral ? "/acceso" : "/inversionista/login"}
+            compacto
+          />
         </div>
       </header>
+
+      {data.accesoCentral && (
+      <nav className="mx-auto max-w-5xl px-4 py-2 text-right">
+        <a
+          href="/acceso?seleccionar=1"
+          className="text-sm font-medium text-brand-700 hover:underline"
+        >
+          Cambiar espacio
+        </a>
+      </nav>
+      )}
+
+
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
         <div className="grid gap-4 sm:grid-cols-3">

@@ -1,9 +1,12 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
-import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import FichaLead from "@/components/leads/FichaLead";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +14,9 @@ export const dynamic = "force-dynamic";
 export default async function FichaLeadAgente({ params }) {
   const store = await cookies();
 
-  const agente = await obtenerAgenteActivo(
-    store.get(AGENTE_COOKIE_NAME)?.value
-  );
+  const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect("/agente/login");
+  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
 
   const { id } = await params;
 

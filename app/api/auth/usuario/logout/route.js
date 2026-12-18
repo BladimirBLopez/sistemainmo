@@ -6,14 +6,9 @@ import {
 } from "@/lib/http-usuario";
 
 import {
-  obtenerSecretoSesion
-} from "@/lib/auth";
-
-import {
-  USUARIO_COOKIE_NAME,
-  USUARIO_COOKIE_OPTIONS,
-  revocarSesionUsuario
-} from "@/lib/auth-usuario";
+  cerrarAccesosComerciales,
+  eliminarCookiesComerciales
+} from "@/lib/auth-portal";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,20 +16,12 @@ export const maxDuration = 60;
 export async function POST(request) {
   const rechazo = validarPostUsuario(request);
 
-  if (rechazo) {
-    return rechazo;
-  }
+  if (rechazo) return rechazo;
 
   try {
-    const token = request.cookies.get(
-      USUARIO_COOKIE_NAME
-    )?.value;
-
-    if (token) {
-      obtenerSecretoSesion();
-
-      await revocarSesionUsuario(token);
-    }
+    const sesiones = await cerrarAccesosComerciales(
+      request.cookies
+    );
 
     const base = responderUsuario(200);
 
@@ -46,20 +33,11 @@ export async function POST(request) {
       }
     );
 
-    respuesta.cookies.set(
-      USUARIO_COOKIE_NAME,
-      "",
-      {
-        ...USUARIO_COOKIE_OPTIONS,
-        maxAge: 0
-      }
-    );
+    eliminarCookiesComerciales(respuesta, sesiones);
 
     return respuesta;
   } catch {
-    console.error(
-      "logout_usuario: solicitud_fallida"
-    );
+    console.error("logout_usuario: solicitud_fallida");
 
     return responderUsuario(503);
   }

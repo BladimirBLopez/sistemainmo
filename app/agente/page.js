@@ -1,9 +1,12 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
-import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import {
   FiHome, FiUsers, FiTarget, FiCalendar,
   FiArrowUpRight, FiPlus, FiBriefcase
@@ -14,11 +17,9 @@ export const dynamic = "force-dynamic";
 export default async function PanelAgentePage() {
   const store = await cookies();
 
-  const sesion = await obtenerAgenteActivo(
-    store.get(AGENTE_COOKIE_NAME)?.value
-  );
+  const sesion = await obtenerAgenteDeCookies(store);
 
-  if (!sesion) redirect("/agente/login");
+  if (!sesion) redirect(destinoAccesoComercial(store, "agente"));
 
   const [agente] = await sql`
     SELECT nombre_completo, email
@@ -27,7 +28,7 @@ export default async function PanelAgentePage() {
     LIMIT 1
   `;
 
-  if (!agente) redirect("/agente/login");
+  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
 
   const [resumen] = await sql`
     SELECT

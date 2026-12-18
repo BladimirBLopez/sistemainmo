@@ -1,9 +1,14 @@
+import {
+  obtenerSesionesAnteriores,
+  cookiesComerciales,
+  eliminarCookiesComerciales
+} from "@/lib/auth-portal";
 import { NextResponse } from "next/server";
 import {
   passwordProcesable,
   verificarPassword
 } from "@/lib/password";
-import { sql } from "@/lib/db";
+import { sqlAuth as sql } from "@/lib/db";
 import { leerJsonLimitado } from "@/lib/http-json";
 import { obtenerIpHash, obtenerEmailHash } from "@/lib/login-ip";
 import {
@@ -86,8 +91,10 @@ export async function POST(request) {
 
     const [agente] = await sql`
       SELECT id, password_hash, estado, session_version
-      FROM public.agentes
+      FROM public.agentes a
       WHERE LOWER(email) = ${email}
+      AND a.usuario_id IS NULL
+      AND (to_jsonb(a)->>'acceso_central_desde') IS NULL
       LIMIT 1
     `;
 
@@ -107,11 +114,32 @@ export async function POST(request) {
       );
     }
 
-    const token = await crearSesionAgente(agente.id, agente.session_version);
+    const token = await crearSesionAgente(
+      agente.id,
+      agente.session_version,
+      await obtenerSesionesAnteriores(request.cookies)
+    );
 
-    await limpiarFallosAgente(emailHash);
+    if (!token) {
+      return NextResponse.json(
+        { error: "Credenciales incorrectas" },
+        { status: 401 }
+      );
+    }
 
-    const respuesta = NextResponse.json({ ok: true });
+    try {
+      await limpiarFallosAgente(emailHash);
+    } catch {
+      console.error("agente login: limpieza_fallida");
+    }
+
+
+    const respuesta = NextResponse.json(
+      { ok: true },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+
+    eliminarCookiesComerciales(respuesta, cookiesComerciales());
 
     respuesta.cookies.set(
       AGENTE_COOKIE_NAME,

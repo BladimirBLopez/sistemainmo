@@ -1,19 +1,20 @@
+import {
+  destinoAccesoComercial
+} from "@/lib/autorizacion-usuario";
+
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AGENTE_COOKIE_NAME } from "@/lib/auth-agente";
-import { obtenerAgenteActivo } from "@/lib/autorizacion-agente";
+import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import FormularioLead from "@/components/leads/FormularioLead";
 
 export const dynamic = "force-dynamic";
 
 export default async function NuevoLeadAgente() {
   const store = await cookies();
-  const agente = await obtenerAgenteActivo(
-    store.get(AGENTE_COOKIE_NAME)?.value
-  );
+  const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect("/agente/login");
+  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">

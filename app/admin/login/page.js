@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { adminCentralHabilitado } from "@/lib/activacion-usuario";
+
 import { FiHome, FiBarChart2, FiMapPin, FiUsers } from "react-icons/fi";
 import LoginForm from "@/components/admin/LoginForm";
 
@@ -13,6 +16,10 @@ const puntos = [
 ];
 
 export default function LoginPage() {
+  if (adminCentralHabilitado()) {
+    redirect("/acceso?seleccionar=1");
+  }
+
   return (
     <main className="min-h-screen lg:grid lg:grid-cols-2">
       <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">

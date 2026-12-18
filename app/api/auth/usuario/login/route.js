@@ -1,3 +1,7 @@
+import {
+  cookiesComerciales,
+  eliminarCookiesComerciales
+} from "@/lib/auth-portal";
 import { NextResponse } from "next/server";
 
 import {
@@ -71,6 +75,9 @@ export async function POST(request) {
         headers: base.headers
       }
     );
+
+
+    eliminarCookiesComerciales(respuesta, cookiesComerciales());
 
     respuesta.cookies.set(
       USUARIO_COOKIE_NAME,
