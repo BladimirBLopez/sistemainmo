@@ -164,6 +164,30 @@ export default async function Page({ searchParams }) {
           </span>
           <FiChevronRight className="text-slate-400" aria-hidden="true" />
         </a>
+        {!perfiles.some(p => p.rol === "inversionista") && (
+          <a href="/invertir" className={tarjeta}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <FiTrendingUp size={20} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-slate-900">Quiero invertir</span>
+              <span className="block text-xs text-slate-500">Proyectos con seguimiento en línea.</span>
+            </span>
+            <FiChevronRight className="text-slate-400" aria-hidden="true" />
+          </a>
+        )}
+        {!perfiles.some(p => p.rol === "agente") && !administrador && (
+          <a href="/trabaja" className={tarjeta}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+              <FiBriefcase size={20} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-slate-900">Trabaja con nosotros</span>
+              <span className="block text-xs text-slate-500">Únete como asesor inmobiliario.</span>
+            </span>
+            <FiChevronRight className="text-slate-400" aria-hidden="true" />
+          </a>
+        )}
         <a href="/" className={tarjeta}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
             <FiSearch size={20} aria-hidden="true" />

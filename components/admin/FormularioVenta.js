@@ -4,7 +4,7 @@ import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ofrecerInvitacion } from "@/components/admin/ofrecerInvitacion";
+import { ofrecerAviso } from "@/components/admin/avisoAcceso";
 import { planCuotas } from "@/lib/plan-cuotas";
 import Campo from "./Campo";
 
@@ -111,7 +111,7 @@ export default function FormularioVenta({
       const resultado = await respuesta.json();
       if (!respuesta.ok) throw new Error(resultado.error || "No se pudo registrar la venta");
       toast.success(resultado.mensaje || "Venta registrada");
-      ofrecerInvitacion(resultado.invitacion);
+      ofrecerAviso(resultado.aviso);
       router.push("/admin/ventas");
       router.refresh();
     } catch (fallo) {

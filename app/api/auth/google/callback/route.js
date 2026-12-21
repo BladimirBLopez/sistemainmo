@@ -6,10 +6,6 @@ import {
   vincularUsuarioGoogle
 } from "@/lib/identidad-google";
 import {
-  aceptarInvitacionPorHash,
-  consultarInvitacionPendiente
-} from "@/lib/vinculacion-usuario";
-import {
   USUARIO_COOKIE_NAME,
   USUARIO_COOKIE_OPTIONS,
   crearSesionUsuario,
@@ -39,8 +35,7 @@ function finalizar(respuesta) {
 const RETORNO_ERROR = {
   usuario: "/acceso?error=",
   publicar: "/publicar?error=",
-  vincular: "/acceso?seleccionar=1&vinculacion=error&error=",
-  invitacion: "/invitacion?error="
+  vincular: "/acceso?seleccionar=1&vinculacion=error&error="
 };
 
 function volver(codigo, modo = "usuario") {
@@ -134,76 +129,12 @@ export async function GET(request) {
       );
     }
 
-    // Aceptar una invitacion: la cookie firmada trae el
-    // hash de la invitacion.
-    if (modo === "invitacion") {
-      const invitacion = await consultarInvitacionPendiente(
-        retorno.vinculacion
-      );
-
-      if (!invitacion) return volver("vencida", modo);
-
-      if (identidad.correoAutoritativo !== true) {
-        return volver("cuenta", modo);
-      }
-
-      if (invitacion.email !== identidad.email) {
-        return volver("correo", modo);
-      }
-
-      let acceso = await identificarUsuarioGoogle(identidad);
-
-      if (acceso.estado === "nueva") {
-        acceso = await registrarUsuarioGoogle(
-          identidad,
-          retorno.vinculacion
-        );
-      }
-
-      if (acceso.estado === "requiere_vinculacion") {
-        return volver("existente", modo);
-      }
-
-      if (
-        !["autorizada", "registrada"].includes(acceso.estado)
-      ) {
-        return volver("sinacceso", modo);
-      }
-
-      const sesionInicial = await crearSesionUsuario(
-        acceso.usuarioId,
-        acceso.sessionVersion,
-        await hashSesionAnterior(request.cookies)
-      );
-
-      const aceptada = await aceptarInvitacionPorHash(
-        sesionInicial,
-        retorno.vinculacion
-      );
-
-      if (!aceptada) return volver("sinacceso", modo);
-
-      // Aceptar invalida las sesiones anteriores de la
-      // cuenta: se emite una nueva con la version vigente.
-      const [cuenta] = await sql`
-        SELECT session_version::text AS session_version
-        FROM public.usuarios
-        WHERE id = ${acceso.usuarioId}::bigint
-      `;
-
-      if (!cuenta) return volver("reingresar", modo);
-
-      return entrar(await crearSesionUsuario(
-        acceso.usuarioId,
-        cuenta.session_version
-      ));
-    }
-
     if (modo !== "usuario" && modo !== "publicar") {
       return volver("sinacceso");
     }
 
-    // Entrar (o crear la cuenta) con Google.
+    // Entrar (o crear la cuenta) con Google. Al crear la
+    // sesion, la cuenta se vincula a sus fichas por correo.
     let acceso = await identificarUsuarioGoogle(identidad);
 
     if (acceso.estado === "nueva") {

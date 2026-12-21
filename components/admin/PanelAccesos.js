@@ -3,110 +3,106 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { mensajeInvitacion } from "@/components/admin/ofrecerInvitacion";
+import { mensajeAcceso, ofrecerAviso } from "@/components/admin/avisoAcceso";
 
 const TIPOS = {
-  agente: "Agente",
+  agente: "Asesor",
   cliente: "Cliente",
   inversionista: "Inversionista"
 };
 
-function estado(p) {
-  if (p.vinculado) return ["Tiene acceso", "bg-emerald-50 text-emerald-700 ring-emerald-200"];
-  if (!p.activo) return ["Inactivo", "bg-slate-100 text-slate-500 ring-slate-200"];
-  if (p.invitacionId) return ["Invitación enviada", "bg-amber-50 text-amber-700 ring-amber-200"];
-  if (!p.email) return ["Falta correo", "bg-red-50 text-red-700 ring-red-200"];
-  return ["Sin acceso", "bg-slate-50 text-slate-600 ring-slate-200"];
-}
+const SOLICITUD = {
+  inversion: "Quiere invertir",
+  postulacion: "Quiere ser asesor"
+};
 
-function hora(iso) {
-  return new Date(iso).toLocaleString("es-BO", {
-    day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-    timeZone: "America/La_Paz"
+function fecha(iso) {
+  return new Date(iso).toLocaleDateString("es-BO", {
+    day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "America/La_Paz"
   });
 }
 
-export default function PanelAccesos({ personas }) {
-  const router = useRouter();
-  const [ocupado, setOcupado] = useState(null);
-  const [enlace, setEnlace] = useState(null);
+function estado(p) {
+  if (!p.activo) return ["Inactivo", "badge-neutral"];
+  if (p.vinculado) {
+    return [p.ultimoAcceso ? `Activo · entró ${fecha(p.ultimoAcceso)}` : "Activo", "badge-ok"];
+  }
+  if (!p.email) return ["Falta correo", "badge-bad"];
+  return ["Esperando su primer ingreso", "badge-warn"];
+}
 
-  async function enviar(cuerpo, clave) {
-    if (ocupado) return null;
-    setOcupado(clave);
+export default function PanelAccesos({ personas, solicitudes }) {
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState("");
+
+  async function resolver(accion, s) {
+    if (ocupado) return;
+    if (accion === "rechazar" && !window.confirm(`¿Rechazar la solicitud de ${s.nombre}?`)) return;
+
+    setOcupado(accion + s.id);
     try {
       const respuesta = await fetch("/api/admin/accesos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cuerpo)
+        body: JSON.stringify({ accion, id: s.id })
       });
       const datos = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) {
-        throw new Error(datos.error || "No se pudo completar");
+      if (!respuesta.ok) throw new Error(datos.error || "No se pudo completar");
+
+      if (accion === "aprobar") {
+        toast.success(s.origen_detalle === "inversion" ? "Inversionista registrado" : "Asesor registrado");
+        ofrecerAviso(datos.aviso);
+      } else {
+        toast.success("Solicitud rechazada");
       }
-      return datos;
+      router.refresh();
     } catch (fallo) {
       toast.error(fallo instanceof Error ? fallo.message : "No se pudo completar");
-      return null;
     } finally {
-      setOcupado(null);
-    }
-  }
-
-  async function invitar(p) {
-    const datos = await enviar({ accion: "invitar", tipo: p.tipo, id: p.id }, "i" + p.tipo + p.id);
-    if (!datos) return;
-    const inv = datos.invitacion;
-    setEnlace({ nombre: inv.nombre, enlace: inv.enlace, ...mensajeInvitacion(inv) });
-    router.refresh();
-  }
-
-  async function anular(p) {
-    if (!window.confirm(`¿Anular la invitación de ${p.nombre}?`)) return;
-    const datos = await enviar({ accion: "anular", id: p.invitacionId }, "a" + p.invitacionId);
-    if (!datos) return;
-    toast.success("Invitación anulada");
-    router.refresh();
-  }
-
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(enlace.texto);
-      toast.success("Mensaje copiado");
-    } catch {
-      toast.error("No se pudo copiar. Mantén presionado el enlace para copiarlo.");
+      setOcupado("");
     }
   }
 
   return (
-    <div className="space-y-4">
-      {enlace && (
-        <section className="card space-y-3 ring-2 ring-emerald-200">
-          <h3 className="font-semibold">Invitación lista para {enlace.nombre}</h3>
-          <p className="text-sm text-slate-600">
-            Envíala ahora: por seguridad, este enlace no se vuelve a mostrar.
-          </p>
-          <p className="break-all rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{enlace.enlace}</p>
-          <div className="flex flex-wrap gap-2">
-            <a href={enlace.whatsapp} target="_blank" rel="noreferrer noopener" className="btn-primary px-4 py-2 text-sm">
-              Enviar por WhatsApp
-            </a>
-            <button type="button" onClick={copiar} className="btn-ghost px-4 py-2 text-sm">
-              Copiar mensaje
-            </button>
-            <button type="button" onClick={() => setEnlace(null)} className="btn-ghost px-4 py-2 text-sm">
-              Cerrar
-            </button>
-          </div>
+    <div className="space-y-6">
+      {solicitudes.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="font-display font-bold text-slate-900">
+            Solicitudes por revisar ({solicitudes.length})
+          </h3>
+          {solicitudes.map(s => (
+            <article key={s.id} className="card space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">{s.nombre}</p>
+                  <p className="text-xs text-slate-500">{s.email || "sin correo"} · {s.telefono} · {s.fecha}</p>
+                </div>
+                <span className="badge-warn text-[10px]">{SOLICITUD[s.origen_detalle]}</span>
+              </div>
+              {s.mensaje && <p className="text-sm text-slate-600">{s.mensaje}</p>}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={Boolean(ocupado) || !s.email}
+                  onClick={() => resolver("aprobar", s)} className="btn-primary px-4 py-2 text-sm">
+                  {ocupado === "aprobar" + s.id ? "Aprobando..." : "Aprobar"}
+                </button>
+                <button type="button" disabled={Boolean(ocupado)}
+                  onClick={() => resolver("rechazar", s)} className="btn-ghost px-4 py-2 text-sm">
+                  Rechazar
+                </button>
+                <a href={`/admin/leads/${s.id}`} className="btn-ghost px-4 py-2 text-sm">Ver detalle</a>
+              </div>
+            </article>
+          ))}
         </section>
       )}
 
       <section className="card divide-y divide-slate-100 p-0">
         {personas.length === 0 && (
-          <p className="p-5 text-sm text-slate-500">No hay agentes, clientes ni inversionistas registrados.</p>
+          <p className="p-5 text-sm text-slate-500">No hay asesores, clientes ni inversionistas registrados.</p>
         )}
         {personas.map(p => {
-          const [texto, color] = estado(p);
+          const [texto, clase] = estado(p);
+          const esperando = p.activo && !p.vinculado && p.email;
           return (
             <div key={p.tipo + p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
@@ -116,20 +112,12 @@ export default function PanelAccesos({ personas }) {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${color}`}>
-                  {texto}{p.invitacionId && p.vence ? ` · vence ${hora(p.vence)}` : ""}
-                </span>
-                {!p.vinculado && p.activo && p.email && !p.invitacionId && (
-                  <button type="button" onClick={() => invitar(p)} disabled={Boolean(ocupado)}
-                    className="btn-primary px-3 py-1.5 text-sm">
-                    {ocupado === "i" + p.tipo + p.id ? "Creando..." : "Invitar"}
-                  </button>
-                )}
-                {p.invitacionId && (
-                  <button type="button" onClick={() => anular(p)} disabled={Boolean(ocupado)}
+                <span className={clase + " text-[11px]"}>{texto}</span>
+                {esperando && (
+                  <a href={mensajeAcceso(p).whatsapp} target="_blank" rel="noreferrer noopener"
                     className="btn-ghost px-3 py-1.5 text-sm">
-                    Anular
-                  </button>
+                    Avisar por WhatsApp
+                  </a>
                 )}
               </div>
             </div>

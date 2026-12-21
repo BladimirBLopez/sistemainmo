@@ -67,8 +67,8 @@ export default async function Home({ searchParams }) {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link href="/acceso" className="rounded-xl bg-amber-500 px-8 py-3 text-sm font-bold text-slate-900 transition hover:bg-amber-400">
-              Acceder como inversionista
+            <Link href="/invertir" className="rounded-xl bg-amber-500 px-8 py-3 text-sm font-bold text-slate-900 transition hover:bg-amber-400">
+              Quiero invertir
             </Link>
             <a href="https://wa.me/59169356292" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-600 px-8 py-3 text-sm font-semibold text-slate-300 transition hover:border-amber-500 hover:text-amber-400">
               Solicitar información
@@ -88,6 +88,7 @@ export default async function Home({ searchParams }) {
           <div className="flex flex-wrap justify-center gap-6 text-sm">
             <Link href="/" className="transition hover:text-white">Propiedades</Link>
             <Link href="/publicar" className="transition hover:text-white">Publicar mi propiedad</Link>
+            <Link href="/trabaja" className="transition hover:text-white">Trabaja con nosotros</Link>
             <Link href="/acceso" className="transition hover:text-white">Mi acceso</Link>
           </div>
           <p className="text-xs text-slate-500">© {new Date().getFullYear()} Bolivia Market. Todos los derechos reservados.</p>
