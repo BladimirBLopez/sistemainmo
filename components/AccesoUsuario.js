@@ -8,10 +8,8 @@ import {
 } from "react";
 
 import {
-  validarRegistroUsuario,
   validarLoginUsuario,
   validarEmailUsuario,
-  validarNombreUsuario,
   validarPasswordNueva
 } from "@/lib/validacion-usuario";
 
@@ -29,7 +27,6 @@ export default function AccesoUsuario({
   resultadoVinculacion = null
 }) {
   const [listo, setListo] = useState(false);
-  const [modo, setModo] = useState("login");
   const [tokenDisponible, setTokenDisponible] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState("");
@@ -43,9 +40,9 @@ export default function AccesoUsuario({
   const bloqueo = useRef(false);
 
 
+  // modalidad: "acceso" (entrar), "recuperacion" (nueva
+  // contrasena) o "sesion" (ya dentro, en Mi cuenta).
   const acceso = modalidad === "acceso";
-  const verificar = modalidad === "verificacion";
-  const prefijo = verificar ? "verificar" : "recuperar";
 
   useEffect(() => {
     if (iniciado.current) return;
@@ -70,15 +67,6 @@ export default function AccesoUsuario({
   }, [acceso]);
 
 
-  function cambiarModo(nuevo) {
-    if (bloqueo.current) return;
-
-    setModo(nuevo);
-    setMensaje("");
-    setError("");
-    setTerminado(false);
-  }
-
   async function enviar(evento) {
     evento.preventDefault();
 
@@ -99,33 +87,18 @@ export default function AccesoUsuario({
       let cuerpo;
 
       if (acceso) {
-        if (modo === "registro") {
-          const v = validarRegistroUsuario.safeParse({
-            nombre_completo: datos.nombre_completo,
-            email: datos.email
-          });
+        const v = validarLoginUsuario.safeParse({
+          email: datos.email,
+          password: datos.password
+        });
 
-          if (!v.success) {
-            setError("Revisa tu nombre y correo.");
-            return;
-          }
-
-          operacion = "registro";
-          cuerpo = v.data;
-        } else {
-          const v = validarLoginUsuario.safeParse({
-            email: datos.email,
-            password: datos.password
-          });
-
-          if (!v.success) {
-            setError("Revisa tus credenciales.");
-            return;
-          }
-
-          operacion = "login";
-          cuerpo = v.data;
+        if (!v.success) {
+          setError("Revisa tus credenciales.");
+          return;
         }
+
+        operacion = "login";
+        cuerpo = v.data;
       } else if (token.current) {
         const password = validarPasswordNueva.safeParse(
           datos.password
@@ -146,20 +119,7 @@ export default function AccesoUsuario({
           password: password.data
         };
 
-        if (verificar) {
-          const nombre = validarNombreUsuario.safeParse(
-            datos.nombre_completo
-          );
-
-          if (!nombre.success) {
-            setError("Introduce un nombre válido.");
-            return;
-          }
-
-          cuerpo.nombre_completo = nombre.data;
-        }
-
-        operacion = prefijo + "Confirmar";
+        operacion = "recuperarConfirmar";
       } else {
         const email = validarEmailUsuario.safeParse(
           datos.email
@@ -170,7 +130,7 @@ export default function AccesoUsuario({
           return;
         }
 
-        operacion = prefijo + "Solicitar";
+        operacion = "recuperarSolicitar";
         cuerpo = { email: email.data };
       }
 
@@ -189,10 +149,7 @@ export default function AccesoUsuario({
       if (operacion === "login") {
         window.location.replace("/acceso");
         return;
-      } else if (
-        operacion === "registro" ||
-        operacion.endsWith("Solicitar")
-      ) {
+      } else if (operacion === "recuperarSolicitar") {
         setMensaje(
           "Si corresponde, recibirás un correo con las instrucciones."
         );
@@ -200,11 +157,7 @@ export default function AccesoUsuario({
         token.current = null;
         setTokenDisponible(false);
 
-        setMensaje(
-          verificar
-            ? "Cuenta verificada correctamente."
-            : "Contraseña restablecida correctamente."
-        );
+        setMensaje("Contraseña restablecida correctamente.");
       }
 
       setTerminado(true);
@@ -366,32 +319,11 @@ export default function AccesoUsuario({
   const campos = [];
 
   if (acceso) {
-    if (modo === "registro") {
-      campos.push(campo(
-        "nombre_completo", "Nombre completo",
-        "text", "name", 320
-      ));
-    }
-
-    campos.push(campo(
-      "email", "Correo electrónico",
-      "email", "username", 254
-    ));
-
-    if (modo === "login") {
-      campos.push(campo(
-        "password", "Contraseña",
-        "password", "current-password", 256
-      ));
-    }
+    campos.push(
+      campo("email", "Correo electrónico", "email", "username", 254),
+      campo("password", "Contraseña", "password", "current-password", 256)
+    );
   } else if (tokenDisponible) {
-    if (verificar) {
-      campos.push(campo(
-        "nombre_completo", "Nombre completo",
-        "text", "name", 320
-      ));
-    }
-
     campos.push(
       campo(
         "password", "Nueva contraseña",
@@ -409,35 +341,77 @@ export default function AccesoUsuario({
     ));
   }
 
-  const titulo = acceso
-    ? modo === "registro"
-      ? "Crear cuenta"
-      : "Iniciar sesión"
-    : verificar
-      ? "Verificar correo"
-      : "Recuperar contraseña";
+  const titulo = acceso ? "Entrar" : "Recuperar contraseña";
 
   const puedeEnviar =
     listo &&
     !terminado &&
     (
-      acceso
-        ? modo === "login" || correoDisponible
-        : tokenDisponible || correoDisponible
+      acceso || tokenDisponible || correoDisponible
     );
+
+  const formulario = puedeEnviar && h("form", {
+    key: modalidad + tokenDisponible,
+    method: "post",
+    onSubmit: enviar,
+    className: "space-y-4"
+  },
+    ...campos,
+
+    tokenDisponible && h("p", {
+      className: "help"
+    }, "Mínimo 15 caracteres y máximo 72 bytes UTF-8."),
+
+    h("button", {
+      type: "submit",
+      disabled: ocupado,
+      className: acceso && googleDisponible ? "btn-ghost w-full" : "btn-primary w-full"
+    }, ocupado ? "Procesando..." : acceso ? "Entrar" : titulo),
+
+    acceso && h("a", {
+      href: "/recuperar-contrasena",
+      rel: "noreferrer",
+      className: "block text-center text-sm text-slate-600 hover:text-brand-800"
+    }, "Olvidé mi contraseña")
+  );
+
+  // Ingreso: una sola puerta, como los sistemas profesionales.
+  // Google primero (clientes, asesores e inversionistas entran con
+  // el Gmail que registramos; la cuenta se crea sola). La contraseña
+  // queda plegada solo para cuentas antiguas que la tienen.
+  const ingreso = acceso && googleDisponible
+    ? [
+        h("p", { key: "t", className: "text-sm text-slate-600" },
+          "Usa tu cuenta de Google. Si eres cliente, asesor o inversionista, entra con el Gmail que nos diste."),
+        h("a", {
+          key: "g",
+          href: ocupado ? undefined : "/api/auth/google",
+          "aria-disabled": ocupado,
+          rel: "noreferrer",
+          className: "btn-primary w-full"
+        }, "Continuar con Google"),
+        formulario && h("details", { key: "p", className: "border-t border-[#eef1f5] pt-3" },
+          h("summary", {
+            className: "cursor-pointer list-none text-center text-sm text-slate-600 hover:text-brand-800"
+          }, "Entrar con correo y contraseña"),
+          h("div", { className: "mt-4" }, formulario)
+        )
+      ]
+    : [formulario];
 
   return h("main", {
     className: "flex min-h-screen items-center justify-center p-4"
   },
-    h("section", { className: "w-full max-w-md space-y-4" },
-      h("p", {
-        className: "text-center font-bold text-brand-700"
+    h("section", { className: "w-full max-w-sm space-y-4" },
+      h("a", {
+        href: "/",
+        className: "block text-center font-display text-lg font-semibold text-brand-950"
       }, "BOLIVIA MARKET"),
 
-      h("div", { className: "card space-y-4" },
+      h("div", { className: "card space-y-4 !p-6" },
         h("h1", {
-          className: "page-title text-center"
-        }, titulo),
+          className: "page-title"
+        }, acceso ? "Entrar" : titulo),
 
         error && h("p", {
           role: "alert",
@@ -451,82 +425,18 @@ export default function AccesoUsuario({
 
         !listo && !error && h("p", null, "Preparando acceso seguro..."),
 
-        puedeEnviar && h("form", {
-          key: modalidad + modo + tokenDisponible,
-          method: "post",
-          onSubmit: enviar,
-          className: "space-y-4"
-        },
-          ...campos,
+        ...ingreso,
 
-          tokenDisponible && h("p", {
-            className: "help"
-          }, "Mínimo 15 caracteres y máximo 72 bytes UTF-8."),
-
-          h("button", {
-            type: "submit",
-            disabled: ocupado,
-            className: "btn-primary w-full"
-          }, ocupado ? "Procesando..." : titulo)
-        ),
-
-        listo && !puedeEnviar && !terminado &&
+        listo && !puedeEnviar && !terminado && !(acceso && googleDisponible) &&
           h("p", { className: "alert alert-warn" },
             "Esta operación no está disponible actualmente."
           ),
 
-        listo && acceso && googleDisponible &&
-          h("a", {
-            href: ocupado
-              ? undefined
-              : "/api/auth/google",
-            "aria-disabled": ocupado,
-            rel: "noreferrer",
-            className: "btn-secondary block w-full text-center"
-          }, "Continuar con Google"),
-
-        listo && acceso && correoDisponible &&
-          h("button", {
-            type: "button",
-            disabled: ocupado,
-            className: "btn-secondary w-full",
-            onClick: () => cambiarModo(
-              modo === "login" ? "registro" : "login"
-            )
-          }, modo === "login"
-            ? "Crear una cuenta"
-            : "Volver al inicio de sesión"
-          ),
-
-        listo && acceso &&
-          h("button", {
-            type: "button",
-            disabled: ocupado,
-            className: "btn-secondary w-full",
-            onClick: salir
-          }, "Cerrar sesión"),
-
-        listo && h("nav", {
-          className: "flex flex-col gap-3 text-center text-sm text-brand-700"
-        },
-          acceso
-            ? [
-                h("a", {
-                  key: "verificar",
-                  href: "/verificar-correo",
-                  rel: "noreferrer"
-                }, "Verificar mi correo"),
-                h("a", {
-                  key: "recuperar",
-                  href: "/recuperar-contrasena",
-                  rel: "noreferrer"
-                }, "Olvidé mi contraseña")
-              ]
-            : h("a", {
-                href: "/acceso",
-                rel: "noreferrer"
-              }, "Volver al acceso")
-        )
+        listo && !acceso && h("a", {
+          href: "/acceso",
+          rel: "noreferrer",
+          className: "block text-center text-sm text-slate-600 hover:text-brand-800"
+        }, "Volver a entrar")
       )
     )
   );

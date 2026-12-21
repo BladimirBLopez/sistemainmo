@@ -20,7 +20,7 @@ const utmGuardados = () => {
 const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
-export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLanzador = false, modoMapa = false }) {
+export default function ChatPublico({ propiedadId = null, proyectoId = null, titulo = "", ocultarLanzador = false, modoMapa = false }) {
   const [abierto, setAbierto] = useState(false);
   const [paso, setPaso] = useState("libre");
   const [f, setF] = useState({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
@@ -149,6 +149,7 @@ export default function ChatPublico({ propiedadId = null, titulo = "", ocultarLa
         body: JSON.stringify({
           nombre, telefono, web: trampa, utm: utmGuardados(),
           propiedad_id: propiedadId || undefined,
+          proyecto_id: proyectoId || undefined,
           tipo_operacion: f.operacion || undefined,
           tipo_inmueble: f.tipo || undefined,
           zona: f.zona || undefined,

@@ -17,6 +17,7 @@ const esquema = z.object({
   nombre: z.string().trim().min(2).max(150),
   telefono: z.string().trim().min(7).max(25).regex(/^\+?[0-9\s().-]{7,25}$/),
   propiedad_id: z.string().regex(/^[1-9]\d{0,18}$/).nullish(),
+  proyecto_id: z.string().regex(/^[1-9]\d{0,18}$/).nullish(),
   tipo_operacion: z.enum(["venta", "alquiler", "anticretico"]).nullish(),
   tipo_inmueble: z.string().trim().max(100).nullish(),
   zona: z.string().trim().max(120).nullish(),
@@ -99,6 +100,18 @@ export async function POST(request) {
         console.error("publico/lead propiedad:", e?.message);
       }
     }
+    // Consulta desde la pagina de un proyecto: queda el nombre del
+    // proyecto como origen, para saber que pagina trajo al cliente.
+    let proyecto = null;
+    if (!prop && d.proyecto_id) {
+      try {
+        [proyecto] = await sql`
+          SELECT nombre FROM public.proyectos
+          WHERE id = ${d.proyecto_id}::bigint AND estado <> 'cancelado'`;
+      } catch (e) {
+        console.error("publico/lead proyecto:", e?.code);
+      }
+    }
     const opProp = ["venta", "alquiler", "anticretico"].includes(prop?.tipo_operacion) ? prop.tipo_operacion : null;
     const opLead = d.tipo_operacion || opProp || null;
     const tipoLead = d.tipo_inmueble || prop?.tipo || null;
@@ -106,7 +119,12 @@ export async function POST(request) {
     const monedaLead = d.moneda || (["BOB", "USD"].includes(prop?.moneda) ? prop.moneda : "USD");
     const mensajeLead = prop
       ? ("Consulta desde la ficha web | Interesado en: " + prop.titulo + " (id " + pid + ", " + prop.precio + " " + prop.moneda + ")").slice(0, 1000)
-      : mensaje;
+      : proyecto
+        ? ("Consulta desde la página del proyecto " + proyecto.nombre).slice(0, 1000)
+        : mensaje;
+    const origenDetalle = proyecto
+      ? ("Proyecto: " + proyecto.nombre).slice(0, 120)
+      : prop ? "Ficha de propiedad" : "Chat público";
 
     // Si ya hay un lead abierto con este teléfono, se suma una nota y no se crea otro.
     const existente = await buscarLeadAbierto(d.telefono);
@@ -138,10 +156,10 @@ export async function POST(request) {
           WHERE ap.propiedad_id = ${pid} AND a.estado = 'activo'
           ORDER BY ap.asignado_en LIMIT 1),
         ${d.nombre}, ${d.telefono},
-        'web', 'Chat público', 'nuevo', 'media',
+        'web', ${origenDetalle}, 'nuevo', 'media',
         ${opLead}, ${tipoLead}, ${zonaLead},
         ${d.presupuesto_max ?? null}, ${monedaLead}, ${mensajeLead},
-        'sistema', 'chat-web',
+        'sistema', ${proyecto ? "proyecto-web" : prop ? "ficha-web" : "chat-web"},
               ${u.utm_source || null}, ${u.utm_medium || null}, ${u.utm_campaign || null},
               ${u.utm_content || null}, ${u.utm_term || null},
               (SELECT id FROM public.marketing_campanas

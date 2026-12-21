@@ -5,7 +5,7 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/:ruta(acceso|verificar-correo|recuperar-contrasena)",
+        source: "/:ruta(acceso|recuperar-contrasena)",
         headers: [
           { key: "Cache-Control", value: "no-store" },
           { key: "Referrer-Policy", value: "no-referrer" },

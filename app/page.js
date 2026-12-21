@@ -4,97 +4,64 @@ import {
   normalizarFiltros,
   buscarPropiedadesPublicas
 } from "@/lib/propiedades-publicas";
+import { listarProyectosPublicos } from "@/lib/proyectos-publicos";
 import InicioMapa from "@/components/InicioMapa";
 
 export const dynamic = "force-dynamic";
 
+const WHATSAPP = "59169356292";
+
 export default async function Home({ searchParams }) {
   const parametros = searchParams ? await searchParams : {};
-
   const filtros = normalizarFiltros(parametros);
+  const { q: busqueda, operacion, tipo } = filtros;
+  const hayFiltros = Boolean(busqueda || operacion || tipo);
 
-  const {
-    q: busqueda,
-    operacion,
-    tipo
-  } = filtros;
-
-  const resultado = await buscarPropiedadesPublicas(
-    filtros,
-    { limite: 60 }
-  );
-
-  const propiedades = resultado.items;
+  const [resultado, proyectos] = await Promise.all([
+    buscarPropiedadesPublicas(filtros, { limite: 60 }),
+    // Los proyectos se muestran al entrar, no al filtrar una busqueda.
+    hayFiltros ? [] : listarProyectosPublicos().catch(error => {
+      console.error("Proyectos publicos:", error?.code);
+      return [];
+    })
+  ]);
 
   return (
     <main className="bg-slate-50">
       <h1 className="sr-only">Propiedades en venta, alquiler y anticrético en Bolivia</h1>
-      <InicioMapa q={busqueda} operacion={operacion} tipo={tipo} filtros={filtros} total={resultado.total}
-        propiedadesIniciales={propiedades}
+      <InicioMapa
+        q={busqueda}
+        operacion={operacion}
+        tipo={tipo}
+        filtros={filtros}
+        total={resultado.total}
+        propiedadesIniciales={resultado.items}
+        proyectos={proyectos}
       >
-      
-      {/* ── Sección Inversionistas ── */}
-      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-5 py-20 text-white">
-        <div className="mx-auto max-w-5xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
-            Oportunidad de inversión
+        <section className="border-t border-[#e2e6ec] bg-white px-4 py-6">
+          <h2 className="section-title">¿Tienes un inmueble para vender o alquilar?</h2>
+          <p className="mt-1 max-w-[55ch] text-sm text-slate-600">
+            Lo revisamos, lo fotografiamos y lo publicamos por ti. Sigues todo desde tu cuenta.
           </p>
-          <h2 className="mt-4 text-3xl font-black md:text-4xl">
-            Invierte con nosotros
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300">
-            Participa en proyectos inmobiliarios con rendimientos atractivos.
-            Bolivia Market te ofrece transparencia, seguimiento en tiempo real
-            y respaldo profesional en cada inversión.
-          </p>
+          <Link href="/publicar" className="btn-primary mt-4">Publicar mi inmueble</Link>
+        </section>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-700 bg-slate-800/60 p-6 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-2xl">📊</div>
-              <h3 className="mt-4 text-lg font-bold text-white">Seguimiento digital</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">Monitorea tu inversión, rendimientos y movimientos desde tu portal personal.</p>
-            </div>
-            <div className="rounded-2xl border border-slate-700 bg-slate-800/60 p-6 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-2xl">🏗️</div>
-              <h3 className="mt-4 text-lg font-bold text-white">Proyectos reales</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">Inversiones respaldadas por proyectos de construcción en desarrollo con documentación completa.</p>
-            </div>
-            <div className="rounded-2xl border border-slate-700 bg-slate-800/60 p-6 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-2xl">🔒</div>
-              <h3 className="mt-4 text-lg font-bold text-white">Transparencia total</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">Contratos claros, reportes periódicos y acceso directo al equipo de gestión.</p>
-            </div>
-          </div>
+        <footer className="border-t border-[#e2e6ec] bg-brand-950 px-4 py-8 text-sm text-brand-100/80">
+          <p className="font-display text-base font-semibold text-white">BOLIVIA MARKET</p>
+          <p className="mt-0.5">Constructora y bienes raíces</p>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link href="/invertir" className="rounded-xl bg-amber-500 px-8 py-3 text-sm font-bold text-slate-900 transition hover:bg-amber-400">
-              Quiero invertir
-            </Link>
-            <a href="https://wa.me/59169356292" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-600 px-8 py-3 text-sm font-semibold text-slate-300 transition hover:border-amber-500 hover:text-amber-400">
-              Solicitar información
+          <nav className="mt-5 grid grid-cols-2 gap-2" aria-label="Enlaces">
+            <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              WhatsApp +591 69356292
             </a>
-          </div>
-          <p className="mt-4 text-xs text-slate-500">Las inversiones están sujetas a términos y condiciones. Contacta a nuestro equipo para más detalles.</p>
-        </div>
-      </section>
+            <Link href="/publicar" className="hover:text-white">Publicar mi inmueble</Link>
+            <Link href="/trabaja" className="hover:text-white">Trabaja con nosotros</Link>
+            <Link href="/acceso" className="hover:text-white">Entrar</Link>
+          </nav>
 
-      {/* ── Footer ── */}
-      <footer className="border-t border-slate-800 bg-slate-950 px-5 py-10 text-slate-400">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 md:flex-row md:justify-between">
-          <div className="text-center md:text-left">
-            <p className="text-lg font-bold text-white">BOLIVIA MARKET</p>
-            <p className="mt-1 text-xs">Constructora &amp; Bienes Raíces</p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-6 text-sm">
-            <Link href="/" className="transition hover:text-white">Propiedades</Link>
-            <Link href="/publicar" className="transition hover:text-white">Publicar mi propiedad</Link>
-            <Link href="/trabaja" className="transition hover:text-white">Trabaja con nosotros</Link>
-            <Link href="/acceso" className="transition hover:text-white">Mi acceso</Link>
-          </div>
-          <p className="text-xs text-slate-500">© {new Date().getFullYear()} Bolivia Market. Todos los derechos reservados.</p>
-        </div>
-      </footer>
-    </InicioMapa>
+          <p className="mt-6 text-xs text-brand-100/50">© {new Date().getFullYear()} Bolivia Market</p>
+        </footer>
+      </InicioMapa>
       <ChatPublico modoMapa />
     </main>
   );

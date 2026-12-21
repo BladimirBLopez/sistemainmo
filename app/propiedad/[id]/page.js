@@ -1,8 +1,9 @@
-import { dinero } from "@/lib/formato";
+import { dinero, precioPublico } from "@/lib/formato";
 import ChatPublico from "@/components/ChatPublico";
 import BarraContacto from "@/components/BarraContacto";
 import RegistrarVista from "@/components/RegistrarVista";
 import Link from "next/link";
+import CabeceraPublica from "@/components/CabeceraPublica";
 import GaleriaPublica from "@/components/GaleriaPublica";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -64,16 +65,6 @@ export async function generateMetadata({ params }) {
 }
 
 
-function formatoPrecio(precio, moneda) {
-  if (precio == null) return "Consultar precio";
-
-  const valor = Number(precio);
-  if (!Number.isFinite(valor)) return "Consultar precio";
-
-  return `${moneda === "BOB" ? "Bs" : moneda || ""} ${valor.toLocaleString("es-BO", {
-    maximumFractionDigits: 2
-  })}`;
-}
 
 function etiquetaOperacion(valor) {
   if (valor === "venta") return "Venta";
@@ -96,7 +87,10 @@ export default async function PropiedadPublica({ params }) {
       superficie_terreno_m2::text AS superficie_terreno_m2,
       superficie_construida_m2::text AS superficie_construida_m2,
       latitud::text AS latitud,
-      longitud::text AS longitud
+      longitud::text AS longitud,
+      proyecto_id::text AS proyecto_id,
+      (SELECT pr.nombre FROM public.proyectos pr
+       WHERE pr.id = propiedades.proyecto_id AND pr.estado <> 'cancelado') AS proyecto_nombre
     FROM public.propiedades
     WHERE id = ${id}
       AND estado_publicacion = 'publicada'
@@ -137,17 +131,9 @@ export default async function PropiedadPublica({ params }) {
   return (
     <main className="min-h-screen bg-slate-50 pb-24 md:pb-0">
       <RegistrarVista id={id} />
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-          <Link href="/" className="text-2xl font-black text-slate-900">
-            BOLIVIA MARKET<span className="text-brand-600">.</span>
-          </Link>
-
-          <Link href="/" className="text-sm font-semibold text-brand-600">
-            ← Volver al catálogo
-          </Link>
-        </div>
-      </header>
+      <CabeceraPublica ancho="max-w-7xl" volver={propiedad.proyecto_nombre
+        ? { href: `/proyecto/${propiedad.proyecto_id}`, texto: propiedad.proyecto_nombre }
+        : { href: "/", texto: "Inmuebles" }} />
 
       <div className="mx-auto max-w-7xl space-y-7 px-5 py-8">
         <section>
@@ -174,7 +160,7 @@ export default async function PropiedadPublica({ params }) {
           </p>
 
           <p className="mt-5 text-3xl font-black text-brand-700">
-            {formatoPrecio(propiedad.precio, propiedad.moneda)}
+            {precioPublico(propiedad.precio, propiedad.moneda)}
           </p>
         </section>
 

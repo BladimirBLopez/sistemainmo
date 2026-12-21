@@ -1,6 +1,8 @@
 "use client";
 
+import { precioPublico } from "@/lib/formato";
 import { useEffect, useRef, useState } from "react";
+import TarjetaProyecto from "@/components/TarjetaProyecto";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
@@ -40,20 +42,8 @@ function etiquetaOperacion(valor) {
   return OPERACIONES.find(([clave]) => clave === valor)?.[1] || valor;
 }
 
-function formatoPrecio(precio, moneda) {
-  if (precio == null) return "Consultar precio";
 
-  const numero = Number(precio);
-  if (!Number.isFinite(numero)) return "Consultar precio";
-
-  const valor = numero.toLocaleString("es-BO", {
-    maximumFractionDigits: 2
-  });
-
-  return `${moneda === "BOB" ? "Bs" : moneda || ""} ${valor}`;
-}
-
-export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [], children }) {
+export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [], proyectos = [], children }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [menu, setMenu] = useState("");
@@ -396,9 +386,9 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
         )}
 
         <div className="flex items-center gap-2 px-4 py-3 lg:px-8">
-          <Link href="/" className="mr-auto text-lg font-black tracking-tight text-slate-900 sm:text-2xl">
+          <Link href="/" className="mr-auto font-display text-lg font-semibold text-brand-950 sm:text-xl">
             <span className="block font-display">
-              BOLIVIA MARKET<span className="text-brand-600">.</span>
+              BOLIVIA MARKET
             </span>
             <span className="hidden text-[10px] font-medium uppercase tracking-widest text-slate-500 sm:block">
               Constructora · Bienes raíces · Inversiones
@@ -407,17 +397,16 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
 
           <Link
             href="/publicar"
-            className="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
+            className="btn-primary btn-sm"
           >
             Publicar<span className="hidden sm:inline"> mi propiedad</span>
           </Link>
 
           <Link
             href="/acceso"
-            className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800"
+            className="btn-ghost btn-sm"
           >
-            <span className="sm:hidden">Entrar</span>
-            <span className="hidden sm:inline">Iniciar sesión</span>
+            Entrar
           </Link>
         </div>
 
@@ -435,7 +424,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             maxLength={100}
             aria-label="Buscar propiedades"
             placeholder="Ciudad, zona o propiedad"
-            className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-slate-900 focus:border-transparent focus:outline-none focus:ring-0"
+            className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-brand-950 focus:border-transparent focus:outline-none focus:ring-0"
           />
           <div className="relative">
             <button
@@ -455,7 +444,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             {menu === "filtros" && (
               <div className="fixed inset-x-3 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]">
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-slate-900">
+                  <h2 className="font-display text-lg font-bold text-brand-950">
                     Filtros avanzados
                   </h2>
                   <button
@@ -545,7 +534,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     <button
                       type="submit"
                       form="filtros-inmobiliarios"
-                      className="rounded-xl bg-slate-900 px-3 py-3 text-sm font-bold text-white"
+                      className="rounded-xl bg-brand-800 px-3 py-3 text-sm font-bold text-white"
                     >
                       Aplicar filtros
                     </button>
@@ -574,7 +563,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
               className={
                 "shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition " +
                 (operacion === valor
-                  ? "bg-slate-900 text-white"
+                  ? "bg-brand-800 text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200")
               }
             >
@@ -599,7 +588,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                 className={
                   "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold " +
                   (activa
-                    ? "border-slate-900 bg-slate-900 text-white"
+                    ? "border-brand-800 bg-brand-800 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
                 }
               >
@@ -657,7 +646,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             style={{ height: BARRA, touchAction: "none" }}
           >
             <span className="h-1.5 w-12 rounded-full bg-slate-300" aria-hidden="true" />
-            <span className="flex items-center gap-2 self-start px-6 text-sm font-bold text-slate-900">
+            <span className="flex items-center gap-2 self-start px-6 text-sm font-bold text-brand-950">
               {textoTotal}
               <FiChevronUp
                 size={18}
@@ -672,7 +661,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             <section className="px-4 py-4">
               {agrupacion.length > 0 && (
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-brand-950">
                     {agrupacion.length === 1
                       ? "Propiedad seleccionada"
                       : "Propiedades en esta ubicación"}
@@ -686,14 +675,20 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                   </button>
                 </div>
               )}
+              {!agrupacion.length && proyectos.length > 0 && (
+                <div className="mb-6">
+                  <h2 className="section-title">Nuestros proyectos</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">Obras propias con avance y disponibilidad al día.</p>
+                  <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
+                    {proyectos.map(p => <TarjetaProyecto key={p.id} p={p} compacta />)}
+                  </div>
+                </div>
+              )}
+
               {!agrupacion.length && (
               <div className="mb-4">
-                <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
-                  {usarZona ? "Área visible" : "Inventario publicado"}
-                </p>
-
-                <h2 className="mt-1 font-display text-xl font-bold text-slate-900">
-                  Encuentra tu próximo inmueble
+                <h2 className="section-title">
+                  {usarZona ? "En esta zona del mapa" : "Inmuebles disponibles"}
                 </h2>
 
                 <p className="mt-2 text-xs text-slate-500">
@@ -720,7 +715,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     className={
                       "rounded-lg px-2 py-2.5 text-xs font-bold " +
                       (modoListado === valor
-                        ? "bg-white text-slate-900 shadow-sm"
+                        ? "bg-white text-brand-950 shadow-sm"
                         : "text-slate-500")
                     }
                   >
@@ -777,7 +772,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     </div>
                   )}
 
-                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-sm">
+                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-brand-950 shadow-sm">
                     {etiquetaOperacion(propiedad.tipo_operacion)}
                   </span>
                 </div>
@@ -787,7 +782,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     {propiedad.tipo}
                   </p>
 
-                  <h3 className="mt-2 line-clamp-2 text-lg font-bold text-slate-900">
+                  <h3 className="mt-2 line-clamp-2 text-lg font-bold text-brand-950">
                     {propiedad.titulo}
                   </h3>
 
@@ -796,8 +791,8 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                       .filter(Boolean).join(", ") || "Ubicación no registrada"}
                   </p>
 
-                  <p className="mt-3 text-2xl font-extrabold text-slate-900">
-                    {formatoPrecio(propiedad.precio, propiedad.moneda)}
+                  <p className="mt-3 text-2xl font-extrabold text-brand-950">
+                    {precioPublico(propiedad.precio, propiedad.moneda)}
 
                   </p>
 

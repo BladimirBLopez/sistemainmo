@@ -1,5 +1,6 @@
 "use client";
 
+import { simboloMoneda } from "@/lib/formato";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -18,7 +19,7 @@ function textoPrecio(p) {
   if (p.precio == null || !Number.isFinite(Number(p.precio))) {
     return "Consultar";
   }
-  const moneda = p.moneda === "BOB" ? "Bs" : p.moneda === "USD" ? "$" : p.moneda || "";
+  const moneda = simboloMoneda(p.moneda);
   const precio = Number(p.precio).toLocaleString("es-BO", {
     maximumFractionDigits: 0
   });
