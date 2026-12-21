@@ -286,7 +286,7 @@ async function main() {
 
           return i < registros.length
             ? r && r.checksum === m.checksum &&
-              r.modo === "ejecutada"
+              ["ejecutada", "baseline"].includes(r.modo)
             : !r;
         })
       ) {
