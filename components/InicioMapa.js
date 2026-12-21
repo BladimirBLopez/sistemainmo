@@ -16,11 +16,11 @@ const MapaPublico = dynamic(() => import("./MapaPublico"), {
 });
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "59169356292";
-const MENSAJE_PUBLICAR = "Hola, quiero publicar mi propiedad en Bolivia Market.";
+const MENSAJE_CONTACTO = "Hola, quiero información sobre sus propiedades.";
 const BARRA = 64;
 
 const FICHAS = [
-  { valor: "", etiqueta: "Todo", Icono: FiGrid },
+  { valor: "", etiqueta: "Todos", Icono: FiGrid },
   { valor: "Casa", etiqueta: "Casas", Icono: FiHome },
   { valor: "Departamento", etiqueta: "Departamentos", Icono: FiLayers },
   { valor: "Oficina", etiqueta: "Oficinas", Icono: FiBriefcase },
@@ -216,6 +216,13 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
     setObjetivoMapa(null);
   }
 
+  // Si el mapa no puede cargar en este dispositivo,
+  // se muestra directamente la lista completa.
+  function mapaNoDisponible() {
+    setModoListado("general");
+    setAbierto(true);
+  }
+
   function recibirResultadosMapa(datos) {
     setResultadosMapa(datos);
 
@@ -396,17 +403,17 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
               BOLIVIA MARKET<span className="text-brand-600">.</span>
             </span>
             <span className="hidden text-[10px] font-medium uppercase tracking-widest text-slate-500 sm:block">
-              Bienes raíces · Constructoras · Inversiones
+              Constructora · Bienes raíces · Inversiones
             </span>
           </Link>
 
           <a
-            href={"https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE_PUBLICAR)}
+            href={"https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE_CONTACTO)}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
           >
-            Publicar<span className="hidden sm:inline"> propiedad</span>
+            Contactar<span className="hidden sm:inline"> por WhatsApp</span>
           </a>
 
           <Link
@@ -621,6 +628,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             banos={filtros.banos}
             superficie={filtros.superficie}
             onResultados={recibirResultadosMapa}
+            onFallo={mapaNoDisponible}
             onSeleccion={seleccionarMarcador}
             onAgrupacion={seleccionarAgrupacion}
             panelIntegrado
@@ -663,14 +671,6 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             </span>
           </div>
 
-          <div className="hidden border-b border-slate-200 bg-white px-6 py-4 lg:block">
-            <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
-              Explora Bolivia
-            </p>
-            <p className="mt-1 font-display text-xl font-bold text-slate-900">
-              {textoTotal}
-            </p>
-          </div>
           <div className={"min-h-0 flex-1 overflow-y-auto overscroll-contain " +
             (abierto ? "visible" : "invisible lg:visible")}>
             <section className="px-4 py-4">

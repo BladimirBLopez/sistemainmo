@@ -252,6 +252,7 @@ export default function MapaPublico({
   banos = null,
   superficie = null,
   onResultados,
+  onFallo,
   onSeleccion,
   onAgrupacion,
   panelIntegrado = false,
@@ -271,7 +272,7 @@ export default function MapaPublico({
   const cargarRef = useRef(null);
   const estiloRef = useRef("calles");
   const eventosRef = useRef({
-    onResultados, onSeleccion, onAgrupacion, panelIntegrado
+    onResultados, onFallo, onSeleccion, onAgrupacion, panelIntegrado
   });
   const seleccionRef = useRef(seleccionActiva);
   const enfocarRef = useRef(null);
@@ -285,9 +286,9 @@ export default function MapaPublico({
 
   useEffect(() => {
     eventosRef.current = {
-      onResultados, onSeleccion, onAgrupacion, panelIntegrado
+      onResultados, onFallo, onSeleccion, onAgrupacion, panelIntegrado
     };
-  }, [onResultados, onSeleccion, onAgrupacion, panelIntegrado]);
+  }, [onResultados, onFallo, onSeleccion, onAgrupacion, panelIntegrado]);
 
   useEffect(() => {
     seleccionRef.current = seleccionActiva;
@@ -339,8 +340,9 @@ export default function MapaPublico({
 
       console.error("MapLibre:", detalle);
       contenedor.current?.replaceChildren();
-      setError("No se pudo iniciar el mapa: " + detalle);
+      setError("El mapa no está disponible en este dispositivo. Te mostramos la lista de propiedades.");
       setCargando(false);
+      eventosRef.current.onFallo?.();
       return;
     }
 
@@ -907,14 +909,16 @@ export default function MapaPublico({
         </div>
         )}
 
+        {!error && (
         <div aria-live="polite" className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-soft">
           {cargando || !listo
             ? "Cargando mapa..."
             : `${mostrando} de ${total} propiedades`}
         </div>
+        )}
 
         {error && (
-          <div role="alert" className="rounded-lg bg-white p-3 text-xs text-red-700 shadow-soft">
+          <div role="alert" className="rounded-lg bg-white p-3 text-xs text-slate-700 shadow-soft">
             {error}
             <button
               type="button"
@@ -936,6 +940,7 @@ export default function MapaPublico({
         )}
       </div>
 
+      {listo && (
       <div className="absolute right-3 top-48 z-10">
         <button
           type="button"
@@ -945,9 +950,10 @@ export default function MapaPublico({
             ajustarRef.current?.(inicialesRef.current)
           }
         >
-          Resultados
+          Ver resultados
         </button>
       </div>
+      )}
     </div>
   );
 }

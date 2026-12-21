@@ -24,7 +24,7 @@ import {
   limpiarCookieGoogle
 } from "@/lib/oauth-google";
 import { obtenerClaveIpUsuario } from "@/lib/login-ip";
-import { reservarIntentoUsuario } from "@/lib/login-limite";
+import { reservarIntentoUsuario } from "@/lib/limites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

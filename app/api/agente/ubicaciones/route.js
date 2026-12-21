@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { obtenerAgenteDeRequest } from "@/lib/autorizacion-agente";
-import { reservarConsultaGeoapify } from "@/lib/agente-api-limite";
+import { reservarConsultaGeoapify } from "@/lib/limites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -127,7 +127,7 @@ export async function GET(request) {
   }
 
   try {
-    const permitido = await reservarConsultaGeoapify(agente.id);
+    const permitido = await reservarConsultaGeoapify("agente", agente.id);
 
     if (!permitido) {
       return NextResponse.json(

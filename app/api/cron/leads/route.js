@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { avisar } from "@/lib/notificaciones";
+import { limpiarLimitesVencidos } from "@/lib/limites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,11 @@ export async function GET(request) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   try {
+    // Limpieza diaria de contadores de uso viejos.
+    await limpiarLimitesVencidos().catch(e =>
+      console.error("cron leads: limpieza de limites", e?.code)
+    );
+
     let visitasAvisadas = 0;
     let tareasAvisadas = 0;
 

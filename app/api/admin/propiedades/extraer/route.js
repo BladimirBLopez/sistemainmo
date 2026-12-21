@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { leerJsonLimitado } from "@/lib/http-json";
-import { reservarConsultaGemini } from "@/lib/gemini-api-limite";
+import { reservarConsultaGemini } from "@/lib/limites";
 import { TIPOS } from "@/lib/tipos-propiedad";
 
 export const runtime = "nodejs";

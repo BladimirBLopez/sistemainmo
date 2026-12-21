@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { leerJsonLimitado } from "@/lib/http-json";
 import { obtenerClaveIpUsuario } from "@/lib/login-ip";
-import { reservarIntentoUsuario } from "@/lib/login-limite";
+import { reservarIntentoUsuario } from "@/lib/limites";
 import { hashTokenUsuario } from "@/lib/tokens-usuario";
 import { consultarInvitacionPendiente } from "@/lib/vinculacion-usuario";
 import {

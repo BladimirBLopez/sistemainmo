@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { sql } from "@/lib/db";
-import { reservarVista } from "@/lib/vistas-limite";
+import { reservarVista } from "@/lib/limites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

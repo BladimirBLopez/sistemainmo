@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { reservarConsultaGeoapifyAdmin } from "@/lib/admin-api-limite";
+import { reservarConsultaGeoapify } from "@/lib/limites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -121,7 +121,7 @@ export async function GET(request) {
   }
 
   try {
-    const permitido = await reservarConsultaGeoapifyAdmin();
+    const permitido = await reservarConsultaGeoapify("admin", "geoapify");
 
     if (!permitido) {
       return NextResponse.json(

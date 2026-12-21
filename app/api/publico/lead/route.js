@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { z } from "zod";
 import { sql } from "@/lib/db";
-import { reservarCaptacionLead } from "@/lib/login-limite";
+import { reservarCaptacionLead } from "@/lib/limites";
 import { buscarLeadAbierto, sumarContactoRepetido } from "@/lib/leads-duplicados";
 import { avisar } from "@/lib/notificaciones";
 import { elegirAgenteReparto, programarPrimerContacto } from "@/lib/leads-alta";
