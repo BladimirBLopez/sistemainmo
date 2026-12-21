@@ -94,7 +94,7 @@ export async function POST(request) {
       FROM public.agentes a
       WHERE LOWER(email) = ${email}
       AND a.usuario_id IS NULL
-      AND (to_jsonb(a)->>'acceso_central_desde') IS NULL
+      AND a.acceso_central_desde IS NULL
       LIMIT 1
     `;
 

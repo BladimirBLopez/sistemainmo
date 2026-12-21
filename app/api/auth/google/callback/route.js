@@ -14,6 +14,10 @@ import {
   vincularUsuarioGoogle
 } from "@/lib/identidad-google";
 import {
+  aceptarInvitacionPorHash,
+  consultarInvitacionPendiente
+} from "@/lib/vinculacion-usuario";
+import {
   USUARIO_COOKIE_NAME,
   USUARIO_COOKIE_OPTIONS,
   crearSesionUsuario,
@@ -50,9 +54,11 @@ function volver(codigo, modo = "agente") {
       new URL(
         (modo === "vincular"
           ? "/acceso?seleccionar=1&vinculacion=error&error="
-          : modo === "usuario"
-            ? "/acceso?error="
-            : "/agente/login?error=") + codigo,
+          : modo === "invitacion"
+            ? "/invitacion?error="
+            : modo === "usuario"
+              ? "/acceso?error="
+              : "/agente/login?error=") + codigo,
         GOOGLE_OAUTH_ORIGEN
       )
     )
@@ -80,7 +86,7 @@ export async function GET(request) {
     }
 
     if (
-      ["usuario", "vincular"].includes(modo) &&
+      ["usuario", "vincular", "invitacion"].includes(modo) &&
       !authUsuarioHabilitado()
     ) {
       return volver("sinacceso", modo);
@@ -137,6 +143,86 @@ export async function GET(request) {
           )
         )
       );
+    }
+
+    if (modo === "invitacion") {
+      // La cookie firmada trae el hash de la invitacion.
+      const invitacion = await consultarInvitacionPendiente(
+        retorno.vinculacion
+      );
+
+      if (!invitacion) return volver("vencida", modo);
+
+      if (identidad.correoAutoritativo !== true) {
+        return volver("cuenta", modo);
+      }
+
+      if (invitacion.email !== identidad.email) {
+        return volver("correo", modo);
+      }
+
+      let acceso = await identificarUsuarioGoogle(identidad);
+
+      if (acceso.estado === "nueva") {
+        acceso = await registrarUsuarioGoogle(
+          identidad,
+          retorno.vinculacion
+        );
+      }
+
+      if (acceso.estado === "requiere_vinculacion") {
+        return volver("existente", modo);
+      }
+
+      if (
+        !["autorizada", "registrada"].includes(acceso.estado)
+      ) {
+        return volver("sinacceso", modo);
+      }
+
+      const sesionInicial = await crearSesionUsuario(
+        acceso.usuarioId,
+        acceso.sessionVersion,
+        await obtenerSesionesAnteriores(request.cookies)
+      );
+
+      if (!sesionInicial) return volver("sinacceso", modo);
+
+      const aceptada = await aceptarInvitacionPorHash(
+        sesionInicial,
+        retorno.vinculacion
+      );
+
+      if (!aceptada) return volver("sinacceso", modo);
+
+      // Aceptar invalida las sesiones anteriores de la
+      // cuenta: se emite una nueva con la version vigente.
+      const [cuenta] = await sql`
+        SELECT session_version::text AS session_version
+        FROM public.usuarios
+        WHERE id = ${acceso.usuarioId}::bigint
+      `;
+
+      const token = cuenta && await crearSesionUsuario(
+        acceso.usuarioId,
+        cuenta.session_version
+      );
+
+      if (!token) return volver("reingresar", modo);
+
+      const respuesta = NextResponse.redirect(
+        new URL("/acceso", GOOGLE_OAUTH_ORIGEN)
+      );
+
+      eliminarCookiesComerciales(respuesta, cookiesComerciales());
+
+      respuesta.cookies.set(
+        USUARIO_COOKIE_NAME,
+        token,
+        USUARIO_COOKIE_OPTIONS
+      );
+
+      return finalizar(respuesta);
     }
 
     if (modo === "usuario") {
@@ -202,7 +288,7 @@ export async function GET(request) {
       WHERE google_sub = ${identidad.sub}
         AND estado = 'activo'
       AND a.usuario_id IS NULL
-      AND (to_jsonb(a)->>'acceso_central_desde') IS NULL
+      AND a.acceso_central_desde IS NULL
       LIMIT 1
     `;
 

@@ -213,6 +213,15 @@ export default function AccesoUsuario({
         )
       },
         !estadoMfa.tieneFactor &&
+          !estadoMfa.tienePassword &&
+          h("p", {
+            className: "text-sm text-slate-600"
+          }, "Entras con Google: registra tu huella o llave " +
+            "dentro de los 10 minutos siguientes a iniciar " +
+            "sesión. Si pasó más tiempo, sal y vuelve a entrar."),
+
+        !estadoMfa.tieneFactor &&
+          estadoMfa.tienePassword &&
           h("input", {
             name: "password_mfa",
             type: "password",

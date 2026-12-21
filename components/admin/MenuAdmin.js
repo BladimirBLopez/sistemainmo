@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar, FiFileText,
-  FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
+  FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp, FiKey
 } from "react-icons/fi";
 
 export const secciones = [
@@ -56,7 +56,8 @@ export const secciones = [
     titulo: "Equipo",
     items: [
       { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" },
-      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" }
+      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" },
+      { nombre: "Accesos", Icono: FiKey, href: "/admin/accesos" }
     ]
   }
 ];
