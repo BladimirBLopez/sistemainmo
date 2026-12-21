@@ -16,6 +16,12 @@ import {
   leerJsonLimitado
 } from "@/lib/http-json";
 
+import {
+  DISPOSITIVO_COOKIE,
+  DISPOSITIVO_COOKIE_OPTIONS,
+  recordarDispositivo
+} from "@/lib/dispositivo-confiable";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -183,6 +189,19 @@ export async function POST(request) {
         resultado.nuevoToken,
         USUARIO_COOKIE_OPTIONS
       );
+
+      // "No volver a pedir en este dispositivo por 30 dias".
+      if (datos.recordar === true) {
+        const dispositivo = await recordarDispositivo(resultado.nuevoToken);
+
+        if (dispositivo) {
+          salida.cookies.set(
+            DISPOSITIVO_COOKIE,
+            dispositivo,
+            DISPOSITIVO_COOKIE_OPTIONS
+          );
+        }
+      }
     }
 
     return salida;

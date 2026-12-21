@@ -20,7 +20,7 @@ export async function middleware(request) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  return NextResponse.redirect(new URL("/acceso?seleccionar=1", request.url));
+  return NextResponse.redirect(new URL("/acceso", request.url));
 }
 
 export const config = {

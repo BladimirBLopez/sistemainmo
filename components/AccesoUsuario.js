@@ -26,9 +26,7 @@ export default function AccesoUsuario({
   correoDisponible,
   googleDisponible = false,
   errorGoogle = "",
-  resultadoVinculacion = null,
-  estadoMfa = null,
-  adminAutorizado = false
+  resultadoVinculacion = null
 }) {
   const [listo, setListo] = useState(false);
   const [modo, setModo] = useState("login");
@@ -44,7 +42,6 @@ export default function AccesoUsuario({
   const iniciado = useRef(false);
   const bloqueo = useRef(false);
 
-  const [mensajeMfa, setMensajeMfa] = useState("");
 
   const acceso = modalidad === "acceso";
   const verificar = modalidad === "verificacion";
@@ -72,180 +69,6 @@ export default function AccesoUsuario({
     setListo(true);
   }, [acceso]);
 
-
-  async function ejecutarMfa(evento, operacion) {
-    evento.preventDefault();
-
-    if (
-      modalidad !== "sesion" ||
-      !estadoMfa ||
-      !listo ||
-      bloqueo.current
-    ) return;
-
-    const formulario = evento.currentTarget;
-    const datos = new FormData(formulario);
-    const password = datos.get("password_mfa");
-
-    bloqueo.current = true;
-    setOcupado(true);
-    setError("");
-    setMensajeMfa("");
-
-    async function solicitarMfa(cuerpo) {
-      const respuesta = await fetch(
-        "/api/auth/usuario/mfa",
-        {
-          method: "POST",
-          credentials: "same-origin",
-          cache: "no-store",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(cuerpo)
-        }
-      );
-
-      if (!respuesta.ok) {
-        throw new Error("MFA_RECHAZADO");
-      }
-
-      const resultado = await respuesta.json();
-
-      if (resultado.ok !== true) {
-        throw new Error("MFA_RECHAZADO");
-      }
-
-      return resultado;
-    }
-
-    try {
-      const navegador = await import(
-        "@simplewebauthn/browser"
-      );
-
-      const inicio = {
-        accion: "iniciar",
-        operacion
-      };
-
-      if (
-        operacion === "registrar_factor" &&
-        typeof password === "string" &&
-        password
-      ) {
-        inicio.password = password;
-      }
-
-      const { opciones } = await solicitarMfa(inicio);
-
-      delete inicio.password;
-      formulario.reset();
-
-      if (
-        !opciones ||
-        typeof opciones.challenge !== "string"
-      ) {
-        throw new Error("MFA_RECHAZADO");
-      }
-
-      const respuesta =
-        operacion === "registrar_factor"
-          ? await navegador.startRegistration({
-              optionsJSON: opciones
-            })
-          : await navegador.startAuthentication({
-              optionsJSON: opciones
-            });
-
-      await solicitarMfa({
-        accion: "completar",
-        operacion,
-        desafio: opciones.challenge,
-        respuesta
-      });
-
-      // Tras verificar, /acceso lleva directo al panel.
-      window.location.replace("/acceso");
-    } catch (error) {
-      setMensajeMfa(
-        error?.name === "NotAllowedError"
-          ? "Verificacion cancelada o no disponible."
-          : "No se pudo completar la seguridad del dispositivo."
-      );
-    } finally {
-      formulario.reset();
-      bloqueo.current = false;
-      setOcupado(false);
-    }
-  }
-
-  function panelMfa() {
-    if (!estadoMfa) return null;
-
-    const operacion = estadoMfa.tieneFactor
-      ? "verificar_factor"
-      : "registrar_factor";
-
-    return h("section", {
-      className: "space-y-3 border-t pt-4"
-    },
-      h("h2", {
-        className: "font-semibold"
-      }, "Seguridad de la cuenta"),
-
-      adminAutorizado && h("p", {
-        role: "status",
-        className: "alert alert-ok"
-      }, "Acceso administrativo verificado."),
-
-      mensajeMfa && h("p", {
-        role: "alert",
-        className: "alert alert-warn"
-      }, mensajeMfa),
-
-      h("form", {
-        method: "post",
-        className: "space-y-3",
-        onSubmit: evento => ejecutarMfa(
-          evento, operacion
-        )
-      },
-        !estadoMfa.tieneFactor &&
-          !estadoMfa.tienePassword &&
-          h("p", {
-            className: "text-sm text-slate-600"
-          }, "Entras con Google: registra tu huella o llave " +
-            "dentro de los 10 minutos siguientes a iniciar " +
-            "sesión. Si pasó más tiempo, sal y vuelve a entrar."),
-
-        !estadoMfa.tieneFactor &&
-          estadoMfa.tienePassword &&
-          h("input", {
-            name: "password_mfa",
-            type: "password",
-            autoComplete: "current-password",
-            placeholder: "Confirma tu contraseña",
-            "aria-label": "Contraseña actual",
-            className: "input",
-            required: true,
-            disabled: ocupado || !listo,
-            maxLength: 256
-          }),
-
-        h("button", {
-          type: "submit",
-          className: "btn-secondary w-full",
-          disabled: ocupado || !listo
-        }, ocupado
-          ? "Procesando..."
-          : estadoMfa.tieneFactor
-            ? "Verificar dispositivo de seguridad"
-            : "Registrar dispositivo de seguridad"
-        )
-      )
-    );
-  }
 
   function cambiarModo(nuevo) {
     if (bloqueo.current) return;
@@ -468,7 +291,7 @@ export default function AccesoUsuario({
   }
 
   if (modalidad === "sesion") {
-    return h("div", { className: "space-y-4" }, panelMfa(), h("div", { className: "space-y-3" },
+    return h("div", { className: "space-y-4" }, h("div", { className: "space-y-3" },
       resultadoVinculacion === "ok" && h("p", {
         role: "status",
         className: "alert alert-ok"

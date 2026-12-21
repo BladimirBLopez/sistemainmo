@@ -96,8 +96,14 @@ export default async function Page({ searchParams }) {
     console.error("Estado MFA:", error?.code);
   }
 
-  // Un solo espacio: se entra directo, sin pasos extra.
+  // Administrador: paso 2 (confirmar identidad) antes de todo,
+  // como Google o un banco. Ya confirmado y sin otros espacios,
+  // entra directo al panel.
   if (!seleccionar) {
+    if (estadoMfa?.administrador && !administrador) {
+      redirect("/acceso/verificar");
+    }
+
     if (administrador && perfiles.length === 0) {
       redirect("/admin");
     }
@@ -112,11 +118,13 @@ export default async function Page({ searchParams }) {
   );
 
   const espaciosDisponibles = [
-    administrador && {
-      href: "/admin",
+    estadoMfa?.administrador && {
+      href: administrador ? "/admin" : "/acceso/verificar",
       Icono: FiGrid,
       nombre: "Panel administrativo",
-      texto: "Inventario, ventas, cobranza y equipo."
+      texto: administrador
+        ? "Inventario, ventas, cobranza y equipo."
+        : "Confirma con tu huella para entrar."
     },
     ...perfiles.map(perfil => ({
       href: espacios[perfil.rol].href,
@@ -186,7 +194,7 @@ export default async function Page({ searchParams }) {
             <FiChevronRight className="text-slate-400" aria-hidden="true" />
           </a>
         )}
-        {!perfiles.some(p => p.rol === "agente") && !administrador && (
+        {!perfiles.some(p => p.rol === "agente") && !estadoMfa?.administrador && (
           <a href="/trabaja" className={tarjeta}>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
               <FiBriefcase size={20} aria-hidden="true" />
@@ -213,8 +221,6 @@ export default async function Page({ searchParams }) {
       <section className="card">
         {h(AccesoUsuario, {
           modalidad: "sesion",
-          estadoMfa,
-          adminAutorizado: Boolean(administrador),
           correoDisponible: false,
           googleDisponible: Boolean(
             vinculacion.disponible &&
