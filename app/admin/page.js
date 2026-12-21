@@ -1,78 +1,23 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fechaHora } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  FiHome, FiUsers, FiTarget, FiCalendar,
-  FiPlus, FiArrowRight, FiDollarSign, FiClock, FiAlertCircle
-} from "react-icons/fi";
+import { FiPlus, FiArrowRight, FiDollarSign } from "react-icons/fi";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores } from "@/components/ui";
 import { BarrasVentas, DonaTipos } from "@/components/admin/GraficosInicio";
 import { EtiquetaEstado } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
 
-const fecha = (valor) =>
-  valor
-    ? new Date(valor).toLocaleString("es", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "America/La_Paz"
-      })
-    : "—";
-
-function Tarjeta({ titulo, valor, detalle, Icono, href, destacada }) {
-  const caja = destacada ? "bg-brand-600 text-white" : "bg-white text-slate-900";
-  const sub = destacada ? "text-white/70" : "text-slate-400";
-  const icono = destacada ? "bg-white text-brand-600" : "bg-slate-100 text-slate-600";
-  return (
-    <Link href={href}
-      className={`group flex min-h-[9.5rem] flex-col justify-between rounded-3xl p-5 shadow-soft transition hover:shadow-lift ${caja}`}>
-      <div className="flex items-start justify-between gap-3">
-        <p className={`text-sm font-medium ${destacada ? "text-white/85" : "text-slate-500"}`}>{titulo}</p>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${icono}`}>
-          <Icono size={18} />
-        </span>
-      </div>
-      <div>
-        <p className="num font-display text-4xl font-bold">{valor}</p>
-        <p className={`mt-1 text-xs ${sub}`}>{detalle}</p>
-      </div>
-    </Link>
-  );
-}
-
-function Vacio({ texto }) {
+function SinDatos({ texto }) {
   return (
     <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400">
       {texto}
     </p>
-  );
-}
-
-function Plata({ titulo, href, borde, Icono, tono, detalle, children }) {
-  const Raiz = href ? Link : "div";
-  return (
-    <Raiz
-      {...(href ? { href } : {})}
-      className={`card ${href ? "transition hover:shadow-lift" : ""}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="kpi-label">{titulo}</p>
-          {children}
-          {detalle && <p className="kpi-detalle">{detalle}</p>}
-        </div>
-        <span className={`rounded-xl p-2.5 ${tono}`}>
-          <Icono size={20} />
-        </span>
-      </div>
-    </Raiz>
   );
 }
 
@@ -235,81 +180,51 @@ export default async function AdminPage() {
     porVencer = e[0]?.n || 0;
   } catch {}
 
-  const montos = (lista, color) =>
-    lista.length === 0 ? (
-      <p className="mt-1.5 font-display text-2xl font-bold text-slate-300">—</p>
-    ) : (
-      lista.map((x) => (
-        <p key={x.moneda}
-          className={`num mt-1.5 font-display text-xl font-bold sm:text-2xl ${color}`}>
-          {dinero(x.total, x.moneda)}
-        </p>
-      ))
-    );
+  const montos = lista => lista.length
+    ? lista.map(x => dinero(x.total, x.moneda)).join(" + ")
+    : "—";
 
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-6xl space-y-6">
-        <section className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-3xl font-black text-slate-900">Hola, administrador 👋</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Tienes {c.leads_nuevos} interesados nuevos y {c.proximas} actividades programadas.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/admin/ventas/vender" className="btn bg-slate-900 text-white hover:bg-slate-700">
-              <FiPlus /> Nueva venta
+        <Encabezado
+          titulo="Inicio"
+          descripcion={`${c.leads_nuevos} ${c.leads_nuevos === 1 ? "interesado nuevo" : "interesados nuevos"} y ${c.proximas} ${c.proximas === 1 ? "actividad programada" : "actividades programadas"}.`}
+        />
+
+        <nav aria-label="Atajos" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          {[
+            ["/admin/ventas/vender", "Nueva venta"],
+            ["/admin/ventas/reservar", "Nueva reserva"],
+            ["/admin/propiedades/nueva", "Nuevo inmueble"],
+            ["/admin/clientes/nuevo", "Nuevo cliente"],
+            ["/admin/leads/nuevo", "Nuevo interesado"]
+          ].map(([href, texto]) => (
+            <Link key={href} href={href} className="btn-ghost btn-sm shrink-0 whitespace-nowrap">
+              <FiPlus aria-hidden="true" /> {texto}
             </Link>
-            <Link href="/admin/propiedades/nueva" className="btn-ghost">
-              <FiPlus /> Nuevo inmueble
-            </Link>
-            <Link href="/admin/clientes/nuevo" className="btn-ghost">
-              <FiPlus /> Nuevo cliente
-            </Link>
-          </div>
+          ))}
+        </nav>
+
+        <section className="space-y-3">
+          <h2 className="section-title">Cobros</h2>
+          <Indicadores items={[
+            { titulo: "Cobrado este mes", valor: montos(cobradoMes), tono: "ok", href: "/admin/finanzas" },
+            { titulo: "Por cobrar", valor: montos(porCobrar), tono: "marca", href: "/admin/ventas" },
+            { titulo: "Vencido", valor: montos(vencido), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
+            { titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
+          ]} />
         </section>
 
         <section className="space-y-3">
-          <h3 className="section-title">Cobros</h3>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Plata titulo="Cobrado este mes" href="/admin/ventas"
-              borde="border-l-emerald-500" Icono={FiDollarSign}
-              tono="bg-emerald-50 text-emerald-700">
-              {montos(cobradoMes, "text-emerald-700")}
-            </Plata>
-            <Plata titulo="Por cobrar" href="/admin/ventas"
-              borde="border-l-brand-500" Icono={FiClock}
-              tono="bg-brand-50 text-brand-700">
-              {montos(porCobrar, "text-slate-900")}
-            </Plata>
-            <Plata titulo="Vencido" href="/admin/cobranza"
-              borde="border-l-red-500" Icono={FiAlertCircle}
-              tono="bg-red-50 text-red-700">
-              {montos(vencido, "text-red-700")}
-            </Plata>
-            <Plata titulo="Reservas por vencer" href="/admin/ventas?vista=reservas"
-              borde="border-l-gold-500" Icono={FiCalendar}
-              tono="bg-gold-50 text-gold-700" detalle="En los próximos 3 días">
-              <p className="kpi-valor">{porVencer}</p>
-            </Plata>
-          </div>
+          <h2 className="section-title">Operación</h2>
+          <Indicadores items={[
+            { titulo: "Inmuebles", valor: c.propiedades, detalle: "Registrados", href: "/admin/propiedades" },
+            { titulo: "Clientes", valor: c.clientes, detalle: `${c.agentes} ${c.agentes === 1 ? "asesor activo" : "asesores activos"}`, href: "/admin/clientes" },
+            { titulo: "Interesados", valor: c.leads, detalle: `${c.leads_nuevos} nuevos`, tono: "ok", href: "/admin/leads" },
+            { titulo: "Actividades", valor: c.proximas, detalle: "Pendientes", tono: "alerta", href: "/admin/visitas" }
+          ]} />
         </section>
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Tarjeta destacada titulo="Propiedades" valor={c.propiedades}
-            detalle="Registradas" Icono={FiHome}
-            href="/admin/propiedades" color="bg-brand-50 text-brand-700" />
-          <Tarjeta titulo="Clientes" valor={c.clientes}
-            detalle={`${c.agentes} agentes activos`} Icono={FiUsers}
-            href="/admin/clientes" color="bg-gold-50 text-gold-700" />
-          <Tarjeta titulo="Interesados" valor={c.leads}
-            detalle={`${c.leads_nuevos} nuevos`} Icono={FiTarget}
-            href="/admin/leads" color="bg-emerald-50 text-emerald-700" />
-          <Tarjeta titulo="Actividades próximas" valor={c.proximas}
-            detalle="Pendientes programadas" Icono={FiCalendar}
-            href="/admin/visitas" color="bg-amber-50 text-amber-700" />
-        </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
@@ -328,7 +243,7 @@ export default async function AdminPage() {
               </Link>
             </div>
             {leadsRecientes.length === 0 ? (
-              <Vacio texto="Aún no hay interesados registrados." />
+              <SinDatos texto="Aún no hay interesados registrados." />
             ) : (
               <ul className="divide-y divide-slate-100">
                 {leadsRecientes.map((l) => (
@@ -340,7 +255,7 @@ export default async function AdminPage() {
                           {l.nombre_contacto}
                         </p>
                         <p className="text-xs text-slate-400">
-                          {fecha(l.actualizado_en)}
+                          {fechaHora(l.actualizado_en)}
                         </p>
                       </div>
                       <EtiquetaEstado estado={l.estado} />
@@ -360,7 +275,7 @@ export default async function AdminPage() {
               </Link>
             </div>
             {proximas.length === 0 ? (
-              <Vacio texto="No hay actividades programadas." />
+              <SinDatos texto="No hay actividades programadas." />
             ) : (
               <ul className="divide-y divide-slate-100">
                 {proximas.map((a) => (
@@ -376,7 +291,7 @@ export default async function AdminPage() {
                         </p>
                       </div>
                       <span className="badge-gold whitespace-nowrap">
-                        {fecha(a.programado_en)}
+                        {fechaHora(a.programado_en)}
                       </span>
                     </Link>
                   </li>
@@ -390,7 +305,7 @@ export default async function AdminPage() {
           <section className="card">
             <h3 className="section-title">Ventas este mes</h3>
             {ventasMes.length === 0 ? (
-              <Vacio texto="Sin ventas este mes." />
+              <SinDatos texto="Sin ventas este mes." />
             ) : (
               <div className="mt-3 space-y-3">
                 {ventasMes.map((v) => (
@@ -410,7 +325,7 @@ export default async function AdminPage() {
             <h3 className="section-title">Conversión de leads</h3>
             <p className="mt-1 text-xs text-slate-400">Últimos 30 días</p>
             {conversionLeads[0]?.total === 0 ? (
-              <Vacio texto="Sin leads en los últimos 30 días." />
+              <SinDatos texto="Sin leads en los últimos 30 días." />
             ) : (
               <div className="mt-3 space-y-3">
                 <div className="flex items-center justify-between rounded-xl bg-brand-50 p-4">
@@ -435,7 +350,7 @@ export default async function AdminPage() {
           <section className="card">
             <h3 className="section-title">Más vistas</h3>
             {topVistas.length === 0 ? (
-              <Vacio texto="Sin vistas registradas." />
+              <SinDatos texto="Sin vistas registradas." />
             ) : (
               <ul className="mt-3 divide-y divide-slate-100">
                 {topVistas.map((p) => (

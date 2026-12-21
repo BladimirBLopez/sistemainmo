@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
 import FormularioProyecto from "@/components/admin/FormularioProyecto";
 
 export const dynamic = "force-dynamic";
@@ -29,10 +29,7 @@ export default async function EditarProyectoPage({ params }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-6">
-        <div>
-          <Link href={`/admin/proyectos/${id}`} className="text-sm font-semibold text-brand-600">← Volver al proyecto</Link>
-          <h2 className="mt-4 text-2xl font-black text-slate-900">Editar proyecto</h2>
-        </div>
+        <Encabezado titulo="Editar proyecto" volver={{ href: `/admin/proyectos/${id}`, texto: "Volver al proyecto" }} />
         <FormularioProyecto proyecto={{ ...proyecto, id: String(proyecto.id) }} />
       </div>
     </PanelShell>

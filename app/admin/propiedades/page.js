@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FiHome, FiSearch, FiPlus, FiFilter } from "react-icons/fi";
+import { FiHome, FiSearch, FiPlus } from "react-icons/fi";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Filtros } from "@/components/ui";
 import TarjetaInteractiva from "@/components/admin/TarjetaInteractiva";
 import TarjetaPropiedad from "@/components/TarjetaPropiedad";
 import { sql } from "@/lib/db";
@@ -164,22 +165,11 @@ export default async function PropiedadesPage({ searchParams }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-slate-900">
-              Propiedades
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Administra el inventario inmobiliario.
-            </p>
-          </div>
-          <Link
-            href="/admin/propiedades/nueva"
-            className="btn-primary inline-flex items-center justify-center gap-2"
-          >
-            <FiPlus size={18} /> Nuevo inmueble
-          </Link>
-        </section>
+        <Encabezado
+          titulo="Inmuebles"
+          descripcion="Tu inventario: lo que está en venta, alquiler o anticrético."
+          accion={{ href: "/admin/propiedades/nueva", texto: "Nuevo" }}
+        />
 
         {pendientes > 0 && (
           <Link
@@ -193,99 +183,48 @@ export default async function PropiedadesPage({ searchParams }) {
           </Link>
         )}
 
-        <section className="card">
-          <div className="mb-4 flex items-center gap-2">
-            <FiFilter className="text-gold-600" />
-            <h3 className="font-display font-bold text-slate-900">
-              Buscar y filtrar
-            </h3>
-          </div>
+        <Filtros
+          accion="/admin/propiedades"
+          busqueda={busqueda}
+          placeholder="Título, ciudad o zona"
+          activos={[tipo, operacion, estado, precioMin, precioMax, moneda].filter(Boolean).length}
+          limpiar="/admin/propiedades"
+        >
+          <select name="tipo" defaultValue={tipo} className="input" aria-label="Tipo de inmueble">
+            <option value="">Todos los tipos</option>
+            {tipos.map(valor => (
+              <option key={valor} value={valor}>{valor}</option>
+            ))}
+          </select>
 
-          <form method="GET" action="/admin/propiedades" className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="sm:col-span-2">
-                <label htmlFor="q" className="label">Buscar propiedad</label>
-                <div className="relative">
-                  <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="q"
-                    name="q"
-                    type="search"
-                    maxLength={100}
-                    defaultValue={busqueda}
-                    placeholder="Título, ciudad o zona..."
-                    className="input pl-10"
-                  />
-                </div>
-              </div>
+          <select name="operacion" defaultValue={operacion} className="input" aria-label="Operación">
+            <option value="">Todas las operaciones</option>
+            <option value="venta">Venta</option>
+            <option value="alquiler">Alquiler</option>
+            <option value="anticretico">Anticrético</option>
+          </select>
 
-              <div>
-                <label htmlFor="tipo" className="label">Tipo de inmueble</label>
-                <select id="tipo" name="tipo" defaultValue={tipo} className="input">
-                  <option value="">Todos los tipos</option>
-                  {tipos.map(valor => (
-                    <option key={valor} value={valor}>{valor}</option>
-                  ))}
-                </select>
-              </div>
+          <select name="estado" defaultValue={estado} className="input capitalize" aria-label="Estado comercial">
+            <option value="">Todos los estados</option>
+            <option value="__SIN_ESTADO__">Sin estado</option>
+            {estados.map(valor => (
+              <option key={valor} value={valor}>{valor}</option>
+            ))}
+          </select>
 
-              <div>
-                <label htmlFor="operacion" className="label">Operación</label>
-                <select id="operacion" name="operacion" defaultValue={operacion} className="input">
-                  <option value="">Todas</option>
-                  <option value="venta">Venta</option>
-                  <option value="alquiler">Alquiler</option>
-                  <option value="anticretico">Anticrético</option>
-                </select>
-              </div>
+          <select name="moneda" defaultValue={moneda} className="input" aria-label="Moneda del rango de precio">
+            <option value="">Cualquier moneda</option>
+            <option value="BOB">Bolivianos (Bs)</option>
+            <option value="USD">Dólares ($us)</option>
+          </select>
 
-              <div>
-                <label htmlFor="estado" className="label">Estado comercial</label>
-                <select id="estado" name="estado" defaultValue={estado} className="input">
-                  <option value="">Todos los estados</option>
-                  <option value="__SIN_ESTADO__">Sin estado</option>
-                  {estados.map(valor => (
-                    <option key={valor} value={valor}>{valor}</option>
-                  ))}
-                </select>
-              </div>
+          <input name="precio_min" type="number" min="0" step="0.01" defaultValue={precioMin} placeholder="Precio desde" aria-label="Precio mínimo" className="input" />
+          <input name="precio_max" type="number" min="0" step="0.01" defaultValue={precioMax} placeholder="Precio hasta" aria-label="Precio máximo" className="input" />
+        </Filtros>
 
-              <div>
-                <label htmlFor="precio_min" className="label">Precio mínimo</label>
-                <input id="precio_min" name="precio_min" type="number" min="0" step="0.01" defaultValue={precioMin} placeholder="Ej. 50000" className="input" />
-              </div>
-
-              <div>
-                <label htmlFor="precio_max" className="label">Precio máximo</label>
-                <input id="precio_max" name="precio_max" type="number" min="0" step="0.01" defaultValue={precioMax} placeholder="Ej. 200000" className="input" />
-              </div>
-
-              <div>
-                <label htmlFor="moneda" className="label">Moneda del rango</label>
-                <select id="moneda" name="moneda" defaultValue={moneda} className="input">
-                  <option value="">Todas (sin convertir)</option>
-                  <option value="BOB">Bolivianos (Bs)</option>
-                  <option value="USD">Dólares (USD)</option>
-                </select>
-              </div>
-            </div>
-
-            {errorFiltro && (
-              <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {errorFiltro}
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-3">
-              <button type="submit" className="btn-primary inline-flex items-center gap-2">
-                <FiSearch size={16} /> Buscar
-              </button>
-              <Link href="/admin/propiedades" className="btn-ghost">
-                Limpiar filtros
-              </Link>
-            </div>
-          </form>
-        </section>
+        {errorFiltro && (
+          <p role="alert" className="alert alert-bad">{errorFiltro}</p>
+        )}
 
         {propiedades.length === 0 && !hayFiltros ? (
           <section className="card flex flex-col items-center py-14 text-center">

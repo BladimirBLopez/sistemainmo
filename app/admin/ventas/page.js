@@ -1,4 +1,4 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -7,12 +7,12 @@ import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import PestanasVentas from "@/components/admin/PestanasVentas";
 import BotonCancelarReserva from "@/components/admin/BotonCancelarReserva";
 
 export const dynamic = "force-dynamic";
 
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 
 const badges = {
   activa: "badge-brand",
@@ -159,46 +159,29 @@ export default async function VentasPage({ searchParams }) {
       <span className="num text-xs text-slate-500">{avance(f)}%</span>
     </div>
   );
-  const montos = (lista, campo, color) =>
-    lista.length === 0 ? (
-      <p className="mt-1.5 font-display text-xl font-bold text-slate-300">—</p>
-    ) : (
-      lista.map(x => (
-        <p key={x.moneda} className={`mt-1.5 font-display text-xl font-bold num sm:text-2xl ${color}`}>
-          {dinero(x[campo], x.moneda)}
-        </p>
-      ))
-    );
+  const montos = (lista, campo) => lista.length
+    ? lista.map(x => dinero(x[campo], x.moneda)).join(" + ")
+    : "—";
 
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-6xl space-y-6">
         <section className="space-y-4">
-          <div className="page-head">
-            <div>
-              <h2 className="page-title">Ventas y reservas</h2>
-              <p className="page-sub">
-                Reservas con anticipo, ventas, saldo por cobrar y cuotas vencidas.
-              </p>
-            </div>
-          </div>
+          <Encabezado
+            titulo="Ventas y reservas"
+            descripcion="Reservas con anticipo, ventas y saldo por cobrar."
+            accion={vista === "reservas"
+              ? { href: "/admin/ventas/reservar", texto: "Reservar" }
+              : { href: "/admin/ventas/vender", texto: "Vender" }}
+          />
           <PestanasVentas activa={vista} />
         </section>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="card border-l-4 border-l-brand-500">
-            <p className="kpi-label">Por cobrar</p>
-            {montos(porCobrar, "por_cobrar", "text-slate-900")}
-          </div>
-          <Link href="/admin/cobranza" className="card border-l-4 border-l-red-500 transition hover:shadow-lift">
-            <p className="kpi-label">Vencido</p>
-            {montos(vencido, "vencido", "text-red-700")}
-          </Link>
-          <Link href="/admin/ventas?vista=reservas" className="card border-l-4 border-l-gold-500 transition hover:shadow-lift">
-            <p className="kpi-label">Reservas por vencer (3 días)</p>
-            <p className="kpi-valor">{porVencer}</p>
-          </Link>
-        </div>
+        <Indicadores items={[
+          { titulo: "Por cobrar", valor: montos(porCobrar, "por_cobrar") },
+          { titulo: "Vencido", valor: montos(vencido, "vencido"), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
+          { titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
+        ]} />
 
         <form method="get" className="flex gap-2">
           {vista === "reservas" && <input type="hidden" name="vista" value="reservas" />}
@@ -223,11 +206,11 @@ export default async function VentasPage({ searchParams }) {
           </p>
         )}
         {!fallo && filas.length === 0 && (
-          <div className="vacio">
-            {q || estadoFiltro
-              ? "Sin resultados para ese filtro."
-              : `Todavía no hay ${vista === "ventas" ? "ventas" : "reservas"} registradas.`}
-          </div>
+          <Vacio
+            titulo={q || estadoFiltro
+              ? "Nada coincide con la búsqueda."
+              : `Aún no hay ${vista === "ventas" ? "ventas" : "reservas"}.`}
+          />
         )}
 
         {!fallo && filas.length > 0 && (

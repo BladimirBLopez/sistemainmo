@@ -1,3 +1,4 @@
+import { simboloMoneda } from "@/lib/formato";
 import Link from "next/link";
 import { LuPhone as Phone, LuMessageCircle as MessageCircle } from "react-icons/lu";
 import {
@@ -31,7 +32,7 @@ function resumenBusqueda(l) {
   const zona =
     l.zona && String(l.zona).toLowerCase() !== "cualquiera" ? l.zona : null;
   const lugar = [zona, l.ciudad, l.departamento].filter(Boolean).join(", ");
-  const mon = l.moneda === "BOB" ? "Bs" : "USD";
+  const mon = simboloMoneda(l.moneda);
   const fmt = n => Number(n).toLocaleString("es-BO");
   let pres = null;
   if (l.presupuesto_min != null && l.presupuesto_max != null) {

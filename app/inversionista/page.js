@@ -1,5 +1,6 @@
 "use client";
 import MenuCuenta from "@/components/MenuCuenta";
+import { Indicadores } from "@/components/ui";
 import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,8 @@ const movIcon = (t) => {
   if (t === "ganancia") return <FiArrowUpRight size={14} className="text-emerald-500" />;
   return <FiArrowDownLeft size={14} className="text-amber-500" />;
 };
+
+const TIPOS = { participacion: "Participación", prestamo: "Préstamo", terreno: "Aporte de terreno" };
 
 export default function InversionistaPortal() {
   const router = useRouter();
@@ -59,9 +62,16 @@ export default function InversionistaPortal() {
 
   const inversiones = data.inversiones || [];
   const movimientos = data.movimientos || [];
-  const totalInvertido = inversiones.reduce((s, i) => s + Number(i.monto||0), 0);
-  const totalAportado = inversiones.reduce((s, i) => s + Number(i.aportado||0), 0);
-  const totalGanancias = inversiones.reduce((s, i) => s + Number(i.ganancias||0), 0);
+  // Totales por moneda (no se mezclan bolivianos con dolares).
+  const vigentes = inversiones.filter(i => i.estado !== "anulada");
+  const suma = campo => {
+    const t = {};
+    for (const i of vigentes) t[i.moneda] = (t[i.moneda] || 0) + Number(i[campo] || 0);
+    return Object.entries(t).map(([m, v]) => dinero(v, m)).join(" + ") || "—";
+  };
+  const totalInvertido = suma("monto");
+  const totalAportado = suma("aportado");
+  const totalGanancias = suma("ganancias");
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-gold-50/30">
@@ -76,20 +86,11 @@ export default function InversionistaPortal() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="card border-l-4 border-gold-400">
-            <p className="kpi-label">Total invertido</p>
-            <p className="kpi-valor">{dinero(totalInvertido)}</p>
-          </div>
-          <div className="card border-l-4 border-brand-400">
-            <p className="kpi-label">Total aportado</p>
-            <p className="kpi-valor text-brand-700">{dinero(totalAportado)}</p>
-          </div>
-          <div className="card border-l-4 border-emerald-400">
-            <p className="kpi-label">Ganancias</p>
-            <p className="kpi-valor text-emerald-700">{dinero(totalGanancias)}</p>
-          </div>
-        </div>
+        <Indicadores items={[
+          { titulo: "Invertido", valor: totalInvertido },
+          { titulo: "Aportado", valor: totalAportado, tono: "marca" },
+          { titulo: "Ganancias", valor: totalGanancias, tono: "ok" }
+        ]} />
 
         <div>
           <h2 className="font-display text-base font-bold text-slate-900 mb-4">Inversiones activas</h2>
@@ -104,8 +105,8 @@ export default function InversionistaPortal() {
                       <FiPieChart size={20} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-display font-semibold text-slate-900">{inv.proyecto_nombre || "Proyecto"}</p>
-                      <p className="text-xs text-slate-400">{inv.tipo || "Inversión"} · {inv.porcentaje ? inv.porcentaje + "%" : ""}</p>
+                      <p className="font-display font-semibold text-slate-900">{inv.proyecto || "Proyecto"}</p>
+                      <p className="text-xs text-slate-400">{[TIPOS[inv.tipo] || "Inversión", inv.porcentaje ? `${Number(inv.porcentaje)}%` : null].filter(Boolean).join(" · ")}</p>
                     </div>
                     <span className={"badge-" + (inv.estado === "activa" ? "ok" : inv.estado === "completada" ? "brand" : "neutral")}>{inv.estado}</span>
                   </div>
@@ -123,14 +124,14 @@ export default function InversionistaPortal() {
                       <p className="mt-1 text-sm font-bold num text-gold-700">{dinero(inv.ganancias, inv.moneda)}</p>
                     </div>
                   </div>
-                  {inv.avance_porcentaje != null && (
+                  {inv.avance != null && (
                     <div className="mt-4">
                       <div className="flex justify-between text-xs text-slate-500 mb-1.5">
                         <span>Avance del proyecto</span>
-                        <span className="font-semibold num">{inv.avance_porcentaje}%</span>
+                        <span className="font-semibold num">{inv.avance}%</span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-gold-400 transition-all duration-500" style={{ width: inv.avance_porcentaje + "%" }} />
+                        <div className="h-full rounded-full bg-gold-400 transition-all duration-500" style={{ width: inv.avance + "%" }} />
                       </div>
                     </div>
                   )}

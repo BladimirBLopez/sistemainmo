@@ -95,7 +95,7 @@ export default function AgendaVisitas({
     month: "long",
     year: "numeric",
     timeZone: "UTC"
-  }).format(new Date(Date.UTC(anio, numeroMes - 1, 1)));
+  }).format(new Date(Date.UTC(anio, numeroMes - 1, 1))).replace(/^./, c => c.toUpperCase());
 
   async function cambiarEstado(visita, nuevoEstado) {
     if (actualizando) return;
@@ -176,7 +176,7 @@ export default function AgendaVisitas({
               defaultValue={agenteSeleccionado}
               className="input"
             >
-              <option value="">Todos los agentes</option>
+              <option value="">Todos los asesores</option>
               {agentes.map(a => (
                 <option key={a.id} value={a.id}>
                   {a.nombre}
@@ -220,7 +220,7 @@ export default function AgendaVisitas({
       <section className="card">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-bold capitalize text-slate-900">
+            <h2 className="font-display text-xl font-bold text-slate-900">
               {nombreMes}
             </h2>
             <p className="text-sm text-slate-500">

@@ -5,6 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -25,23 +26,19 @@ export default async function InversionistasPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
-        <section className="card">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-brand-600">Constructora</p>
-              <h2 className="page-title mt-2">Inversionistas</h2>
-              <p className="page-sub">Fichas e inversiones por proyecto.</p>
-            </div>
-            <Link href="/admin/inversionistas/nuevo" className="btn-primary">+ Nuevo inversionista</Link>
-          </div>
-        </section>
+        <Encabezado
+          titulo="Inversionistas"
+          descripcion="Fichas e inversiones por proyecto."
+          accion={{ href: "/admin/inversionistas/nuevo", texto: "Nuevo" }}
+        />
 
         <section className="card">
           {lista.length === 0 ? (
-            <div className="vacio">
-              <p className="font-semibold text-slate-700">Todavía no hay inversionistas.</p>
-              <p className="mt-2 text-sm text-slate-500">Registra el primero para empezar.</p>
-            </div>
+            <Vacio
+              titulo="Aún no hay inversionistas."
+              texto="Las solicitudes de /invertir llegan a Accesos para aprobarlas."
+              accion={{ href: "/admin/inversionistas/nuevo", texto: "Registrar inversionista" }}
+            />
           ) : (
             <div className="divide-y divide-slate-100">
               {lista.map(i => (
@@ -55,7 +52,7 @@ export default async function InversionistasPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-slate-600">{i.vigentes} inversiones vigentes</span>
+                    <span className="text-sm text-slate-600">{i.vigentes} {i.vigentes === 1 ? "inversión vigente" : "inversiones vigentes"}</span>
                     <span className={colores[i.estado] || "badge-neutral"}>{i.estado}</span>
                   </div>
                 </article>

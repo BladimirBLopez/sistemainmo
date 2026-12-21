@@ -1,11 +1,13 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
+import { FiFilter } from "react-icons/fi";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +53,6 @@ const ESTADOS = {
 };
 
 
-const fecha = v => v ? String(v).slice(0, 10).split("-").reverse().join("/") : "—";
 
 function validarFecha(v) {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v))
@@ -72,20 +73,11 @@ function jsonArray(v) {
   return [];
 }
 
-function Montos({ lista, campo, color }) {
-  const ordenados = [...lista].sort((a, b) =>
-    a.moneda.localeCompare(b.moneda)
-  );
-
-  if (!ordenados.length)
-    return <p className="mt-1.5 font-display text-2xl font-bold text-slate-300">—</p>;
-
-  return ordenados.map(x => (
-    <p key={`${campo}-${x.moneda}`}
-      className={`num mt-1.5 font-display text-xl font-bold sm:text-2xl ${color}`}>
-      {dinero(x[campo], x.moneda)}
-    </p>
-  ));
+function montos(lista, campo) {
+  return [...lista]
+    .sort((a, b) => a.moneda.localeCompare(b.moneda))
+    .map(x => dinero(x[campo], x.moneda))
+    .join(" + ") || "—";
 }
 
 function EfectoCaja({ f }) {
@@ -364,53 +356,29 @@ export default async function FinanzasPage({ searchParams }) {
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-7xl space-y-6">
 
-        <section>
-          <h2 className="page-title">Finanzas</h2>
-          <p className="page-sub">
-            Control de ingresos, devoluciones, anticipos y movimientos financieros.
-          </p>
-        </section>
+        <Encabezado
+          titulo="Historial financiero"
+          descripcion="Ingresos, devoluciones y anticipos."
+        />
 
-        {/* RESUMEN FINANCIERO */}
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-
-          <div className="card border-l-4 border-l-emerald-500">
-            <p className="kpi-label">Ingresos registrados</p>
-            <Montos lista={resumen} campo="ingresos" color="text-emerald-700" />
-            <p className="kpi-detalle">Según los filtros aplicados</p>
-          </div>
-
-          <div className="card border-l-4 border-l-red-500">
-            <p className="kpi-label">Devoluciones</p>
-            <Montos lista={resumen} campo="devoluciones" color="text-red-700" />
-            <p className="kpi-detalle">Dinero devuelto</p>
-          </div>
-
-          <div className="card border-l-4 border-l-brand-500">
-            <p className="kpi-label">Flujo neto</p>
-            <Montos lista={resumen} campo="neto" color="text-slate-900" />
-            <p className="kpi-detalle">Ingresos menos devoluciones</p>
-          </div>
-
-          <div className="card border-l-4 border-l-amber-500">
-            <p className="kpi-label">Por cobrar</p>
-            <Montos lista={pendientes} campo="total" color="text-amber-700" />
-            <p className="kpi-detalle">Saldo de ventas activas</p>
-          </div>
-
-        </section>
+        <Indicadores items={[
+          { titulo: "Ingresos", valor: montos(resumen, "ingresos"), detalle: "Según los filtros", tono: "ok" },
+          { titulo: "Devoluciones", valor: montos(resumen, "devoluciones"), detalle: "Dinero devuelto", tono: "peligro" },
+          { titulo: "Flujo neto", valor: montos(resumen, "neto"), detalle: "Ingresos menos devoluciones" },
+          { titulo: "Por cobrar", valor: montos(pendientes, "total"), detalle: "Saldo de ventas activas", tono: "alerta" }
+        ]} />
 
         {/* FILTROS */}
-        <section className="card space-y-4">
-          <div>
-            <h3 className="section-title">Filtrar movimientos</h3>
-            <p className="text-xs text-slate-500">
-              Selecciona el período, moneda y tipo de operación.
-            </p>
-          </div>
+        <details className="card !p-4" open={Boolean(desde || hasta || moneda || tipo)}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-slate-700">
+            <FiFilter size={14} aria-hidden="true" />
+            Filtrar por fecha, moneda o movimiento
+            {[desde, hasta, moneda, tipo].filter(Boolean).length > 0 &&
+              ` (${[desde, hasta, moneda, tipo].filter(Boolean).length})`}
+          </summary>
 
           <form method="GET" action="/admin/finanzas"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
 
             <label className="text-sm font-medium text-slate-600">
               Desde
@@ -460,16 +428,16 @@ export default async function FinanzasPage({ searchParams }) {
             </div>
 
           </form>
-        </section>
+        </details>
 
         {/* HISTORIAL */}
         <section className="space-y-4">
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="section-title">Historial financiero</h3>
+              <h2 className="section-title">Movimientos</h2>
               <p className="text-xs text-slate-500">
-                {totalMovimientos} movimiento(s) encontrados
+                {totalMovimientos} {totalMovimientos === 1 ? "movimiento" : "movimientos"}
               </p>
             </div>
             {totalMovimientos > 500 && (

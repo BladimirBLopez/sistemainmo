@@ -18,6 +18,7 @@ const nextConfig = {
   },
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
+    "/api/admin/reportes": ["./node_modules/pdfkit/js/data/**/*"],
     "/api/admin/contratos/[[]id[]]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
     "/api/admin/propiedades/[[]id[]]/ficha": ["./lib/fuentes/**/*", "./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
     "/api/admin/propiedades/[[]id[]]/diseno": ["./lib/fuentes/**/*"],

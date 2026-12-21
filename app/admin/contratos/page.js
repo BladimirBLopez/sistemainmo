@@ -1,4 +1,4 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -6,10 +6,10 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const badges = {
   borrador: "badge-neutral", pendiente_firma: "badge-warn",
   firmado: "badge-ok", anulado: "badge-bad"
@@ -46,14 +46,17 @@ export default async function ContratosPage() {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-6xl space-y-4">
-        <div className="page-head">
-          <div>
-            <h2 className="page-title">Contratos</h2>
-            <p className="page-sub">Contratos de reserva, promesas, compraventas y adendas.</p>
-          </div>
-        </div>
+        <Encabezado
+          titulo="Minutas y contratos"
+          descripcion="Reservas, promesas, compraventas y adendas."
+        />
         {fallo && <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">No se pudieron cargar los contratos.</p>}
-        {!fallo && filas.length === 0 && <div className="vacio">Aún no hay contratos.</div>}
+        {!fallo && filas.length === 0 && (
+          <Vacio
+            titulo="Aún no hay contratos."
+            texto="Se generan desde una reserva o una venta, con el botón «Crear contrato»."
+          />
+        )}
         {filas.map(f => (
           <Link key={f.id} href={`/admin/contratos/${f.id}`} className="card block space-y-1 transition hover:shadow-lift">
             <div className="flex items-center justify-between gap-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { dinero } from "@/lib/formato";
 import { AMBIENTES } from "@/lib/ambientes-fotos";
 import { IconoAmbiente } from "@/lib/ambientes-iconos";
 import { useEffect, useRef, useState } from "react";
@@ -210,7 +211,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
 
             <p className="text-3xl font-black text-brand-700">
               {propiedad.precio != null && propiedad.moneda
-                ? `${propiedad.moneda === "BOB" ? "Bs" : "USD"} ${Number(propiedad.precio).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`
+                ? dinero(propiedad.precio, propiedad.moneda)
                 : "Precio no registrado"}
             </p>
 

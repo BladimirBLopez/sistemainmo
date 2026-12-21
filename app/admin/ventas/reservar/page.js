@@ -46,7 +46,7 @@ export default async function ReservarPage() {
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-5">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Reservar propiedad</h2>
+          <h1 className="page-title">Reservar propiedad</h1>
           <p className="mt-2 text-sm text-slate-500">
             Registra el anticipo y la fecha de vencimiento. La propiedad queda reservada.
           </p>

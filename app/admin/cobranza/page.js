@@ -1,4 +1,4 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -6,11 +6,11 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import PestanasVentas from "@/components/admin/PestanasVentas";
 
 export const dynamic = "force-dynamic";
 
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const conceptos = {
   anticipo: "Anticipo", inicial: "Inicial", pago_unico: "Pago único",
   desembolso_banco: "Desembolso del banco", cuota: "Cuota"
@@ -39,7 +39,7 @@ function plazo(f, vencida) {
   if (f.dias === 0) return <span className="badge-warn">Vence hoy</span>;
   return (
     <span className={f.dias <= 2 ? "badge-warn" : "badge-gold"}>
-      Vence en {f.dias} día(s)
+      Vence en {f.dias} {f.dias === 1 ? "día" : "días"}
     </span>
   );
 }
@@ -181,39 +181,23 @@ export default async function CobranzaPage() {
   const totalVencido = sumar(vencidas);
   const totalSemana = sumar(porVencer);
 
-  const monto = (lista, color) =>
-    lista.length > 0
-      ? lista.map(t => (
-          <p key={t} className={`num mt-1.5 font-display text-xl font-bold sm:text-2xl ${color}`}>{t}</p>
-        ))
-      : <p className="mt-1.5 font-display text-xl font-bold text-slate-300">—</p>;
 
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-6xl space-y-6">
         <section className="space-y-4">
-          <div>
-            <h2 className="page-title">Cobranza</h2>
-            <p className="page-sub">
-              Cuotas vencidas y las que vencen en los próximos 7 días.
-            </p>
-          </div>
+          <Encabezado
+            titulo="Cobranza"
+            descripcion="Cuotas vencidas y las que vencen en los próximos 7 días."
+          />
           <PestanasVentas activa="cobranza" />
         </section>
 
         {!fallo && filas.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="card border-l-4 border-l-red-500">
-              <p className="kpi-label">Vencido</p>
-              {monto(totalVencido, "text-red-700")}
-              <p className="kpi-detalle">{vencidas.length} cuota(s)</p>
-            </div>
-            <div className="card border-l-4 border-l-amber-400">
-              <p className="kpi-label">Vence en 7 días</p>
-              {monto(totalSemana, "text-amber-700")}
-              <p className="kpi-detalle">{porVencer.length} cuota(s)</p>
-            </div>
-          </div>
+          <Indicadores items={[
+            { titulo: "Vencido", valor: totalVencido.join(" + ") || "—", detalle: `${vencidas.length} ${vencidas.length === 1 ? "cuota" : "cuotas"}`, tono: vencidas.length ? "peligro" : "neutro" },
+            { titulo: "Vence en 7 días", valor: totalSemana.join(" + ") || "—", detalle: `${porVencer.length} ${porVencer.length === 1 ? "cuota" : "cuotas"}`, tono: "alerta" }
+          ]} />
         )}
 
         {fallo && (
@@ -222,7 +206,7 @@ export default async function CobranzaPage() {
           </p>
         )}
         {!fallo && filas.length === 0 && (
-          <div className="vacio">No hay cuotas vencidas ni por vencer.</div>
+          <Vacio titulo="Todo al día." texto="No hay cuotas vencidas ni por vencer esta semana." />
         )}
 
         {vencidas.length > 0 && (

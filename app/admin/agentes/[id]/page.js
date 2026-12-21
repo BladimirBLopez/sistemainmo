@@ -5,6 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import AsignacionesAgente from "@/components/admin/AsignacionesAgente";
 
 export const dynamic = "force-dynamic";
@@ -49,24 +50,22 @@ export default async function DetalleAgentePage({ params }) {
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/admin/agentes" className="text-sm font-semibold text-brand-600">
-            ← Volver a agentes
-          </Link>
+          <Volver href="/admin/agentes" texto="Asesores" />
 
           <Link
             href={`/admin/agentes/${id}/editar`}
             className="btn-primary px-5 py-3"
           >
-            Editar agente
+            Editar asesor
           </Link>
         </div>
 
         <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900">
+              <h1 className="page-title">
                 {agente.nombre_completo}
-              </h2>
+              </h1>
               <p className="mt-2 text-sm text-slate-500">{agente.email}</p>
               <p className="mt-1 text-sm text-slate-500">
                 {agente.telefono || "Sin teléfono registrado"}
@@ -100,7 +99,7 @@ export default async function DetalleAgentePage({ params }) {
               Administración de asignaciones
             </h3>
             <p className="mt-1 text-sm text-slate-500">
-              Selecciona las propiedades y clientes a los que tendrá acceso este agente.
+              Selecciona las propiedades y clientes a los que tendrá acceso este asesor.
             </p>
           </div>
 

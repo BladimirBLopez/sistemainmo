@@ -62,7 +62,7 @@ export default async function VenderPage() {
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-5">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Registrar venta</h2>
+          <h1 className="page-title">Registrar venta</h1>
           <p className="mt-2 text-sm text-slate-500">
             Elige una reserva activa o una propiedad disponible. Revisa el plan de cobro antes de guardar.
           </p>

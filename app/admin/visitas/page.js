@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
 import AgendaVisitas from "@/components/leads/AgendaVisitas";
 
 export const dynamic = "force-dynamic";
@@ -94,17 +95,10 @@ export default async function AgendaAdmin({ searchParams }) {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-7xl space-y-5">
-        <div>
-          <Link href="/admin" className="text-sm font-semibold text-brand-600">
-            ← Panel administrativo
-          </Link>
-          <h1 className="page-title mt-3">
-            Agenda comercial
-          </h1>
-          <p className="page-sub">
-            Control general de visitas y actividades comerciales.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Visitas"
+          descripcion="Agenda de visitas y actividades de todo el equipo."
+        />
 
         <AgendaVisitas
           mes={mes}

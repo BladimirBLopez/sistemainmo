@@ -1,16 +1,15 @@
-import { dineroLabel as dinero } from "@/lib/formato";
-import Link from "next/link";
+import { dinero, fecha } from "@/lib/formato";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import AccionesContrato from "@/components/admin/AccionesContrato";
 
 export const dynamic = "force-dynamic";
 
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const badges = {
   borrador: "badge-neutral", pendiente_firma: "badge-warn",
   firmado: "badge-ok", anulado: "badge-bad"
@@ -51,7 +50,7 @@ export default async function ContratoPage({ params }) {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-3xl space-y-4">
-        <Link href="/admin/contratos" className="text-sm underline">← Contratos</Link>
+        <Volver href="/admin/contratos" texto="Contratos" />
         <div className="card space-y-1">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-lg font-bold">{c.codigo}</h1>

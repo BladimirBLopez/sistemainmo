@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
 import FormularioAgente from "@/components/admin/FormularioAgente";
 
 export const dynamic = "force-dynamic";
@@ -17,14 +18,11 @@ export default async function NuevoAgentePage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-5">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Registrar agente
-          </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Crea una cuenta individual para acceder al sistema inmobiliario.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Nuevo asesor"
+          descripcion="Con su Gmail entra solo al espacio del asesor."
+          volver={{ href: "/admin/agentes", texto: "Asesores" }}
+        />
         <FormularioAgente />
       </div>
     </PanelShell>

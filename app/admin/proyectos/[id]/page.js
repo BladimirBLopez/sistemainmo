@@ -1,4 +1,4 @@
-import { dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -6,10 +6,20 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import EtapasProyecto from "@/components/admin/EtapasProyecto";
 
 export const dynamic = "force-dynamic";
 
+
+const ESTADOS = {
+  planificacion: "Planificación", en_obra: "En obra", pausado: "Pausado",
+  terminado: "Terminado", cancelado: "Cancelado"
+};
+const TIPOS = {
+  residencial: "Residencial", comercial: "Comercial",
+  lotizacion: "Lotización", otro: "Otro"
+};
 
 export default async function ProyectoPage({ params }) {
   const store = await cookies();
@@ -39,23 +49,23 @@ export default async function ProyectoPage({ params }) {
   ]);
 
   const datos = [
-    ["Estado", proyecto.estado.replaceAll("_", " ")],
-    ["Tipo", proyecto.tipo],
+    ["Estado", ESTADOS[proyecto.estado] || proyecto.estado],
+    ["Tipo", TIPOS[proyecto.tipo] || proyecto.tipo],
     ["Ubicación", [proyecto.zona, proyecto.ciudad, proyecto.departamento].filter(Boolean).join(", ") || "—"],
-    ["Inicio", proyecto.fecha_inicio || "—"],
-    ["Fin estimado", proyecto.fecha_fin_estimada || "—"],
-    ["Fin real", proyecto.fecha_fin_real || "—"]
+    ["Inicio", fecha(proyecto.fecha_inicio)],
+    ["Fin estimado", fecha(proyecto.fecha_fin_estimada)],
+    ["Fin real", fecha(proyecto.fecha_fin_real)]
   ];
 
   return (
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-6">
-        <Link href="/admin/proyectos" className="text-sm font-semibold text-brand-600">← Volver a proyectos</Link>
+        <Volver href="/admin/proyectos" texto="Proyectos" />
 
         <section className="card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-black text-slate-900">{proyecto.nombre}</h2>
+              <h1 className="page-title">{proyecto.nombre}</h1>
               {proyecto.descripcion && <p className="mt-2 text-sm text-slate-500">{proyecto.descripcion}</p>}
             </div>
             <Link href={`/admin/proyectos/${id}/editar`}
@@ -69,11 +79,11 @@ export default async function ProyectoPage({ params }) {
           </div>
           <p className="mt-1 text-xs text-slate-500">{proyecto.avance_porcentaje}% de avance</p>
 
-          <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {datos.map(([k, v]) => (
               <div key={k} className="rounded-xl bg-slate-50 p-4">
                 <dt className="text-xs text-slate-500">{k}</dt>
-                <dd className="mt-1 text-sm font-semibold capitalize text-slate-900">{v}</dd>
+                <dd className="mt-1 text-sm font-semibold text-slate-900">{v}</dd>
               </div>
             ))}
           </dl>
@@ -83,7 +93,7 @@ export default async function ProyectoPage({ params }) {
           <article className="card">
             <p className="text-sm text-slate-500">Presupuesto</p>
             <p className="mt-2 text-2xl font-black text-slate-900">
-              {proyecto.moneda === "BOB" ? "Bs " : "USD "}{dinero(proyecto.presupuesto)}
+              {dinero(proyecto.presupuesto, proyecto.moneda)}
             </p>
           </article>
           <article className="card">
@@ -92,7 +102,7 @@ export default async function ProyectoPage({ params }) {
               <p className="mt-2 text-2xl font-black text-slate-900">0,00</p>
             ) : gastos.map(g => (
               <p key={g.moneda} className="mt-2 text-2xl font-black text-slate-900">
-                {g.moneda === "BOB" ? "Bs " : "USD "}{dinero(g.total)}
+                {dinero(g.total, g.moneda)}
               </p>
             ))}
           </article>

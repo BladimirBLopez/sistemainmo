@@ -24,10 +24,7 @@ const num = v => {
   if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) return "x";
   return normalizarNumero(t);
 };
-const fecha = v => v.split("-").reverse().join("/");
-const dinero = (v, m) =>
-  `${m === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { dinero, fecha } from "@/lib/formato";
 
 export default function FormularioVenta({
   reservas = [], propiedades = [], clientes = [], agentes = [], hoy
@@ -260,10 +257,10 @@ export default function FormularioVenta({
       <section className="card space-y-4">
         <h3 className="section-title">3. Detalles</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo id="v-agente" etiqueta="Agente">
+          <Campo id="v-agente" etiqueta="Asesor">
             <select id="v-agente" className="input" value={agenteId}
               onChange={e => setAgenteId(e.target.value)}>
-              <option value="">Sin agente</option>
+              <option value="">Sin asesor</option>
               {agentes.map(a => (
                 <option key={a.id} value={a.id}>{a.nombre_completo}</option>
               ))}

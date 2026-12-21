@@ -108,9 +108,9 @@ export default function FormularioReserva({
       <section className="card space-y-4">
         <h3 className="section-title">3. Detalles</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo id="r-agente" etiqueta="Agente">
+          <Campo id="r-agente" etiqueta="Asesor">
             <select id="r-agente" name="agente_id" className="input" defaultValue="">
-              <option value="">Sin agente</option>
+              <option value="">Sin asesor</option>
               {agentes.map(a => (
                 <option key={a.id} value={a.id}>{a.nombre_completo}</option>
               ))}

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import FormularioContenido from "@/components/admin/FormularioContenido";
 
 export const dynamic = "force-dynamic";
@@ -84,16 +84,11 @@ export default async function EditarContenidoPage({ params }) {
       <div className="mx-auto max-w-4xl space-y-6">
 
         <section className="card">
-          <Link
-            href="/admin/marketing/contenidos"
-            className="text-sm font-semibold text-brand-600"
-          >
-            ← Volver a contenidos
-          </Link>
+          <Volver href="/admin/marketing/contenidos" texto="Contenidos" />
 
-          <h2 className="mt-4 text-2xl font-black text-slate-900">
+          <h1 className="page-title">
             Editar publicación
-          </h2>
+          </h1>
 
           <p className="mt-2 text-sm text-slate-500">
             Modifica la información, programación y estado de esta publicación.

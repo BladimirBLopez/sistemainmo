@@ -1,4 +1,5 @@
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
 import PanelAccesos from "@/components/admin/PanelAccesos";
 import { sqlAuth as sql } from "@/lib/db";
 import { listarSolicitudes } from "@/lib/solicitudes";
@@ -40,14 +41,10 @@ export default async function AccesosPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-6">
-        <section className="card">
-          <h2 className="page-title">Accesos</h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Cada persona entra con la cuenta de Google del correo que tiene en su
-            ficha: el acceso se activa solo en su primer ingreso. Aquí ves quién ya
-            entró y puedes avisarle por WhatsApp.
-          </p>
-        </section>
+        <Encabezado
+          titulo="Accesos"
+          descripcion="Cada persona entra con el Gmail de su ficha; el acceso se activa solo en su primer ingreso."
+        />
 
         <PanelAccesos personas={personas} solicitudes={solicitudes} />
       </div>

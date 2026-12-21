@@ -1,3 +1,4 @@
+import { simboloMoneda } from "@/lib/formato";
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const COLORES = ["#4a3aff", "#f59e0b", "#10b981", "#f87171", "#60a5fa", "#a78bfa"];
 
@@ -21,7 +22,7 @@ export function BarrasVentas({ filas, moneda }) {
   const valores = meses.map(m =>
     Number(filas.find(f => f.mes === m.clave && f.moneda === moneda)?.total || 0));
   const max = Math.max(...valores, 1);
-  const simbolo = moneda === "BOB" ? "Bs " : "USD ";
+  const simbolo = simboloMoneda(moneda) + " ";
   const total = valores.reduce((a, b) => a + b, 0);
   return (
     <section className="card">

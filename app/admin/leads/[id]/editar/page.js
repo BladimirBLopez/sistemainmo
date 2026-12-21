@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
 import FormularioLead from "@/components/leads/FormularioLead";
 
 export const dynamic = "force-dynamic";
@@ -49,19 +49,10 @@ export default async function EditarLeadPage({ params }) {
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-4xl space-y-5">
 
-        <Link href={`/admin/leads/${id}`}
-          className="text-sm font-semibold text-brand-600">
-          ← Volver a la ficha del prospecto
-        </Link>
-
-        <div>
-          <h2 className="page-title">
-            Editar prospecto
-          </h2>
-          <p className="page-sub">
-            Actualiza la información comercial, necesidades y responsable del prospecto.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Editar interesado"
+          volver={{ href: `/admin/leads/${id}`, texto: "Volver a la ficha" }}
+        />
 
         <FormularioLead
           modo="admin"

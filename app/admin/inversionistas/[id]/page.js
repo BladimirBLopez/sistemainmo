@@ -1,11 +1,11 @@
 import { dinero } from "@/lib/formato";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import NuevaInversion from "@/components/admin/NuevaInversion";
 
 export const dynamic = "force-dynamic";
@@ -52,21 +52,20 @@ export default async function InversionistaPage({ params }) {
     ["Teléfono", inv.telefono || "—"],
     ["Correo", inv.email || "—"]
   ];
-  const mon = m => (m === "BOB" ? "Bs " : "USD ");
 
   return (
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-6">
-        <Link href="/admin/inversionistas" className="text-sm font-semibold text-brand-600">← Volver a inversionistas</Link>
+        <Volver href="/admin/inversionistas" texto="Inversionistas" />
 
         <section className="card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-black text-slate-900">{inv.nombre}</h2>
+              <h1 className="page-title">{inv.nombre}</h1>
               <span className={inv.estado === "activo" ? "badge-ok" : "badge-neutral"}>{inv.estado}</span>
             </div>
           </div>
-          <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {datos.map(([k, v]) => (
               <div key={k} className="rounded-xl bg-slate-50 p-4">
                 <dt className="text-xs text-slate-500">{k}</dt>
@@ -92,7 +91,7 @@ export default async function InversionistaPage({ params }) {
                     <div>
                       <p className="font-bold text-slate-900">{v.proyecto}</p>
                       <p className="mt-1 text-xs text-slate-500">
-                        {tipos[v.tipo] || v.tipo}{v.porcentaje ? ` · ${v.porcentaje}%` : ""} · Pactado {mon(v.moneda)}{dinero(v.monto)}
+                        {tipos[v.tipo] || v.tipo}{v.porcentaje ? ` · ${v.porcentaje}%` : ""} · Pactado {dinero(v.monto, v.moneda)}
                       </p>
                     </div>
                     <span className={colores[v.estado] || "badge-neutral"}>{estados[v.estado] || v.estado}</span>
@@ -102,7 +101,7 @@ export default async function InversionistaPage({ params }) {
                       ["Ganancias pagadas", v.ganancias], ["Saldo", v.saldo]].map(([k, x]) => (
                       <div key={k} className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs text-slate-500">{k}</dt>
-                        <dd className="mt-1 text-sm font-semibold text-slate-900">{mon(v.moneda)}{dinero(x)}</dd>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">{dinero(x, v.moneda)}</dd>
                       </div>
                     ))}
                   </dl>

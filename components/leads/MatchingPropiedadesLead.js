@@ -3,16 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-function dinero(precio, moneda) {
-  const numero = Number(precio);
-
-  if (!Number.isFinite(numero)) return "Precio no disponible";
-
-  return `${moneda === "BOB" ? "Bs" : "USD"} ${numero.toLocaleString(
-    "es-BO",
-    { maximumFractionDigits: 2 }
-  )}`;
-}
+import { dinero } from "@/lib/formato";
 
 export default function MatchingPropiedadesLead({
   leadId,

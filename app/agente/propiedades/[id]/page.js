@@ -1,4 +1,5 @@
 
+import { dinero } from "@/lib/formato";
 import Link from "next/link";
 import Image from "next/image";
 import { cookies } from "next/headers";
@@ -68,7 +69,7 @@ export default async function FichaPropiedadAgente({ params }) {
 
           <p className="mt-4 text-2xl font-bold text-slate-900">
             {p.precio != null
-              ? `${p.moneda === "BOB" ? "Bs" : "USD"} ${Number(p.precio).toLocaleString("es-BO")}`
+              ? dinero(p.precio, p.moneda)
               : "Precio no registrado"}
           </p>
 

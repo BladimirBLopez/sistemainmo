@@ -5,6 +5,8 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores } from "@/components/ui";
+import PestanasMarketing from "@/components/admin/PestanasMarketing";
 import FormularioContenido from "@/components/admin/FormularioContenido";
 
 export const dynamic = "force-dynamic";
@@ -117,42 +119,20 @@ export default async function ContenidosPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="card">
-          <Link
-            href="/admin/marketing"
-            className="text-sm font-semibold text-brand-600"
-          >
-            ← Volver a Marketing
-          </Link>
-
-          <p className="mt-4 text-sm font-bold uppercase text-brand-600">
-            Marketing empresarial
-          </p>
-
-          <h2 className="mt-2 text-2xl font-black text-slate-900">
-            Gestión de contenidos
-          </h2>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Organiza y controla las publicaciones de todas tus plataformas.
-          </p>
+        <section className="space-y-4">
+          <Encabezado
+            titulo="Marketing"
+            descripcion="Publicaciones de todas tus plataformas."
+          />
+          <PestanasMarketing activa="contenidos" />
         </section>
 
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[
-            ["Total publicaciones", totalPublicaciones],
-              ["Pendientes", pendientes],
-            ["Programados", programados],
-            ["Publicados", publicados]
-          ].map(([nombre, valor]) => (
-            <article key={nombre} className="card">
-              <p className="text-sm text-slate-500">{nombre}</p>
-              <p className="mt-3 text-3xl font-black text-slate-900">
-                {valor}
-              </p>
-            </article>
-          ))}
-        </section>
+        <Indicadores items={[
+          { titulo: "Publicaciones", valor: totalPublicaciones },
+          { titulo: "Pendientes", valor: pendientes, tono: "alerta" },
+          { titulo: "Programadas", valor: programados },
+          { titulo: "Publicadas", valor: publicados, tono: "ok" }
+        ]} />
 
         <section className="grid gap-6 lg:grid-cols-5">
 

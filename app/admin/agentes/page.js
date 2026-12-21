@@ -5,6 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -41,52 +42,30 @@ export default async function AgentesPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="flex flex-wrap items-center justify-between gap-4 card">
-          <div>
-            <h2 className="page-title">Agentes</h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Administra las cuentas y los recursos asignados a tus agentes.
-            </p>
-          </div>
+        <Encabezado
+          titulo="Asesores"
+          descripcion="Tu equipo comercial y lo que tiene asignado."
+          accion={{ href: "/admin/agentes/nuevo", texto: "Nuevo" }}
+        />
 
-          <Link
-            href="/admin/agentes/nuevo"
-            className="btn-primary px-5 py-3"
-          >
-            + Registrar agente
-          </Link>
-        </section>
-
-        <section className="grid gap-4 sm:grid-cols-3">
-          {[
-            ["Total de agentes", agentes.length],
-            ["Agentes activos", agentes.filter(a => a.estado === "activo").length],
-            ["Agentes inactivos", agentes.filter(a => a.estado === "inactivo").length]
-          ].map(([titulo, cantidad]) => (
-            <article key={titulo} className="card">
-              <p className="text-sm text-slate-500">{titulo}</p>
-              <p className="mt-2 text-3xl font-bold text-slate-900">{cantidad}</p>
-            </article>
-          ))}
-        </section>
+        <Indicadores items={[
+          { titulo: "Total", valor: agentes.length },
+          { titulo: "Activos", valor: agentes.filter(a => a.estado === "activo").length, tono: "ok" },
+          { titulo: "Inactivos", valor: agentes.filter(a => a.estado === "inactivo").length, tono: "neutro" }
+        ]} />
 
         <section className="card">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold text-slate-900">Registro de agentes</h3>
-            <span className="text-sm text-slate-500">
-              {agentes.length} resultados
-            </span>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-slate-900">Equipo</h2>
+            <span className="text-sm text-slate-500">{agentes.length} en total</span>
           </div>
 
           {agentes.length === 0 ? (
-            <div className="vacio">
-              <p className="font-semibold text-slate-700">
-                Todavía no hay agentes registrados.
-              </p>
-              <p className="mt-2 text-sm text-slate-500">
-                Registra el primer agente para habilitar su acceso al sistema.
-              </p>
-            </div>
+            <Vacio
+              titulo="Aún no hay asesores."
+              texto="Registra uno con su Gmail: entra solo, sin invitaciones."
+              accion={{ href: "/admin/agentes/nuevo", texto: "Registrar asesor" }}
+            />
           ) : (
             <div className="divide-y divide-slate-100">
               {agentes.map(agente => (
@@ -107,17 +86,13 @@ export default async function AgentesPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                        {agente.propiedades} propiedades
+                      <span className="badge-neutral">
+                        {agente.propiedades} {agente.propiedades === 1 ? "inmueble" : "inmuebles"}
                       </span>
-                      <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                        {agente.clientes} clientes
+                      <span className="badge-neutral">
+                        {agente.clientes} {agente.clientes === 1 ? "cliente" : "clientes"}
                       </span>
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        agente.estado === "activo"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}>
+                      <span className={`${agente.estado === "activo" ? "badge-ok" : "badge-neutral"} capitalize`}>
                         {agente.estado}
                       </span>
                     </div>

@@ -1,4 +1,4 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -9,7 +9,6 @@ import BotonImprimir from "@/components/admin/BotonImprimir";
 
 export const dynamic = "force-dynamic";
 
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const conceptos = {
   anticipo: "Anticipo", inicial: "Inicial", pago_unico: "Pago único",
   desembolso_banco: "Desembolso del banco", cuota: "Cuota"

@@ -1,4 +1,4 @@
-import { dineroLabel as dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -6,13 +6,13 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
 import CrearContrato from "@/components/admin/CrearContrato";
 import BotonComprobante from "@/components/admin/BotonComprobante";
 
 export const dynamic = "force-dynamic";
 
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
 const badges = {
   activa: "badge-brand",
   completada: "badge-ok",
@@ -107,10 +107,7 @@ export default async function DetalleVentaPage({ params }) {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-4xl space-y-5">
-        <Link href="/admin/ventas"
-          className="text-sm font-semibold text-slate-600 hover:text-brand-700">
-          ← Volver a ventas
-        </Link>
+        <Volver href="/admin/ventas" texto="Ventas" />
 
         {fallo && (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import FichaLead from "@/components/leads/FichaLead";
 
 export const dynamic = "force-dynamic";
@@ -57,9 +57,7 @@ export default async function FichaLeadAdmin({ params }) {
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-7xl space-y-5">
-        <Link href="/admin/leads" className="text-sm font-semibold text-brand-600">
-          ← Volver a Leads
-        </Link>
+        <Volver href="/admin/leads" texto="Interesados" />
 
         <FichaLead
           lead={lead}

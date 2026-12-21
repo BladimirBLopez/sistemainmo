@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -5,6 +6,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import EstadoCuentaCliente from "@/components/admin/EstadoCuentaCliente";
 
 export const dynamic = "force-dynamic";
@@ -59,12 +61,7 @@ export default async function DetalleCliente({ params }) {
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/admin/clientes"
-            className="text-sm font-semibold text-brand-600"
-          >
-            ← Volver a clientes
-          </Link>
+          <Volver href="/admin/clientes" texto="Clientes" />
 
           <Link
             href={`/admin/clientes/${id}/editar`}
@@ -75,9 +72,9 @@ export default async function DetalleCliente({ params }) {
         </div>
 
         <section className="card">
-          <h2 className="text-2xl font-bold text-slate-900">
+          <h1 className="page-title">
             {cliente.nombre_completo}
-          </h2>
+          </h1>
 
           <div className="mt-4 flex flex-wrap gap-2">
             {cliente.roles.map(rol => (
@@ -164,7 +161,7 @@ export default async function DetalleCliente({ params }) {
                   <p className="mt-1 text-xs text-slate-500">
                     {p.tipo} · {p.relacion}
                     {p.precio != null
-                      ? ` · ${p.moneda === "BOB" ? "Bs" : "USD"} ${Number(p.precio).toLocaleString("es-BO")}`
+                      ? ` · ${dinero(p.precio, p.moneda)}`
                       : ""}
                   </p>
                 </Link>

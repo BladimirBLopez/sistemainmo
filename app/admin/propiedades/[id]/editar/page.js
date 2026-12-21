@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
 import FotosPorAmbiente from "@/components/admin/FotosPorAmbiente";
 
@@ -80,12 +80,7 @@ export default async function EditarPropiedadPage({ params }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-4">
-        <Link
-          href={`/admin/propiedades?ficha=${id}`}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-800"
-        >
-          ← Volver a la ficha del inmueble
-        </Link>
+        <Volver href={`/admin/propiedades?ficha=${id}`} texto="Volver a la ficha" />
 
         <FormularioPropiedad propiedad={inicial} proyectos={proyectos} />
 

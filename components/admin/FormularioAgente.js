@@ -44,10 +44,10 @@ export default function FormularioAgente({ agente = null }) {
       const resultado = await respuesta.json();
 
       if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo guardar el agente");
+        throw new Error(resultado.error || "No se pudo guardar el asesor");
       }
 
-      toast.success(agente ? "Agente actualizado" : "Agente registrado");
+      toast.success(agente ? "Asesor actualizado" : "Asesor registrado");
       ofrecerAviso(resultado.aviso);
       formRef.current?.dispatchEvent(new Event("guardado"));
       router.push(`/admin/agentes/${resultado.id}`);
@@ -66,7 +66,7 @@ export default function FormularioAgente({ agente = null }) {
       <AvisoCambios />
       <section className="rounded-2xl bg-white p-6 shadow-sm">
         <h3 className="mb-5 text-lg font-bold text-slate-900">
-          Información del agente
+          Información del asesor
         </h3>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -149,7 +149,7 @@ export default function FormularioAgente({ agente = null }) {
           disabled={guardando}
           className="btn-primary px-6 py-3"
         >
-          {guardando ? "Guardando..." : agente ? "Guardar cambios" : "Registrar agente"}
+          {guardando ? "Guardando..." : agente ? "Guardar cambios" : "Registrar asesor"}
         </button>
 
         <button

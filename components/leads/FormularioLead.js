@@ -222,8 +222,8 @@ export default function FormularioLead({
 
       {modo === "admin" && (
         <section className="card">
-          <h3 className="section-title mb-3">Responsable comercial</h3>
-          <label className="label">Asignar agente</label>
+          <h3 className="section-title mb-3">Asesor responsable</h3>
+          <label className="label">Asignar asesor</label>
           <select name="agente_id" defaultValue={lead?.agente_id || ""} className={clase}>
             <option value="">Sin asignar</option>
             {agentes.map(a => (

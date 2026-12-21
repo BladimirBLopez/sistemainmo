@@ -1,99 +1,100 @@
-"use client";
-import { dinero } from "@/lib/formato";
-import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { COOKIE_NAME } from "@/lib/auth";
+import { verificarSesion } from "@/lib/auth-admin";
+import { sql } from "@/lib/db";
+import { dinero, fecha } from "@/lib/formato";
 import PanelShell from "@/components/admin/PanelShell";
-import { FiChevronDown, FiChevronUp, FiDollarSign } from "react-icons/fi";
+import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 
+export const dynamic = "force-dynamic";
 
-export default function ComisionesPage() {
-  const [data, setData] = useState([]);
-  const [abierto, setAbierto] = useState(null);
-  const cargar = useCallback(async () => {
-    const r = await fetch("/api/admin/comisiones");
-    if (r.ok) setData(await r.json());
-  }, []);
-  useEffect(() => { cargar(); }, [cargar]);
+// Comision de cada asesor: precio de sus ventas vigentes
+// (activas y completadas) por el porcentaje pactado.
+export default async function ComisionesPage() {
+  const store = await cookies();
+  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
-  const totalBOB = data.reduce((s, a) => s + Number(a.comision_bob || 0), 0);
-  const totalUSD = data.reduce((s, a) => s + Number(a.comision_usd || 0), 0);
+  const ventas = await sql`
+    SELECT v.id::text AS id, v.fecha_venta::text AS fecha, v.moneda,
+      v.precio_total::text AS precio,
+      COALESCE(v.comision_porcentaje, 0)::text AS porcentaje,
+      ROUND(v.precio_total * COALESCE(v.comision_porcentaje, 0) / 100, 2)::text AS comision,
+      a.id::text AS agente_id, a.nombre_completo AS asesor,
+      p.titulo AS propiedad
+    FROM public.ventas v
+    JOIN public.agentes a ON a.id = v.agente_id
+    JOIN public.propiedades p ON p.id = v.propiedad_id
+    WHERE v.estado IN ('activa', 'completada')
+    ORDER BY a.nombre_completo, v.fecha_venta DESC
+  `;
+
+  const asesores = new Map();
+  const totales = { BOB: 0, USD: 0 };
+
+  for (const v of ventas) {
+    if (!asesores.has(v.agente_id)) {
+      asesores.set(v.agente_id, { nombre: v.asesor, ventas: [], BOB: 0, USD: 0 });
+    }
+    const a = asesores.get(v.agente_id);
+    a.ventas.push(v);
+    a[v.moneda] += Number(v.comision);
+    totales[v.moneda] += Number(v.comision);
+  }
+
+  const montos = obj => ["USD", "BOB"]
+    .filter(m => obj[m] > 0)
+    .map(m => dinero(obj[m], m))
+    .join(" + ") || dinero(0, "USD");
 
   return (
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-6">
-        <div>
-          <h2 className="page-title">Comisiones de asesores</h2>
-          <p className="page-sub">Comisiones generadas por ventas activas y completadas</p>
-        </div>
+        <Encabezado
+          titulo="Comisiones"
+          descripcion="Lo que gana cada asesor por sus ventas vigentes."
+        />
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {totalBOB > 0 && (
-            <div className="card border-l-4 border-emerald-400">
-              <p className="kpi-label">Total comisiones BOB</p>
-              <p className="kpi-valor text-emerald-700">{dinero(totalBOB, "BOB")}</p>
-            </div>
-          )}
-          {totalUSD > 0 && (
-            <div className="card border-l-4 border-emerald-400">
-              <p className="kpi-label">Total comisiones USD</p>
-              <p className="kpi-valor text-emerald-700">{dinero(totalUSD, "USD")}</p>
-            </div>
-          )}
-        </div>
+        <Indicadores items={[
+          { titulo: "Comisiones", valor: montos(totales), tono: "ok" },
+          { titulo: "Ventas con asesor", valor: ventas.length }
+        ]} />
 
-        {data.length === 0 ? (
-          <div className="vacio">Sin asesores registrados.</div>
+        {asesores.size === 0 ? (
+          <Vacio
+            titulo="Aún no hay comisiones."
+            texto="Aparecen cuando registras una venta con asesor y porcentaje."
+          />
         ) : (
-          <div className="space-y-3">
-            {data.map(a => (
-              <div key={a.agente_id} className="card !p-0 overflow-hidden">
-                <button className="flex w-full items-center justify-between p-5 text-left transition hover:bg-slate-50/50" onClick={() => setAbierto(abierto === a.agente_id ? null : a.agente_id)}>
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                      <FiDollarSign size={18} />
-                    </span>
-                    <div>
-                      <p className="font-display font-semibold text-slate-900">{a.nombre_completo}</p>
-                      <p className="text-xs text-slate-400">{a.email} · {a.total_ventas} venta{a.total_ventas !== 1 ? "s" : ""}</p>
+          [...asesores.entries()].map(([id, a]) => (
+            <details key={id} className="card group !p-0">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">{a.nombre}</p>
+                  <p className="text-xs text-slate-500">
+                    {a.ventas.length} {a.ventas.length === 1 ? "venta" : "ventas"}
+                  </p>
+                </div>
+                <p className="num shrink-0 text-right text-sm font-bold text-emerald-700">{montos(a)}</p>
+              </summary>
+              <ul className="divide-y divide-slate-100 border-t border-slate-100">
+                {a.ventas.map(v => (
+                  <li key={v.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                    <div className="min-w-0">
+                      <Link href={`/admin/ventas/${v.id}`} className="font-medium text-slate-800 hover:text-brand-700">
+                        {v.propiedad}
+                      </Link>
+                      <p className="text-xs text-slate-500">
+                        {fecha(v.fecha)} · {dinero(v.precio, v.moneda)} · {Number(v.porcentaje)}%
+                      </p>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      {Number(a.comision_bob) > 0 && <p className="text-sm font-bold num text-emerald-700">{dinero(a.comision_bob, "BOB")}</p>}
-                      {Number(a.comision_usd) > 0 && <p className="text-sm font-bold num text-emerald-700">{dinero(a.comision_usd, "USD")}</p>}
-                      {Number(a.comision_bob) === 0 && Number(a.comision_usd) === 0 && <p className="text-sm text-slate-400">Sin comisiones</p>}
-                    </div>
-                    {abierto === a.agente_id ? <FiChevronUp size={18} className="text-slate-400" /> : <FiChevronDown size={18} className="text-slate-400" />}
-                  </div>
-                </button>
-                {abierto === a.agente_id && a.ventas && (
-                  <div className="border-t border-slate-100 bg-slate-50/30 px-5 pb-5">
-                    <table className="tabla mt-2">
-                      <thead>
-                        <tr>
-                          <th>Fecha</th>
-                          <th>Propiedad</th>
-                          <th className="text-right">Precio</th>
-                          <th className="text-right">%</th>
-                          <th className="text-right">Comisión</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {a.ventas.map((v, i) => (
-                          <tr key={i}>
-                            <td className="num">{v.fecha?.slice(0,10) || "—"}</td>
-                            <td className="font-medium text-slate-800">{v.propiedad || "—"}</td>
-                            <td className="text-right num">{dinero(v.precio, v.moneda)}</td>
-                            <td className="text-right text-slate-500">{v.comision_pct || 0}%</td>
-                            <td className="text-right font-semibold num text-emerald-700">{dinero(Number(v.precio||0) * (v.comision_pct||0) / 100, v.moneda)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+                    <span className="num shrink-0 font-semibold text-emerald-700">{dinero(v.comision, v.moneda)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))
         )}
       </div>
     </PanelShell>

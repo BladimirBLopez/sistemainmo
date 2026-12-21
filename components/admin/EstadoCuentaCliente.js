@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { sql } from "@/lib/db";
 
-const dinero = (v, moneda) =>
-  `${moneda === "USD" ? "$us" : "Bs"} ${Number(v).toLocaleString("es-BO", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const fecha = v => (v ? v.split("-").reverse().join("/") : "—");
+import { dinero, fecha } from "@/lib/formato";
 const colores = {
   activa: "bg-blue-50 text-blue-700",
   completada: "bg-emerald-50 text-emerald-700",

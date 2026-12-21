@@ -5,6 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Volver } from "@/components/ui";
 import FormularioCanal from "@/components/admin/FormularioCanal";
 import FormularioMetricas from "@/components/admin/FormularioMetricas";
 
@@ -160,16 +161,11 @@ export default async function CampanaPage({ params }) {
       <div className="mx-auto max-w-6xl space-y-6">
 
         <div>
-          <Link
-            href="/admin/marketing"
-            className="text-sm font-semibold text-brand-600"
-          >
-            ← Volver a Marketing
-          </Link>
+          <Volver href="/admin/marketing" texto="Marketing" />
 
-          <h2 className="mt-4 text-2xl font-black text-slate-900">
+          <h1 className="page-title">
             {campana.nombre}
-          </h2>
+          </h1>
 
           <p className="mt-2 text-sm text-slate-500">
             Administración de campaña y canales publicitarios.

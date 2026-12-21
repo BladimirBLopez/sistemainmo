@@ -5,7 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import TarjetasResumen from "@/components/admin/TarjetasResumen";
+import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -81,93 +81,52 @@ export default async function ClientesPage({ searchParams }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="card page-head">
-          <div>
-            <h2 className="page-title">
-              Clientes
-            </h2>
-            <p className="page-sub">
-              Propietarios, compradores y buscadores de inmuebles.
-            </p>
-          </div>
+        <Encabezado
+          titulo="Clientes"
+          descripcion="Compradores, propietarios e inquilinos."
+          accion={{ href: "/admin/clientes/nuevo", texto: "Nuevo" }}
+        />
 
-          <Link
-            href="/admin/clientes/nuevo"
-            className="btn-primary px-5 py-3"
-          >
-            + Registrar cliente
-          </Link>
-        </section>
-
-        <TarjetasResumen items={[
-          { titulo: "Total clientes", valor: res.total, detalle: "Registrados", color: "indigo" },
-          { titulo: "Activos", valor: res.activos, detalle: "En seguimiento", color: "verde" },
-          { titulo: "Inactivos", valor: res.inactivos, detalle: "Sin movimiento", color: "amarillo" },
-          { titulo: "Nuevos", valor: res.nuevos, detalle: "Últimos 30 días", color: "naranja" }
+        <Indicadores items={[
+          { titulo: "Total", valor: res.total, detalle: "Registrados" },
+          { titulo: "Activos", valor: res.activos, detalle: "En seguimiento", tono: "ok" },
+          { titulo: "Inactivos", valor: res.inactivos, detalle: "Sin movimiento", tono: "neutro" },
+          { titulo: "Nuevos", valor: res.nuevos, detalle: "Últimos 30 días", tono: "alerta" }
         ]} />
 
-        <section className="card">
-          <form method="GET" className="grid gap-3 sm:grid-cols-3">
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder="Nombre, teléfono, correo o documento"
-              className="input sm:col-span-2"
-            />
+        <Filtros
+          busqueda={q}
+          placeholder="Nombre, teléfono, correo o documento"
+          activos={[rol, estado].filter(Boolean).length}
+          limpiar="/admin/clientes"
+        >
+          <select name="rol" defaultValue={rol} className="input" aria-label="Perfil">
+            <option value="">Todos los perfiles</option>
+            {roles.map(r => (
+              <option key={r} value={r}>{etiquetas[r]}</option>
+            ))}
+          </select>
 
-            <select
-              name="rol"
-              defaultValue={rol}
-              className="input"
-            >
-              <option value="">Todos los perfiles</option>
-              {roles.map(r => (
-                <option key={r} value={r}>{etiquetas[r]}</option>
-              ))}
-            </select>
-
-            <select
-              name="estado"
-              defaultValue={estado}
-              className="input"
-            >
-              <option value="">Todos los estados</option>
-              <option value="activo">Activos</option>
-              <option value="inactivo">Inactivos</option>
-            </select>
-
-            <button className="btn-primary">
-              Buscar clientes
-            </button>
-
-            <Link
-              href="/admin/clientes"
-              className="btn-ghost"
-            >
-              Limpiar filtros
-            </Link>
-          </form>
-        </section>
+          <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            <option value="activo">Activos</option>
+            <option value="inactivo">Inactivos</option>
+          </select>
+        </Filtros>
 
         <section className="card">
-          <div className="mb-5 flex items-center justify-between">
-            <h3 className="font-bold text-slate-900">
-              Registro de clientes
-            </h3>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-base font-bold text-slate-900">Lista</h2>
             <span className="text-sm text-slate-500">
-              {clientes.length} resultados
+              {clientes.length} {clientes.length === 1 ? "resultado" : "resultados"}
             </span>
           </div>
 
           {clientes.length === 0 ? (
-            <div className="vacio">
-              <p className="font-semibold text-slate-700">
-                No hay clientes registrados.
-              </p>
-              <p className="mt-2 text-sm text-slate-500">
-                Los clientes aparecerán aquí cuando sean registrados desde el administrador.
-              </p>
-            </div>
+            <Vacio
+              titulo={q || rol || estado ? "Nada coincide con la búsqueda." : "Aún no hay clientes."}
+              texto="También se crean solos cuando alguien publica su propiedad o compra."
+            />
           ) : (
             <div className="divide-y divide-slate-100">
               {clientes.map(cliente => (
@@ -188,7 +147,7 @@ export default async function ClientesPage({ searchParams }) {
                       <p className="mt-1 text-xs text-slate-500">
                         {cliente.ciudad || "Ubicación no registrada"}
                         {" · "}
-                        {cliente.propiedades_vinculadas} propiedades vinculadas
+                        {cliente.propiedades_vinculadas} {Number(cliente.propiedades_vinculadas) === 1 ? "propiedad" : "propiedades"}
                       </p>
                     </div>
 

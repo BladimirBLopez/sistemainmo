@@ -1,7 +1,8 @@
 "use client";
-import { dinero } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import { FiPlus, FiTrash2, FiSearch } from "react-icons/fi";
 import { toast } from "sonner";
 
@@ -29,7 +30,10 @@ function Modal({ proyectos, proveedores, etapas, onClose, onSaved }) {
       body: JSON.stringify({ ...f, monto: parseFloat(f.monto) })
     });
     setBusy(false);
-    if (!res.ok) return toast.error("Error al guardar");
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      return toast.error(d.error || "No se pudo guardar el gasto");
+    }
     toast.success("Gasto registrado");
     onSaved();
   };
@@ -49,7 +53,7 @@ function Modal({ proyectos, proveedores, etapas, onClose, onSaved }) {
           <div><label className="label">Concepto *</label><input className="input" placeholder="Descripción del gasto" value={f.concepto} onChange={e => set("concepto", e.target.value)} /></div>
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2"><label className="label">Monto *</label><input className="input num" type="number" step="0.01" placeholder="0.00" value={f.monto} onChange={e => set("monto", e.target.value)} /></div>
-            <div><label className="label">Moneda</label><select className="input" value={f.moneda} onChange={e => set("moneda", e.target.value)}><option value="BOB">BOB</option><option value="USD">USD</option></select></div>
+            <div><label className="label">Moneda</label><select className="input" value={f.moneda} onChange={e => set("moneda", e.target.value)}><option value="BOB">Bs</option><option value="USD">$us</option></select></div>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-3">
@@ -70,25 +74,13 @@ export default function GastosPage() {
   const [filtro, setFiltro] = useState("");
 
   const cargar = useCallback(async () => {
-    const [g, p, pv] = await Promise.all([
-      fetch("/api/admin/gastos").then(r => r.json()),
-      fetch("/api/admin/proyectos").then(r => r.json()).catch(() => []),
-      fetch("/api/admin/proveedores").then(r => r.json()).catch(() => [])
-    ]);
-    setGastos(g);
-    setProyectos(Array.isArray(p) ? p : p.proyectos || []);
-    setProveedores(pv);
-    const pIds = (Array.isArray(p) ? p : p.proyectos || []).map(x => x.id);
-    if (pIds.length > 0) {
-      const allEtapas = [];
-      for (const pid of pIds.slice(0, 20)) {
-        try {
-          const r = await fetch("/api/admin/proyectos/" + pid + "/etapas");
-          if (r.ok) { const e = await r.json(); allEtapas.push(...e.map(x => ({...x, proyecto_id: pid}))); }
-        } catch {}
-      }
-      setEtapas(allEtapas);
-    }
+    const r = await fetch("/api/admin/gastos");
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d) return toast.error(d?.error || "No se pudieron cargar los gastos");
+    setGastos(d.gastos);
+    setProyectos(d.proyectos);
+    setEtapas(d.etapas);
+    setProveedores(d.proveedores);
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
 
@@ -114,34 +106,55 @@ export default function GastosPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <div className="page-head">
-          <div>
-            <h2 className="page-title">Gastos de obra</h2>
-            <p className="page-sub">{gastos.length} gastos registrados</p>
-          </div>
+        <Encabezado
+          titulo="Gastos de obra"
+          descripcion="Materiales, mano de obra y servicios de cada proyecto."
+        >
           <button className="btn-primary" onClick={() => setModal(true)}>
-            <FiPlus size={16} /> Registrar gasto
+            <FiPlus size={16} aria-hidden="true" /> Registrar
           </button>
-        </div>
+        </Encabezado>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Object.entries(totales).map(([m, t]) => (
-            <div key={m} className="card border-l-4 border-red-400">
-              <p className="kpi-label">Total gastos {m}</p>
-              <p className="kpi-valor text-red-700">{dinero(t, m)}</p>
-            </div>
-          ))}
-        </div>
+        <Indicadores items={[
+          { titulo: "Gastado", valor: Object.entries(totales).map(([m, t]) => dinero(t, m)).join(" + ") || "—", tono: "peligro" },
+          { titulo: "Registros", valor: gastos.length }
+        ]} />
 
         <div className="relative">
-          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input className="input pl-10" placeholder="Buscar por concepto, proyecto o proveedor..." value={filtro} onChange={e => setFiltro(e.target.value)} />
+          <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
+          <input className="input !pl-10" placeholder="Buscar por concepto, proyecto o proveedor" aria-label="Buscar gastos" value={filtro} onChange={e => setFiltro(e.target.value)} />
         </div>
 
         {filtrados.length === 0 ? (
-          <div className="vacio">Sin gastos registrados.</div>
+          <Vacio
+            titulo={filtro ? "Nada coincide con la búsqueda." : "Aún no hay gastos."}
+            texto="Registra cada compra o pago de obra para ver el costo real del proyecto."
+          />
         ) : (
-          <div className="tabla-wrap">
+          <>
+          <ul className="space-y-2 md:hidden">
+            {filtrados.map(g => (
+              <li key={g.id} className="card !p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900">{g.concepto}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {fecha(g.fecha)} · {g.proyecto_nombre || "Sin proyecto"}
+                      {g.proveedor_nombre ? ` · ${g.proveedor_nombre}` : ""}
+                    </p>
+                    <span className={`mt-2 ${catBadge(g.categoria)}`}>{catLabel(g.categoria)}</span>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <span className="num font-semibold text-slate-900">{dinero(g.monto, g.moneda)}</span>
+                    <button className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar gasto" onClick={() => eliminar(g.id)}>
+                      <FiTrash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="tabla-wrap hidden md:block">
             <table className="tabla">
               <thead>
                 <tr>
@@ -157,14 +170,14 @@ export default function GastosPage() {
               <tbody>
                 {filtrados.map(g => (
                   <tr key={g.id}>
-                    <td className="whitespace-nowrap num">{g.fecha?.slice(0,10)}</td>
+                    <td className="whitespace-nowrap num">{fecha(g.fecha)}</td>
                     <td className="font-medium text-slate-800">{g.proyecto_nombre || "—"}</td>
                     <td><span className={catBadge(g.categoria)}>{catLabel(g.categoria)}</span></td>
                     <td>{g.concepto}</td>
                     <td className="text-slate-500">{g.proveedor_nombre || "—"}</td>
                     <td className="whitespace-nowrap text-right font-semibold num">{dinero(g.monto, g.moneda)}</td>
                     <td>
-                      <button className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600" onClick={() => eliminar(g.id)}>
+                      <button className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600" aria-label="Eliminar gasto" onClick={() => eliminar(g.id)}>
                         <FiTrash2 size={15} />
                       </button>
                     </td>
@@ -173,6 +186,7 @@ export default function GastosPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {modal && <Modal proyectos={proyectos} proveedores={proveedores} etapas={etapas} onClose={() => setModal(false)} onSaved={() => { setModal(false); cargar(); }} />}

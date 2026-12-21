@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
+import { dinero, enlaceWhatsapp } from "@/lib/formato";
 import PanelShell from "@/components/admin/PanelShell";
-import TarjetasResumen from "@/components/admin/TarjetasResumen";
+import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
 import { LuPhone as Phone, LuMessageCircle as MessageCircle } from "react-icons/lu";
 import { EtiquetaEstado, PuntoPrioridad, AvatarAgente, AlertaSeguimiento, franjaLead } from "@/components/leads/UiLead";
 
@@ -23,12 +24,6 @@ const estados = {
 };
 
 const prioridades = ["baja", "media", "alta", "urgente"];
-
-function linkWhatsapp(tel) {
-  let d = String(tel || "").replace(/\D/g, "");
-  if (d.length === 8) d = "591" + d;
-  return d.length >= 11 ? `https://wa.me/${d}` : null;
-}
 
 export default async function LeadsPage({ searchParams }) {
   const store = await cookies();
@@ -104,77 +99,56 @@ export default async function LeadsPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="flex flex-wrap items-center justify-between gap-4 card">
-          <div>
-            <h2 className="page-title">Gestión de Leads</h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Captación, clasificación y seguimiento de oportunidades comerciales.
-            </p>
-          </div>
-          <Link href="/admin/leads/nuevo"
-            className="btn-primary px-5 py-3">
-            + Nuevo prospecto
-          </Link>
-        </section>
+        <Encabezado
+          titulo="Interesados"
+          descripcion="Personas que preguntaron por una propiedad y su seguimiento."
+          accion={{ href: "/admin/leads/nuevo", texto: "Nuevo" }}
+        />
 
-        <TarjetasResumen items={[
-          { titulo: "Total de prospectos", valor: datos.total, detalle: "Registrados", color: "indigo" },
-          { titulo: "Nuevos", valor: datos.nuevos, detalle: "Sin contactar", color: "verde" },
-          { titulo: "En negociación", valor: datos.negociacion, detalle: "En proceso", color: "amarillo" },
-          { titulo: "Seguimientos vencidos", valor: datos.pendientes, detalle: "Requieren atención", color: "naranja" }
+        <Indicadores items={[
+          { titulo: "Total", valor: datos.total, detalle: "Registrados" },
+          { titulo: "Nuevos", valor: datos.nuevos, detalle: "Sin contactar", tono: "ok" },
+          { titulo: "En negociación", valor: datos.negociacion, detalle: "En proceso", tono: "alerta" },
+          { titulo: "Seguimientos vencidos", valor: datos.pendientes, detalle: "Requieren atención", tono: datos.pendientes ? "peligro" : "neutro" }
         ]} />
 
-        <section className="card">
-          <h3 className="mb-4 font-bold text-slate-900">Buscar y filtrar prospectos</h3>
+        <Filtros
+          busqueda={q}
+          placeholder="Nombre, teléfono, correo o ciudad"
+          activos={[estado, prioridad, agenteId].filter(Boolean).length}
+          limpiar="/admin/leads"
+        >
+          <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            {Object.entries(estados).map(([v, t]) => (
+              <option key={v} value={v}>{t}</option>
+            ))}
+          </select>
 
-          <form method="GET" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <input name="q" defaultValue={q}
-              placeholder="Nombre, teléfono, correo o ciudad"
-              className="input lg:col-span-2" />
+          <select name="prioridad" defaultValue={prioridad} className="input" aria-label="Prioridad">
+            <option value="">Todas las prioridades</option>
+            {prioridades.map(v => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
+          </select>
 
-            <select name="estado" defaultValue={estado} className="input">
-              <option value="">Todos los estados</option>
-              {Object.entries(estados).map(([v, t]) => (
-                <option key={v} value={v}>{t}</option>
-              ))}
-            </select>
-
-            <select name="prioridad" defaultValue={prioridad} className="input">
-              <option value="">Todas las prioridades</option>
-              {prioridades.map(v => <option key={v} value={v}>{v}</option>)}
-            </select>
-
-            <select name="agente_id" defaultValue={agenteId} className="input">
-              <option value="">Todos los agentes</option>
-              {agentes.map(a => (
-                <option key={String(a.id)} value={a.id}>{a.nombre_completo}</option>
-              ))}
-            </select>
-
-            <button className="btn-primary">
-              Aplicar filtros
-            </button>
-
-            <Link href="/admin/leads"
-              className="btn-ghost">
-              Limpiar
-            </Link>
-          </form>
-        </section>
+          <select name="agente_id" defaultValue={agenteId} className="input" aria-label="Asesor">
+            <option value="">Todos los asesores</option>
+            {agentes.map(a => (
+              <option key={String(a.id)} value={a.id}>{a.nombre_completo}</option>
+            ))}
+          </select>
+        </Filtros>
 
         <section className="card">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-bold text-slate-900">Oportunidades comerciales</h3>
-            <span className="text-sm text-slate-500">{leads.length} resultados</span>
+            <h2 className="font-display text-base font-bold text-slate-900">Seguimiento</h2>
+            <span className="text-sm text-slate-500">{leads.length} {leads.length === 1 ? "resultado" : "resultados"}</span>
           </div>
 
           {leads.length === 0 ? (
-            <div className="vacio">
-              <p className="font-semibold text-slate-700">No hay prospectos registrados.</p>
-              <p className="mt-2 text-sm text-slate-500">
-                Registra un prospecto para comenzar la gestión comercial.
-              </p>
-            </div>
+            <Vacio
+              titulo={q || estado || prioridad || agenteId ? "Nada coincide con la búsqueda." : "Aún no hay interesados."}
+              texto="Los que escriben desde la web o WhatsApp aparecen aquí solos."
+            />
           ) : (
             <div className="space-y-3">
               {leads.map(l => (
@@ -209,8 +183,8 @@ export default async function LeadsPage({ searchParams }) {
                         fecha={["ganado", "perdido", "pausado"].includes(l.estado) ? null : l.proximo_seguimiento_en}
                       />
                     </div>
-                    {linkWhatsapp(l.telefono) ? (
-                      <a href={linkWhatsapp(l.telefono)} target="_blank" rel="noopener noreferrer"
+                    {enlaceWhatsapp(l.telefono) ? (
+                      <a href={enlaceWhatsapp(l.telefono)} target="_blank" rel="noopener noreferrer"
                         className="relative z-10 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
                         <MessageCircle size={14} /> WhatsApp
                       </a>
@@ -220,7 +194,7 @@ export default async function LeadsPage({ searchParams }) {
                   <p className="mt-3 text-xs text-slate-400">
                     Origen: {l.origen} · Actividades: {l.actividades}
                     {l.presupuesto_min != null || l.presupuesto_max != null
-                      ? ` · Presupuesto: ${l.presupuesto_min ?? "—"} - ${l.presupuesto_max ?? "—"} ${l.moneda}`
+                      ? ` · Presupuesto: ${l.presupuesto_min != null ? dinero(l.presupuesto_min, l.moneda) : "—"} a ${l.presupuesto_max != null ? dinero(l.presupuesto_max, l.moneda) : "—"}`
                       : ""}
                   </p>
                 </article>

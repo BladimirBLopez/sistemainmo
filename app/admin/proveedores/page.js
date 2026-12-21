@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Vacio } from "@/components/ui";
 import { FiPlus, FiEdit2, FiPhone, FiMail, FiSearch } from "react-icons/fi";
 import { toast } from "sonner";
 
@@ -68,23 +69,22 @@ export default function ProveedoresPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-5xl space-y-6">
-        <div className="page-head">
-          <div>
-            <h2 className="page-title">Proveedores</h2>
-            <p className="page-sub">{activos} activos de {data.length} registrados</p>
-          </div>
+        <Encabezado
+          titulo="Proveedores"
+          descripcion={`${activos} activos de ${data.length} registrados.`}
+        >
           <button className="btn-primary" onClick={() => setModal({})}>
-            <FiPlus size={16} /> Nuevo proveedor
+            <FiPlus size={16} aria-hidden="true" /> Nuevo
           </button>
-        </div>
+        </Encabezado>
 
         <div className="relative">
-          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input className="input pl-10" placeholder="Buscar por nombre o tipo..." value={filtro} onChange={e => setFiltro(e.target.value)} />
+          <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
+          <input className="input !pl-10" placeholder="Buscar por nombre o tipo" aria-label="Buscar proveedores" value={filtro} onChange={e => setFiltro(e.target.value)} />
         </div>
 
         {filtrados.length === 0 ? (
-          <div className="vacio">Sin proveedores registrados.</div>
+          <Vacio titulo={filtro ? "Nada coincide con la búsqueda." : "Aún no hay proveedores."} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {filtrados.map(p => (
@@ -94,7 +94,7 @@ export default function ProveedoresPage() {
                     <p className="font-display font-semibold text-slate-900">{p.nombre}</p>
                     <span className={"mt-1.5 " + (tipoBadge[p.tipo] || "badge-neutral")}>{tipoLabel[p.tipo] || p.tipo}</span>
                   </div>
-                  <button className="rounded-xl p-2.5 text-slate-400 opacity-0 transition group-hover:opacity-100 hover:bg-slate-50 hover:text-slate-600" onClick={() => setModal(p)}>
+                  <button className="rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600 md:opacity-0 md:group-hover:opacity-100" aria-label={`Editar ${p.nombre}`} onClick={() => setModal(p)}>
                     <FiEdit2 size={16} />
                   </button>
                 </div>

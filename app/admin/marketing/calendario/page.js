@@ -5,6 +5,8 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
+import PestanasMarketing from "@/components/admin/PestanasMarketing";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +43,7 @@ const formatoMes = fecha =>
     month: "long",
     year: "numeric",
     timeZone: "UTC"
-  }).format(fecha);
+  }).format(fecha).replace(/^./, c => c.toUpperCase());
 
 const parametroMes = fecha =>
   `${fecha.getUTCFullYear()}-${String(
@@ -169,36 +171,13 @@ export default async function CalendarioPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="card">
-          <Link
-            href="/admin/marketing"
-            className="text-sm font-semibold text-brand-600"
-          >
-            ← Centro de Marketing
-          </Link>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-brand-600">
-                Planificación editorial
-              </p>
-
-              <h2 className="mt-2 text-2xl font-black text-slate-900">
-                Calendario de contenidos
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                Organiza las publicaciones de todos tus canales.
-              </p>
-            </div>
-
-            <Link
-              href="/admin/marketing/contenidos"
-              className="btn-primary px-5 py-3"
-            >
-              + Nueva publicación
-            </Link>
-          </div>
+        <section className="space-y-4">
+          <Encabezado
+            titulo="Marketing"
+            descripcion="Calendario de publicaciones de todos tus canales."
+            accion={{ href: "/admin/marketing/contenidos", texto: "Publicación" }}
+          />
+          <PestanasMarketing activa="calendario" />
         </section>
 
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -235,7 +214,7 @@ export default async function CalendarioPage({ searchParams }) {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
             <div>
-              <h3 className="text-xl font-black capitalize text-slate-900">
+              <h3 className="section-title">
                 {formatoMes(primerDia)}
               </h3>
               <p className="mt-1 text-xs text-slate-500">

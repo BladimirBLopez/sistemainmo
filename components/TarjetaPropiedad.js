@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 import Image from "next/image";
 import {
   FiHome, FiMapPin, FiEye, FiMessageSquare, FiCalendar
@@ -31,7 +32,7 @@ export default function TarjetaPropiedad({ propiedad }) {
   const ubicacion = [propiedad.zona, propiedad.ciudad].filter(Boolean).join(", ");
   const precio =
     propiedad.precio != null && propiedad.moneda
-      ? `${propiedad.moneda === "BOB" ? "Bs" : "USD"} ${Number(propiedad.precio).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`
+      ? dinero(propiedad.precio, propiedad.moneda)
       : "Precio no registrado";
 
   return (

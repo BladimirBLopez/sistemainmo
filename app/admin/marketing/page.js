@@ -5,6 +5,9 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { dinero } from "@/lib/formato";
+import { Encabezado, Indicadores } from "@/components/ui";
+import PestanasMarketing from "@/components/admin/PestanasMarketing";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +16,6 @@ const monedas = ["BOB", "USD"];
 const formatoNumero = valor =>
   Number(valor || 0).toLocaleString("es-BO");
 
-const formatoDinero = valor =>
-  Number(valor || 0).toLocaleString("es-BO", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
 
 function montoMoneda(filas, moneda) {
   return filas.find(f => f.moneda === moneda)?.total || 0;
@@ -122,92 +120,26 @@ export default async function MarketingPage() {
   const contenido = contenidos[0];
   const rendimiento = metricas[0];
 
-  const indicadores = [
-    {
-      nombre: "Campañas registradas",
-      valor: datos.total,
-      detalle: `${datos.programadas} programadas`,
-      color: "text-brand-700"
-    },
-    {
-      nombre: "Campañas activas",
-      valor: datos.activas,
-      detalle: `${datos.pausadas} pausadas`,
-      color: "text-emerald-700"
-    },
-    {
-      nombre: "Leads atribuidos",
-      valor: leads[0].total,
-      detalle: "Vinculados al CRM",
-      color: "text-violet-700"
-    },
-    {
-      nombre: "Contenidos pendientes",
-      valor: contenido.pendientes,
-      detalle: `${contenido.programados} programados`,
-      color: "text-amber-700"
-    }
-  ];
 
   return (
     <PanelShell>
       <div className="animate-entrada mx-auto max-w-7xl space-y-6">
 
-        <section className="card">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-brand-600">
-                Marketing empresarial
-              </p>
-              <h2 className="page-title mt-2">
-                Centro de Marketing
-              </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                Control de campañas, inversión publicitaria y resultados comerciales.
-              </p>
-            </div>
-
-            <Link href="/admin/marketing/nueva"
-              className="btn-primary">
-              + Nueva campaña
-            </Link>
-
-            <Link href="/admin/marketing/calendario"
-              className="btn-ghost">
-              Calendario editorial
-            </Link>
-
-            <Link href="/admin/marketing/contenidos"
-              className="btn-ghost">
-              Gestionar contenidos
-            </Link>
-
-            <Link href="/admin/marketing/gastos"
-              className="btn-ghost">
-              Controlar gastos
-            </Link>
-
-            <Link href="/admin/leads"
-              className="btn-gold">
-              Ver leads del CRM
-            </Link>
-          </div>
+        <section className="space-y-4">
+          <Encabezado
+            titulo="Marketing"
+            descripcion="Campañas, inversión publicitaria y resultados."
+            accion={{ href: "/admin/marketing/nueva", texto: "Nueva campaña" }}
+          />
+          <PestanasMarketing activa="campanas" />
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {indicadores.map(item => (
-            <article key={item.nombre}
-              className="card">
-              <p className="kpi-label">{item.nombre}</p>
-              <p className={`mt-3 font-display text-3xl font-bold ${item.color}`}>
-                {formatoNumero(item.valor)}
-              </p>
-              <p className="kpi-detalle">
-                {item.detalle}
-              </p>
-            </article>
-          ))}
-        </section>
+        <Indicadores items={[
+          { titulo: "Campañas", valor: datos.total, detalle: `${datos.programadas} programadas` },
+          { titulo: "Activas", valor: datos.activas, detalle: `${datos.pausadas} pausadas`, tono: "ok" },
+          { titulo: "Interesados atribuidos", valor: leads[0].total, detalle: "Llegaron por campañas", href: "/admin/leads" },
+          { titulo: "Contenidos pendientes", valor: contenido.pendientes, detalle: `${contenido.programados} programados`, tono: "alerta" }
+        ]} />
 
         <section className="grid gap-4 lg:grid-cols-2">
           <article className="card">
@@ -226,8 +158,7 @@ export default async function MarketingPage() {
                     {moneda === "BOB" ? "Bolivianos" : "Dólares"}
                   </span>
                   <strong className="text-lg text-slate-900">
-                    {moneda === "BOB" ? "Bs " : "USD "}
-                    {formatoDinero(montoMoneda(presupuestos, moneda))}
+                    {dinero(montoMoneda(presupuestos, moneda), moneda)}
                   </strong>
                 </div>
               ))}
@@ -250,8 +181,7 @@ export default async function MarketingPage() {
                     {moneda === "BOB" ? "Bolivianos" : "Dólares"}
                   </span>
                   <strong className="text-lg text-slate-900">
-                    {moneda === "BOB" ? "Bs " : "USD "}
-                    {formatoDinero(montoMoneda(gastos, moneda))}
+                    {dinero(montoMoneda(gastos, moneda), moneda)}
                   </strong>
                 </div>
               ))}
@@ -331,8 +261,7 @@ export default async function MarketingPage() {
 
                   <div className="flex items-center gap-3">
                     <strong className="text-sm text-slate-800">
-                      {campana.moneda === "BOB" ? "Bs " : "USD "}
-                      {formatoDinero(campana.presupuesto)}
+                      {dinero(campana.presupuesto, campana.moneda)}
                     </strong>
                     <span className={`${
                       colores[campana.estado] || "badge-neutral"

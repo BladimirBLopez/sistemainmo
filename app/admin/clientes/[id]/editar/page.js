@@ -31,9 +31,9 @@ export default async function EditarClientePage({ params }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-5">
-        <h2 className="text-2xl font-bold text-slate-900">
+        <h1 className="page-title">
           Editar cliente
-        </h2>
+        </h1>
         <FormularioCliente cliente={cliente} />
       </div>
     </PanelShell>

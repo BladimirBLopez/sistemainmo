@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 import ChatPublico from "@/components/ChatPublico";
 import BarraContacto from "@/components/BarraContacto";
 import RegistrarVista from "@/components/RegistrarVista";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }) {
 
   const ubicacion = [p.zona, p.ciudad, p.departamento].filter(Boolean).join(", ");
   const precioTxt = p.precio
-    ? `${p.moneda === "BOB" ? "Bs" : "USD"} ${Number(p.precio).toLocaleString("es-BO")}`
+    ? dinero(p.precio, p.moneda)
     : "Consultar";
   const op = p.tipo_operacion === "venta" ? "Venta"
     : p.tipo_operacion === "alquiler" ? "Alquiler" : "Anticrético";

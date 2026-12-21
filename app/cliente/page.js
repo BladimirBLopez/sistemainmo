@@ -1,22 +1,42 @@
 "use client";
 import MenuCuenta from "@/components/MenuCuenta";
-import { dinero } from "@/lib/formato";
+import { Indicadores } from "@/components/ui";
+import { dinero, fecha } from "@/lib/formato";
 import { estadoParaPropietario } from "@/lib/captacion-opciones";
 import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { FiHome, FiCreditCard, FiCalendar, FiCheck, FiClock, FiAlertCircle, FiPlus, FiImage } from "react-icons/fi";
 
-const estadoBadge = (e) => {
-  if (e === "pagado" || e === "verificado") return "badge-ok";
-  if (e === "pendiente" || e === "pendiente_verificacion") return "badge-warn";
-  if (e === "vencido" || e === "atrasado") return "badge-bad";
-  return "badge-neutral";
+// Estados que ve el cliente: cuotas (pagada, pendiente, vencida),
+// pagos (registrado, anulado) y compras (activa, completada).
+const ESTADOS = {
+  pagada: ["Pagada", "badge-ok"],
+  pendiente: ["Pendiente", "badge-warn"],
+  vencida: ["Vencida", "badge-bad"],
+  registrado: ["Recibido", "badge-ok"],
+  anulado: ["Anulado", "badge-neutral"],
+  activa: ["En curso", "badge-brand"],
+  completada: ["Pagada", "badge-ok"]
+};
+const METODOS = { efectivo: "Efectivo", qr: "QR", transferencia: "Transferencia", deposito: "Depósito" };
+const CONCEPTOS = { anticipo: "Anticipo", inicial: "Cuota inicial", cuota: "Cuota", desembolso_banco: "Desembolso del banco", pago_unico: "Pago único" };
+
+const Estado = ({ e }) => {
+  const [texto, clase] = ESTADOS[e] || [e, "badge-neutral"];
+  return <span className={clase}>{texto}</span>;
 };
 const estadoIcon = (e) => {
-  if (e === "pagado" || e === "verificado") return <FiCheck size={12} />;
-  if (e === "vencido" || e === "atrasado") return <FiAlertCircle size={12} />;
-  return <FiClock size={12} />;
+  if (e === "pagada" || e === "registrado") return <FiCheck size={14} className="text-emerald-600" />;
+  if (e === "vencida") return <FiAlertCircle size={14} className="text-red-600" />;
+  return <FiClock size={14} className="text-amber-600" />;
+};
+
+// Suma por moneda: "$us 20.000 + Bs 1.500".
+const sumaPorMoneda = (lista, valor) => {
+  const t = {};
+  for (const x of lista) t[x.moneda] = (t[x.moneda] || 0) + valor(x);
+  return Object.entries(t).filter(([, v]) => v > 0).map(([m, v]) => dinero(v, m)).join(" + ") || "—";
 };
 
 export default function ClientePortal() {
@@ -70,8 +90,8 @@ export default function ClientePortal() {
   const cuotas = data.cuotas || [];
   const propias = data.propiedades || [];
 
-  const totalPagado = pagos.filter(p => p.estado === "verificado").reduce((s, p) => s + Number(p.monto||0), 0);
-  const totalPendiente = cuotas.filter(c => c.estado === "pendiente" || c.estado === "vencido").reduce((s, c) => s + Number(c.monto||0), 0);
+  const totalPagado = sumaPorMoneda(pagos.filter(p => p.estado === "registrado"), p => Number(p.monto || 0));
+  const totalPendiente = sumaPorMoneda(cuotas, c => Number(c.monto || 0) - Number(c.pagado || 0));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-brand-50/30">
@@ -144,20 +164,10 @@ export default function ClientePortal() {
         {ventas.length > 0 && (
         <section className="space-y-6">
         <h2 className="font-display text-lg font-bold text-slate-900">Mis compras</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="card border-l-4 border-brand-400">
-            <p className="kpi-label">Compras</p>
-            <p className="kpi-valor">{ventas.length}</p>
-          </div>
-          <div className="card border-l-4 border-emerald-400">
-            <p className="kpi-label">Total pagado</p>
-            <p className="kpi-valor text-emerald-700">{dinero(totalPagado)}</p>
-          </div>
-          <div className="card border-l-4 border-amber-400">
-            <p className="kpi-label">Pendiente de pago</p>
-            <p className="kpi-valor text-amber-700">{dinero(totalPendiente)}</p>
-          </div>
-        </div>
+        <Indicadores items={[
+          { titulo: "Pagado", valor: totalPagado, tono: "ok" },
+          { titulo: "Por pagar", valor: totalPendiente, tono: "alerta" }
+        ]} />
 
         {ventas.map(v => (
           <div key={v.id} className="card">
@@ -167,9 +177,9 @@ export default function ClientePortal() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-display font-semibold text-slate-900">{v.propiedad || "Propiedad"}</p>
-                <p className="text-xs text-slate-400">{v.proyecto || ""} · {v.moneda} {dinero(v.precio, v.moneda)}</p>
+                <p className="text-xs text-slate-400">{[v.proyecto, dinero(v.precio, v.moneda)].filter(Boolean).join(" · ")}</p>
               </div>
-              <span className={estadoBadge(v.estado)}>{v.estado}</span>
+              <Estado e={v.estado} />
             </div>
             {v.avance_proyecto != null && (
               <div className="mt-4">
@@ -201,13 +211,13 @@ export default function ClientePortal() {
                   <div className="flex items-center gap-3">
                     {estadoIcon(c.estado)}
                     <div>
-                      <p className="text-sm font-medium text-slate-800">Cuota #{c.numero || c.id}</p>
-                      <p className="text-xs text-slate-400">{c.vence?.slice(0,10) || "—"}</p>
+                      <p className="text-sm font-medium text-slate-800">{CONCEPTOS[c.concepto] || "Cuota"} {c.concepto === "cuota" ? c.numero : ""}</p>
+                      <p className="text-xs text-slate-400">Vence {fecha(c.vence)}{Number(c.pagado) > 0 && c.estado !== "pagada" ? ` · pagado ${dinero(c.pagado, c.moneda)}` : ""}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold num text-slate-900">{dinero(c.monto, c.moneda)}</p>
-                    <span className={estadoBadge(c.estado) + " text-[10px]"}>{c.estado}</span>
+                    <Estado e={c.estado} />
                   </div>
                 </div>
               ))}
@@ -221,12 +231,12 @@ export default function ClientePortal() {
               {pagos.map(p => (
                 <div key={p.id} className="card flex items-center justify-between !py-3.5">
                   <div>
-                    <p className="text-sm font-medium text-slate-800">{p.metodo_pago || "Pago"}</p>
-                    <p className="text-xs text-slate-400">{p.fecha?.slice(0,10) || "—"}</p>
+                    <p className="text-sm font-medium text-slate-800">{METODOS[p.metodo] || "Pago"}</p>
+                    <p className="text-xs text-slate-400">{fecha(p.fecha)}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold num text-emerald-700">{dinero(p.monto, p.moneda)}</p>
-                    <span className={estadoBadge(p.estado) + " text-[10px]"}>{p.estado}</span>
+                    <Estado e={p.estado} />
                   </div>
                 </div>
               ))}

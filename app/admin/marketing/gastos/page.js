@@ -5,6 +5,9 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado, Indicadores } from "@/components/ui";
+import PestanasMarketing from "@/components/admin/PestanasMarketing";
+import { dinero } from "@/lib/formato";
 import FormularioGasto from "@/components/admin/FormularioGasto";
 
 export const dynamic = "force-dynamic";
@@ -30,11 +33,6 @@ const plataformas = {
 
 const monedas = ["BOB", "USD"];
 
-const formatoDinero = valor =>
-  Number(valor || 0).toLocaleString("es-BO", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
 
 const esFecha = valor => {
   if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
@@ -149,42 +147,19 @@ export default async function GastosMarketingPage({ searchParams }) {
     <PanelShell>
       <div className="mx-auto max-w-7xl space-y-6">
 
-        <section className="card">
-          <Link
-            href="/admin/marketing"
-            className="text-sm font-semibold text-brand-600"
-          >
-            ← Volver al Centro de Marketing
-          </Link>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-brand-600">
-                Control financiero
-              </p>
-              <h2 className="mt-2 text-2xl font-black text-slate-900">
-                Gastos de Marketing
-              </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                Registro y seguimiento de la inversión publicitaria.
-              </p>
-            </div>
-          </div>
+        <section className="space-y-4">
+          <Encabezado
+            titulo="Marketing"
+            descripcion="Inversión publicitaria registrada."
+          />
+          <PestanasMarketing activa="gastos" />
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          {monedas.map(m => (
-            <article key={m} className="card">
-              <p className="text-sm text-slate-500">
-                Total registrado en {m === "BOB" ? "bolivianos" : "dólares"}
-              </p>
-              <p className="mt-3 text-2xl font-black text-slate-900">
-                {m === "BOB" ? "Bs " : "USD "}
-                {formatoDinero(montoMoneda(m))}
-              </p>
-            </article>
-          ))}
-        </section>
+        <Indicadores items={monedas.map(m => ({
+          titulo: m === "BOB" ? "Gastado en bolivianos" : "Gastado en dólares",
+          valor: dinero(montoMoneda(m), m),
+          tono: "peligro"
+        }))} />
 
         <section className="grid gap-6 lg:grid-cols-5">
 
@@ -215,8 +190,7 @@ export default async function GastosMarketingPage({ searchParams }) {
                     {m === "BOB" ? "Bolivianos" : "Dólares"}
                   </p>
                   <p className="mt-1 text-xl font-black text-slate-900">
-                    {m === "BOB" ? "Bs " : "USD "}
-                    {formatoDinero(montoMoneda(m))}
+                    {dinero(montoMoneda(m), m)}
                   </p>
                 </div>
               ))}
@@ -325,8 +299,7 @@ export default async function GastosMarketingPage({ searchParams }) {
                   </div>
 
                   <strong className="text-base text-slate-900">
-                    {gasto.moneda === "BOB" ? "Bs " : "USD "}
-                    {formatoDinero(gasto.monto)}
+                    {dinero(gasto.monto, gasto.moneda)}
                   </strong>
                 </article>
               ))}

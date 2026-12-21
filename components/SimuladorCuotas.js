@@ -1,5 +1,6 @@
 "use client";
 
+import { simboloMoneda } from "@/lib/formato";
 import { useState } from "react";
 
 const formatoNum = (n) =>
@@ -13,7 +14,7 @@ export default function SimuladorCuotas({ precio, moneda, propiedadId, titulo })
   const [plazo, setPlazo] = useState("12");
   const [resultado, setResultado] = useState(null);
 
-  const mon = moneda === "BOB" ? "Bs" : "USD";
+  const mon = simboloMoneda(moneda);
   const precioNum = Number(precio);
 
   function calcular(e) {

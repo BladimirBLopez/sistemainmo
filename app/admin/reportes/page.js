@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import PanelShell from "@/components/admin/PanelShell";
+import { Encabezado } from "@/components/ui";
 import { FiDownload, FiShoppingBag, FiCreditCard, FiTruck } from "react-icons/fi";
 import { toast } from "sonner";
 
 const reportes = [
-  { tipo: "ventas", titulo: "Reporte de Ventas", desc: "Todas las ventas con cliente, agente, comisión y totales por moneda.", Icono: FiShoppingBag, color: "bg-emerald-50 text-emerald-600", borde: "border-emerald-400" },
+  { tipo: "ventas", titulo: "Reporte de Ventas", desc: "Todas las ventas con cliente, asesor, comisión y totales por moneda.", Icono: FiShoppingBag, color: "bg-emerald-50 text-emerald-600", borde: "border-emerald-400" },
   { tipo: "cobranza", titulo: "Reporte de Cobranza", desc: "Pagos recibidos con método de pago, estado de verificación y totales.", Icono: FiCreditCard, color: "bg-blue-50 text-blue-600", borde: "border-blue-400" },
   { tipo: "gastos", titulo: "Reporte de Gastos", desc: "Gastos de obra por proyecto, categoría, proveedor con totales.", Icono: FiTruck, color: "bg-red-50 text-red-600", borde: "border-red-400" }
 ];
@@ -35,14 +36,14 @@ export default function ReportesPage() {
   return (
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-6">
-        <div>
-          <h2 className="page-title">Reportes</h2>
-          <p className="page-sub">Descarga reportes en PDF con datos actualizados del sistema.</p>
-        </div>
+        <Encabezado
+          titulo="Reportes"
+          descripcion="Descarga en PDF con los datos de hoy."
+        />
 
         <div className="grid gap-5 sm:grid-cols-3">
           {reportes.map(r => (
-            <div key={r.tipo} className={"card border-l-4 " + r.borde + " flex flex-col"}>
+            <div key={r.tipo} className="card flex flex-col">
               <div className={"mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl " + r.color}>
                 <r.Icono size={22} />
               </div>
