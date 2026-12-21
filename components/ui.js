@@ -34,44 +34,39 @@ export function Encabezado({ titulo, descripcion, accion, volver, children }) {
   );
 }
 
-const TONOS = {
-  marca: "bg-brand-500",
-  ok: "bg-emerald-500",
-  alerta: "bg-amber-500",
-  peligro: "bg-red-500",
-  neutro: "bg-slate-400"
-};
-
 const TEXTO_TONO = {
+  marca: "text-brand-950",
   ok: "text-emerald-700",
   alerta: "text-amber-700",
-  peligro: "text-red-700"
+  peligro: "text-red-700",
+  neutro: "text-slate-500"
 };
 
-// Indicadores en cuadricula: 2 por fila en el celular, 4 en
-// pantallas grandes. tono: marca | ok | alerta | peligro | neutro.
+// Indicadores como el cajetin de un plano: una sola hoja dividida
+// por filetes. 2 por fila en el celular, 4 en pantallas grandes.
+// tono: marca | ok | alerta | peligro | neutro (color de la cifra).
 export function Indicadores({ items }) {
+  const lista = items.filter(Boolean);
+  const impar = lista.length % 2 === 1;
+
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {items.filter(Boolean).map(({ titulo, valor, detalle, tono = "marca", href }) => {
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] lg:grid-cols-4">
+      {lista.map(({ titulo, valor, detalle, tono = "marca", href }, i) => {
+        const ultimo = impar && i === lista.length - 1;
+        const clase = `bg-white px-4 py-3.5 ${ultimo ? "col-span-2 lg:col-span-1" : ""} ${href ? "transition-colors hover:bg-brand-50/60" : ""}`;
         const contenido = (
           <>
-            <p className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <span className={`h-2 w-2 shrink-0 rounded-full ${TONOS[tono] || TONOS.marca}`} aria-hidden="true" />
-              {titulo}
-            </p>
-            <p className={`num mt-2 break-words font-display text-xl font-bold leading-tight sm:text-2xl ${TEXTO_TONO[tono] || "text-slate-900"}`}>
+            <p className="text-xs font-medium text-slate-500">{titulo}</p>
+            <p className={`num mt-1 break-words font-display text-[1.375rem] font-semibold leading-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
               {valor}
             </p>
-            {detalle && <p className="mt-1 text-xs text-slate-400">{detalle}</p>}
+            {detalle && <p className="mt-0.5 text-xs text-slate-400">{detalle}</p>}
           </>
         );
 
-        const clase = "card !p-4";
-
         return href
-          ? <Link key={titulo} href={href} className={`${clase} transition hover:shadow-lift`}>{contenido}</Link>
-          : <article key={titulo} className={clase}>{contenido}</article>;
+          ? <Link key={titulo} href={href} className={clase}>{contenido}</Link>
+          : <div key={titulo} className={clase}>{contenido}</div>;
       })}
     </div>
   );
@@ -84,7 +79,7 @@ export function Filtros({
   activos = 0, limpiar, children
 }) {
   return (
-    <form method="GET" action={accion} className="card !p-3">
+    <form method="GET" action={accion}>
       <div className="flex gap-2">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">{placeholder}</span>
@@ -97,7 +92,7 @@ export function Filtros({
 
       {children && (
         <details className="group mt-2" open={activos > 0}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-1 py-1.5 text-sm font-medium text-slate-600 hover:text-brand-700">
+          <summary className="flex cursor-pointer list-none items-center gap-2 py-1.5 text-sm font-medium text-slate-600 hover:text-brand-800">
             <FiFilter size={14} aria-hidden="true" />
             Filtros{activos > 0 ? ` (${activos})` : ""}
             {activos > 0 && limpiar && (
@@ -133,7 +128,7 @@ export function Seccion({ titulo, extra, children, className = "" }) {
 // Estado vacio con una accion opcional.
 export function Vacio({ titulo, texto, accion }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center">
+    <div className="rounded-xl border border-dashed border-[#d6dce5] px-4 py-10 text-center">
       <p className="font-semibold text-slate-700">{titulo}</p>
       {texto && <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{texto}</p>}
       {accion && (
@@ -150,16 +145,16 @@ export function Vacio({ titulo, texto, accion }) {
 export function Pestanas({ items, activa }) {
   return (
     <nav className="-mx-4 overflow-x-auto px-4" aria-label="Secciones">
-      <div className="inline-flex gap-1 rounded-xl bg-slate-100 p-1">
+      <div className="flex gap-5 border-b border-[#e2e6ec]">
         {items.map(([clave, texto, href]) => (
           <Link
             key={clave}
             href={href}
             aria-current={activa === clave ? "page" : undefined}
-            className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            className={`-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold transition-colors ${
               activa === clave
-                ? "bg-white text-brand-700 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "border-gold-500 text-brand-950"
+                : "border-transparent text-slate-500 hover:text-brand-800"
             }`}
           >
             {texto}

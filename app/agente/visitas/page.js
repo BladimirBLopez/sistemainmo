@@ -1,5 +1,6 @@
 
 import { cookies } from "next/headers";
+import { Encabezado } from "@/components/ui";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
@@ -69,17 +70,12 @@ export default async function AgendaAgente({ searchParams }) {
   }));
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <div className="mx-auto max-w-7xl space-y-5">
-
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Mi agenda comercial
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Tus visitas y compromisos comerciales asignados.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Mi agenda"
+          descripcion="Tus visitas y llamadas programadas."
+        />
 
         <AgendaVisitas
           mes={mes}

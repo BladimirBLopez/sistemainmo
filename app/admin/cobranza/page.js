@@ -1,4 +1,4 @@
-import { dinero, fecha } from "@/lib/formato";
+import { dinero, enlaceWhatsapp, fecha } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,15 +17,10 @@ const conceptos = {
 };
 
 function enlaceWhatsApp(f, vencida) {
-  const d = String(f.telefono || "").replace(/\D/g, "");
-  if (!d) return null;
-  const n = d.startsWith("591") ? d : d.length === 8 ? `591${d}` : d;
-  if (n.length < 10) return null;
-  const texto =
+  return enlaceWhatsapp(f.telefono,
     `Hola ${f.cliente}, te recordamos que el pago (${conceptos[f.concepto] || f.concepto} ${f.numero}) ` +
     `de "${f.titulo}" por ${dinero(f.saldo, f.moneda)} ${vencida ? "venció" : "vence"} el ${fecha(f.vence_en)}. ` +
-    `Cualquier consulta, avísanos.`;
-  return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`;
+    `Cualquier consulta, avísanos.`);
 }
 
 const borde = (f, vencida) =>

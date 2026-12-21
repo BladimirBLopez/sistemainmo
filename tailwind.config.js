@@ -9,18 +9,20 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Azul tinta (texto, menu, botones). La marca dorada
+        // queda solo para la accion principal.
         brand: {
-          50: "#f1f0ff",
-          100: "#e4e2ff",
-          200: "#cdc9ff",
-          300: "#aaa3ff",
-          400: "#8378ff",
-          500: "#6a58ff",
-          600: "#4a3aff",
-          700: "#3d2de0",
-          800: "#3224b5",
-          900: "#241b80",
-          950: "#150f4d"
+          50: "#f1f4f9",
+          100: "#e2e8f1",
+          200: "#c5d1e2",
+          300: "#98abc8",
+          400: "#6580a7",
+          500: "#405d88",
+          600: "#2a4570",
+          700: "#1f375c",
+          800: "#182c4a",
+          900: "#12223a",
+          950: "#0c1728"
         },
         gold: {
           50: "#fbf8ee",
@@ -35,11 +37,18 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", ...defaultTheme.fontFamily.sans],
-        display: ["var(--font-display)", ...defaultTheme.fontFamily.sans]
+        display: ["var(--font-sans)", ...defaultTheme.fontFamily.sans]
+      },
+      // Hojas con filete fino: esquinas contenidas y sombras
+      // casi nulas (la jerarquia la dan las lineas, no la sombra).
+      borderRadius: {
+        xl: "0.625rem",
+        "2xl": "0.75rem",
+        "3xl": "0.875rem"
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(15,23,42,.03), 0 2px 12px rgba(15,23,42,.04)",
-        lift: "0 12px 32px rgba(15,23,42,.10)"
+        soft: "0 1px 0 rgba(18,34,58,.04)",
+        lift: "0 6px 20px rgba(18,34,58,.08)"
       },
       keyframes: {
         entrada: {

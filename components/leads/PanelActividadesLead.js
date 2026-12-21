@@ -29,9 +29,9 @@ const ICONOS = {
   nota: [StickyNote, "bg-slate-100 text-slate-600"],
   llamada: [Phone, "bg-sky-100 text-sky-700"],
   whatsapp: [MessageCircle, "bg-emerald-100 text-emerald-700"],
-  correo: [Mail, "bg-indigo-100 text-indigo-700"],
+  correo: [Mail, "bg-brand-100 text-brand-700"],
   reunion: [Users, "bg-amber-100 text-amber-700"],
-  visita: [MapPin, "bg-violet-100 text-violet-700"],
+  visita: [MapPin, "bg-gold-100 text-gold-700"],
   tarea: [ClipboardCheck, "bg-orange-100 text-orange-700"],
   cambio_estado: [RefreshCw, "bg-slate-100 text-slate-500"],
   otro: [MoreHorizontal, "bg-slate-100 text-slate-600"]

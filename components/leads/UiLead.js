@@ -1,8 +1,8 @@
 const ESTADOS = {
   nuevo: ["Nuevo", "bg-blue-50 text-blue-700 ring-blue-200"],
   contactado: ["Contactado", "bg-sky-50 text-sky-700 ring-sky-200"],
-  calificado: ["Calificado", "bg-indigo-50 text-indigo-700 ring-indigo-200"],
-  visita_programada: ["Visita programada", "bg-violet-50 text-violet-700 ring-violet-200"],
+  calificado: ["Calificado", "bg-brand-50 text-brand-700 ring-brand-200"],
+  visita_programada: ["Visita programada", "bg-gold-50 text-gold-700 ring-gold-200"],
   negociacion: ["En negociación", "bg-amber-50 text-amber-700 ring-amber-200"],
   ganado: ["Ganado", "bg-emerald-50 text-emerald-700 ring-emerald-200"],
   perdido: ["Perdido", "bg-red-50 text-red-700 ring-red-200"],
@@ -90,12 +90,8 @@ export function AlertaSeguimiento({ fecha }) {
   );
 }
 
-export function linkWhatsapp(tel, texto) {
-  let d = String(tel || "").replace(/\D/g, "");
-  if (d.length === 8) d = "591" + d;
-  if (d.length < 11) return null;
-  return `https://wa.me/${d}` + (texto ? `?text=${encodeURIComponent(texto)}` : "");
-}
+// Mismo enlace de WhatsApp de todo el sistema.
+export { enlaceWhatsapp as linkWhatsapp } from "@/lib/formato";
 
 export function franjaLead(estado, prioridad) {
   if (prioridad === "urgente") return "border-l-red-500";
@@ -103,8 +99,8 @@ export function franjaLead(estado, prioridad) {
   const m = {
     nuevo: "border-l-blue-400",
     contactado: "border-l-sky-400",
-    calificado: "border-l-indigo-400",
-    visita_programada: "border-l-violet-500",
+    calificado: "border-l-brand-400",
+    visita_programada: "border-l-gold-500",
     negociacion: "border-l-amber-400",
     ganado: "border-l-emerald-500",
     perdido: "border-l-red-300",

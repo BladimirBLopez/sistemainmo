@@ -1,6 +1,6 @@
 import { simboloMoneda } from "@/lib/formato";
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-const COLORES = ["#4a3aff", "#f59e0b", "#10b981", "#f87171", "#60a5fa", "#a78bfa"];
+const COLORES = ["#1f375c", "#c8923a", "#4f7a6b", "#a3574a", "#7d8fa9", "#b9a27a"];
 
 function ultimosMeses() {
   const ahora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/La_Paz" }));

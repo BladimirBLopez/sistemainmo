@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiSearch, FiUser
+  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiUser
 } from "react-icons/fi";
 import MenuAdmin from "./MenuAdmin";
 import MenuAdminCompacto from "./MenuAdminCompacto";
@@ -29,7 +29,7 @@ export default function PanelShell({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen min-h-dvh bg-[#f1f4f9] lg:flex">
+    <div className="min-h-screen min-h-dvh bg-[#f4f6f8] lg:flex">
       {abierto && (
         <button
           aria-label="Cerrar menú"
@@ -46,7 +46,7 @@ export default function PanelShell({ children }) {
       >
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-500 text-white shadow-soft">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-500 text-brand-950 shadow-soft">
               <FiHome size={20} />
             </span>
             <div className="leading-tight">
@@ -72,7 +72,7 @@ export default function PanelShell({ children }) {
 
       <aside className="sticky top-0 hidden h-screen w-20 shrink-0 flex-col items-center gap-6 overflow-y-auto border-r border-slate-200/60 bg-white py-5 lg:flex">
         <Link href="/admin" title="Inicio" aria-label="Inicio"
-          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-500 text-white shadow-soft">
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-500 text-brand-950 shadow-soft">
           <FiHome size={22} />
         </Link>
         <MenuAdminCompacto />
@@ -86,20 +86,16 @@ export default function PanelShell({ children }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-brand-950 px-4 py-3.5 md:px-6 lg:bg-[#f1f4f9]/90 lg:px-8 lg:py-5 lg:backdrop-blur">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-brand-950 px-4 py-3.5 md:px-6 lg:bg-[#f4f6f8]/90 lg:px-8 lg:py-5 lg:backdrop-blur">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-white shadow-soft">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-brand-950 shadow-soft">
               <FiHome size={16} />
             </span>
             <span className="font-display text-base font-bold text-white">BOLIVIA MARKET</span>
           </div>
 
           <div className="hidden items-center gap-5 lg:flex">
-            <div className="flex h-11 w-72 items-center gap-2 rounded-2xl bg-white px-4 text-sm text-slate-400 shadow-soft">
-              <FiSearch size={18} />
-              <span>Buscar (pronto)</span>
-            </div>
-            <p suppressHydrationWarning className="text-sm font-semibold text-brand-600 first-letter:uppercase">
+            <p suppressHydrationWarning className="text-sm font-medium text-slate-500 first-letter:uppercase">
               {new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "America/La_Paz" })}
             </p>
           </div>
@@ -112,7 +108,7 @@ export default function PanelShell({ children }) {
               <button
                 onClick={() => setNuevo(v => !v)}
                 aria-expanded={nuevo}
-                className="btn-gold btn-sm lg:!bg-slate-900 lg:hover:!bg-slate-700"
+                className="btn-gold btn-sm"
               >
                 <FiPlus size={16} /> Nuevo
               </button>

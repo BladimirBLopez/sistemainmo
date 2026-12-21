@@ -1,11 +1,10 @@
 
-import Link from "next/link";
+import FilaLead from "@/components/leads/FilaLead";
+import { Encabezado, Filtros, Indicadores } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
-import { LuPhone as Phone, LuMessageCircle as MessageCircle } from "react-icons/lu";
-import { EtiquetaEstado, PuntoPrioridad, AlertaSeguimiento, linkWhatsapp, franjaLead } from "@/components/leads/UiLead";
 
 export const dynamic = "force-dynamic";
 
@@ -65,108 +64,46 @@ export default async function MisLeads({ searchParams }) {
   ]);
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-<h1 className="mt-2 text-2xl font-bold text-slate-900">Mis Leads</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Gestiona tus oportunidades comerciales asignadas.
-            </p>
-          </div>
-          <Link href="/agente/leads/nuevo"
-            className="rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white">
-            + Nuevo prospecto
-          </Link>
-        </header>
+    <main className="p-4 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <Encabezado
+          titulo="Mis interesados"
+          descripcion="Las personas que te tocaron y su seguimiento."
+          accion={{ href: "/agente/leads/nuevo", texto: "Nuevo" }}
+        />
 
-        <section className="grid gap-4 sm:grid-cols-3">
-          {[
-            ["Mis prospectos", resumen[0].total],
-            ["Nuevos", resumen[0].nuevos],
-            ["En negociación", resumen[0].negociacion]
-          ].map(([t, n]) => (
-            <article key={t} className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">{t}</p>
-              <p className="mt-2 text-3xl font-bold text-slate-900">{n}</p>
-            </article>
-          ))}
-        </section>
+        <Indicadores items={[
+          { titulo: "Asignados", valor: resumen[0].total },
+          { titulo: "Nuevos", valor: resumen[0].nuevos, detalle: "Sin contactar", tono: "ok" },
+          { titulo: "En negociación", valor: resumen[0].negociacion, tono: "alerta" }
+        ]} />
 
-        <form method="GET" className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-4">
-          <input name="q" defaultValue={q}
-            placeholder="Nombre, teléfono o ciudad"
-            className="input sm:col-span-2" />
-
-          <select name="estado" defaultValue={estado} className="input">
+        <Filtros
+          busqueda={q}
+          placeholder="Nombre, teléfono o ciudad"
+          activos={[estado, prioridad].filter(Boolean).length}
+          limpiar="/agente/leads"
+        >
+          <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
             <option value="">Todos los estados</option>
             {Object.entries(estados).map(([v, t]) => (
               <option key={v} value={v}>{t}</option>
             ))}
           </select>
 
-          <select name="prioridad" defaultValue={prioridad} className="input">
+          <select name="prioridad" defaultValue={prioridad} className="input" aria-label="Prioridad">
             <option value="">Todas las prioridades</option>
-            {prioridades.map(v => <option key={v} value={v}>{v}</option>)}
+            {prioridades.map(v => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
           </select>
+        </Filtros>
 
-          <button type="submit" className="btn-primary">
-            Buscar
-          </button>
-          <Link href="/agente/leads"
-            className="btn-ghost">
-            Limpiar
-          </Link>
-        </form>
-
-        <section className="space-y-3">
-          <div className="pb-4 font-bold text-slate-900">
-            {leads.length} prospectos encontrados
-          </div>
+        <section className="card divide-y divide-[#eef1f5] !py-1">
+          <p className="py-3 text-sm text-slate-500">
+            {leads.length} {leads.length === 1 ? "resultado" : "resultados"}
+          </p>
 
           {leads.map(l => (
-            <article key={String(l.id)} className={`relative rounded-2xl border border-l-4 border-slate-200 ${franjaLead(l.estado, l.prioridad)} bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift`}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <Link href={`/agente/leads/${l.id}`} className="text-base font-bold text-brand-700 after:absolute after:inset-0 hover:underline">
-                    {l.nombre_contacto}
-                  </Link>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <Phone size={14} /> {l.telefono}
-                    </span>
-                    {l.email ? <span>{l.email}</span> : null}
-                  </p>
-                  <p className="mt-2 text-sm text-slate-600">
-                    {[l.tipo_operacion, l.tipo_inmueble, l.ciudad, l.zona]
-                      .filter(Boolean).join(" · ") || "Sin preferencias registradas"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <EtiquetaEstado estado={l.estado} />
-                  <PuntoPrioridad prioridad={l.prioridad} />
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <AlertaSeguimiento
-                  fecha={["ganado", "perdido", "pausado"].includes(l.estado) ? null : l.proximo_seguimiento_en}
-                />
-                {linkWhatsapp(l.telefono) ? (
-                  <a href={linkWhatsapp(l.telefono)} target="_blank" rel="noopener noreferrer"
-                    className="relative z-10 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
-                    <MessageCircle size={14} /> WhatsApp
-                  </a>
-                ) : null}
-              </div>
-
-              <p className="mt-3 text-xs text-slate-400">
-                Origen: {l.origen} · Actividades: {l.actividades}
-                {l.presupuesto_min != null || l.presupuesto_max != null
-                  ? ` · Presupuesto: ${l.presupuesto_min ?? "—"} - ${l.presupuesto_max ?? "—"} ${l.moneda}`
-                  : ""}
-              </p>
-            </article>
+            <FilaLead key={String(l.id)} l={l} base="/agente/leads" mostrarAsesor={false} />
           ))}
 
           {leads.length === 0 && (

@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { Volver } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -33,14 +33,9 @@ export default async function EditarClienteAgente({ params }) {
   if (!cliente) notFound();
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <div className="mx-auto max-w-4xl space-y-4">
-        <Link
-          href={`/agente/clientes/${id}`}
-          className="inline-block text-sm font-semibold text-brand-600"
-        >
-          ← Volver a la ficha del cliente
-        </Link>
+        <Volver href={`/agente/clientes/${id}`} texto="Volver a la ficha" />
         <FormularioCliente cliente={cliente} modo="agente" />
       </div>
     </main>

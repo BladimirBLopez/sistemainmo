@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { Encabezado, Filtros } from "@/components/ui";
 import TarjetaInteractiva from "@/components/admin/TarjetaInteractiva";
 import TarjetaPropiedad from "@/components/TarjetaPropiedad";
 import { cookies } from "next/headers";
@@ -58,37 +58,14 @@ export default async function MisPropiedades({ searchParams }) {
   `;
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-<h1 className="mt-2 text-2xl font-bold text-slate-900">
-              Mis propiedades
-            </h1>
-            <p className="text-sm text-slate-500">
-              Inmuebles asignados exclusivamente a tu usuario.
-            </p>
-          </div>
-        </header>
+    <main className="p-4 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <Encabezado
+          titulo="Mis inmuebles"
+          descripcion="Los inmuebles que tienes asignados para vender o alquilar."
+        />
 
-        <form className="flex flex-wrap gap-3">
-          <input
-            name="q"
-            defaultValue={q}
-            maxLength={100}
-            placeholder="Buscar por título, ciudad o zona"
-            className="input min-w-0 flex-1"
-          />
-          <button type="submit" className="btn-primary">
-            Buscar
-          </button>
-          <Link
-            href="/agente/propiedades"
-            className="btn-ghost"
-          >
-            Limpiar
-          </Link>
-        </form>
+        <Filtros busqueda={q} placeholder="Título, ciudad o zona" />
 
         <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {propiedades.map(p => (

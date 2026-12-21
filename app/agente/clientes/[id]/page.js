@@ -1,4 +1,5 @@
 
+import { Volver } from "@/components/ui";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -50,12 +51,10 @@ export default async function FichaClienteAgente({ params }) {
   );
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/agente/clientes" className="text-sm font-semibold text-brand-600">
-            ← Mis clientes
-          </Link>
+          <Volver href="/agente/clientes" texto="Mis clientes" />
           <Link
             href={`/agente/clientes/${id}/editar`}
             className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white"
@@ -65,7 +64,7 @@ export default async function FichaClienteAgente({ params }) {
         </div>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="page-title">
             {c.nombre_completo}
           </h1>
 

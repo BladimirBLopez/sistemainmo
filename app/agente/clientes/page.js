@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Encabezado, Filtros } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -53,68 +54,49 @@ export default async function MisClientes({ searchParams }) {
   `;
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header>
-<h1 className="mt-2 text-2xl font-bold text-slate-900">
-            Mis clientes
-          </h1>
-          <p className="text-sm text-slate-500">
-            Consulta y edita únicamente los clientes asignados.
-          </p>
-        </header>
+    <main className="p-4 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <Encabezado
+          titulo="Mis clientes"
+          descripcion="Los clientes que tienes asignados."
+        />
 
-        <form className="grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-3">
-          <input
-            name="q"
-            defaultValue={q}
-            maxLength={100}
-            placeholder="Nombre, teléfono o correo"
-            className="input sm:col-span-2"
-          />
-          <select
-            name="rol"
-            defaultValue={rol}
-            className="input"
-          >
+        <Filtros
+          busqueda={q}
+          placeholder="Nombre, teléfono o correo"
+          activos={rol ? 1 : 0}
+          limpiar="/agente/clientes"
+        >
+          <select name="rol" defaultValue={rol} className="input" aria-label="Perfil">
             <option value="">Todos los perfiles</option>
             {roles.map(r => (
               <option key={r} value={r}>{etiquetas[r]}</option>
             ))}
           </select>
-          <button type="submit" className="btn-primary">
-            Buscar clientes
-          </button>
-          <Link
-            href="/agente/clientes"
-            className="btn-ghost"
-          >
-            Limpiar
-          </Link>
-        </form>
+        </Filtros>
 
-        <section className="divide-y rounded-2xl bg-white p-4 shadow-sm">
-          <div className="p-3 font-bold">
-            {clientes.length} clientes encontrados
-          </div>
+        <section className="card divide-y divide-[#eef1f5] !py-1">
+          <p className="py-3 text-sm text-slate-500">
+            {clientes.length} {clientes.length === 1 ? "cliente" : "clientes"}
+          </p>
 
           {clientes.map(c => (
             <Link
               key={String(c.id)}
               href={`/agente/clientes/${c.id}`}
-              className="block rounded-xl p-4 hover:bg-slate-50"
+              className="block py-3.5 hover:bg-brand-50/40"
             >
-              <p className="font-bold text-slate-900">{c.nombre_completo}</p>
+              <p className="font-display text-base font-semibold text-brand-950">{c.nombre_completo}</p>
               <p className="mt-1 text-sm text-slate-500">
                 {c.telefono}{c.email ? ` · ${c.email}` : ""}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {c.roles.map(r => (
-                  <span key={r} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                  <span key={r} className="badge-brand">
                     {etiquetas[r] || r}
                   </span>
                 ))}
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs">
+                <span className={`${c.estado === "activo" ? "badge-ok" : "badge-neutral"} capitalize`}>
                   {c.estado}
                 </span>
               </div>

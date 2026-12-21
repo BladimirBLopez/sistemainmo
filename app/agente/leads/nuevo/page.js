@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { Volver } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
@@ -14,13 +14,11 @@ export default async function NuevoLeadAgente() {
   if (!agente) redirect("/acceso");
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <div className="mx-auto max-w-4xl space-y-5">
-        <Link href="/agente/leads" className="text-sm font-semibold text-brand-600">
-          ← Mis Leads
-        </Link>
+        <Volver href="/agente/leads" texto="Mis interesados" />
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Captar prospecto</h1>
+          <h1 className="page-title">Captar prospecto</h1>
           <p className="mt-2 text-sm text-slate-500">
             Registra una nueva oportunidad comercial en tu cartera.
           </p>

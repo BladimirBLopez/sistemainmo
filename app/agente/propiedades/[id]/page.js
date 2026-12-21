@@ -1,4 +1,5 @@
 
+import { Volver } from "@/components/ui";
 import { dinero } from "@/lib/formato";
 import Link from "next/link";
 import Image from "next/image";
@@ -44,12 +45,10 @@ export default async function FichaPropiedadAgente({ params }) {
   `;
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/agente/propiedades" className="text-sm font-semibold text-brand-600">
-            ← Mis propiedades
-          </Link>
+          <Volver href="/agente/propiedades" texto="Mis inmuebles" />
           <Link
             href={`/agente/propiedades/${id}/editar`}
             className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white"
@@ -59,7 +58,7 @@ export default async function FichaPropiedadAgente({ params }) {
         </div>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">{p.titulo}</h1>
+          <h1 className="page-title">{p.titulo}</h1>
           <p className="mt-2 text-sm text-slate-500">
             {p.tipo} · {p.estado_publicacion}
           </p>

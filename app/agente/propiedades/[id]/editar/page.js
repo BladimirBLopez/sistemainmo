@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { Volver } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -83,14 +83,9 @@ export default async function EditarPropiedadAgente({ params }) {
   };
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 p-4 md:p-8">
+    <main className="p-4 md:p-8">
       <div className="mx-auto max-w-5xl">
-        <Link
-          href={`/agente/propiedades/${id}`}
-          className="mb-4 inline-block text-sm font-semibold text-brand-600"
-        >
-          ← Volver a la ficha
-        </Link>
+        <Volver href={`/agente/propiedades/${id}`} texto="Volver a la ficha" />
         <FormularioPropiedad propiedad={inicial} modo="agente" />
 
         <section className="mt-4 rounded-2xl bg-white p-5 shadow-sm">
