@@ -90,9 +90,6 @@
   .badge-ok::before, .badge-warn::before, .badge-bad::before {
     content: ""; width: 0.375rem; height: 0.375rem; border-radius: 9999px; background: currentColor;
   }
-  .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300;
-  }
   .chip-activo { @apply chip border-brand-600 bg-brand-600 text-white hover:border-brand-700; }
 
   /* ── Tipografía ── */
@@ -237,7 +234,7 @@
 
   /* ── Chip / Tag ── */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600;
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-slate-300;
   }
   .chip-brand { @apply border-brand-200 bg-brand-50 text-brand-700; }
   .chip-ok { @apply border-emerald-200 bg-emerald-50 text-emerald-700; }

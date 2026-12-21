@@ -2,6 +2,7 @@ import {
   resolverPerfilComercial
 } from "@/lib/autorizacion-usuario";
 import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
+import { listarPropiedadesPropietario } from "@/lib/captacion";
 
 import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
@@ -56,7 +57,9 @@ export async function GET() {
   ]);
 
   const [cliente] = await sql`SELECT nombre_completo, email, telefono FROM public.clientes WHERE id = ${clienteId}::bigint`;
+  const propiedades = await listarPropiedadesPropietario(clienteId);
+
   return R.json({
-    cliente, ventas, pagos, cuotas
+    cliente, ventas, pagos, cuotas, propiedades
   }, { headers });
 }

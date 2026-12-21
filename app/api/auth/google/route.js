@@ -40,7 +40,8 @@ function volver(codigo) {
   return respuesta;
 }
 
-// Inicia "Continuar con Google" desde /acceso.
+// Inicia "Continuar con Google" desde /acceso o desde
+// /publicar (?destino=publicar).
 export async function GET(request) {
   try {
     if (!origenGoogleValido(request)) {
@@ -56,7 +57,12 @@ export async function GET(request) {
       return volver("intentos");
     }
 
-    const flujo = prepararGoogleOAuth(request, "usuario");
+    const destino = new URL(request.url).searchParams.get("destino");
+
+    const flujo = prepararGoogleOAuth(
+      request,
+      destino === "publicar" ? "publicar" : "usuario"
+    );
 
     const respuesta = NextResponse.redirect(
       flujo.destino

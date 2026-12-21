@@ -87,6 +87,7 @@ export default async function Home({ searchParams }) {
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm">
             <Link href="/" className="transition hover:text-white">Propiedades</Link>
+            <Link href="/publicar" className="transition hover:text-white">Publicar mi propiedad</Link>
             <Link href="/acceso" className="transition hover:text-white">Mi acceso</Link>
           </div>
           <p className="text-xs text-slate-500">© {new Date().getFullYear()} Bolivia Market. Todos los derechos reservados.</p>

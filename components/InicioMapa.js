@@ -15,8 +15,6 @@ const MapaPublico = dynamic(() => import("./MapaPublico"), {
   loading: () => <p className="p-6 text-sm text-slate-500">Cargando mapa...</p>
 });
 
-const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "59169356292";
-const MENSAJE_CONTACTO = "Hola, quiero información sobre sus propiedades.";
 const BARRA = 64;
 
 const FICHAS = [
@@ -407,14 +405,12 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             </span>
           </Link>
 
-          <a
-            href={"https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE_CONTACTO)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/publicar"
             className="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
           >
-            Contactar<span className="hidden sm:inline"> por WhatsApp</span>
-          </a>
+            Publicar<span className="hidden sm:inline"> mi propiedad</span>
+          </Link>
 
           <Link
             href="/acceso"

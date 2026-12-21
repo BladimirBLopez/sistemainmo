@@ -38,6 +38,7 @@ function finalizar(respuesta) {
 
 const RETORNO_ERROR = {
   usuario: "/acceso?error=",
+  publicar: "/publicar?error=",
   vincular: "/acceso?seleccionar=1&vinculacion=error&error=",
   invitacion: "/invitacion?error="
 };
@@ -53,9 +54,9 @@ function volver(codigo, modo = "usuario") {
   );
 }
 
-function entrar(token) {
+function entrar(token, ruta = "/acceso") {
   const respuesta = NextResponse.redirect(
-    new URL("/acceso", GOOGLE_OAUTH_ORIGEN)
+    new URL(ruta, GOOGLE_OAUTH_ORIGEN)
   );
 
   respuesta.cookies.set(
@@ -198,7 +199,7 @@ export async function GET(request) {
       ));
     }
 
-    if (modo !== "usuario") {
+    if (modo !== "usuario" && modo !== "publicar") {
       return volver("sinacceso");
     }
 
@@ -212,14 +213,14 @@ export async function GET(request) {
     if (
       !["autorizada", "registrada"].includes(acceso.estado)
     ) {
-      return volver("sinacceso");
+      return volver("sinacceso", modo);
     }
 
     return entrar(await crearSesionUsuario(
       acceso.usuarioId,
       acceso.sessionVersion,
       await hashSesionAnterior(request.cookies)
-    ));
+    ), modo === "publicar" ? "/publicar" : "/acceso");
   } catch {
     return volver("google", modo);
   }

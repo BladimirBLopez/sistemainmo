@@ -1,9 +1,11 @@
 "use client";
 import BotonSalir from "@/components/BotonSalir";
 import { dinero } from "@/lib/formato";
+import { estadoParaPropietario } from "@/lib/captacion-opciones";
+import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { FiHome, FiCreditCard, FiCalendar, FiCheck, FiClock, FiAlertCircle } from "react-icons/fi";
+import { FiHome, FiCreditCard, FiCalendar, FiCheck, FiClock, FiAlertCircle, FiPlus, FiImage } from "react-icons/fi";
 
 const estadoBadge = (e) => {
   if (e === "pagado" || e === "verificado") return "badge-ok";
@@ -66,6 +68,7 @@ export default function ClientePortal() {
   const ventas = data.ventas || [];
   const pagos = data.pagos || [];
   const cuotas = data.cuotas || [];
+  const propias = data.propiedades || [];
 
   const totalPagado = pagos.filter(p => p.estado === "verificado").reduce((s, p) => s + Number(p.monto||0), 0);
   const totalPendiente = cuotas.filter(c => c.estado === "pendiente" || c.estado === "vencido").reduce((s, c) => s + Number(c.monto||0), 0);
@@ -93,10 +96,68 @@ export default function ClientePortal() {
 
 
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-6">
+        {/* Propiedades que el cliente nos dio para vender o alquilar */}
+        {(propias.length > 0 || ventas.length === 0) && (
+          <section className="space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-bold text-slate-900">Mis propiedades</h2>
+                <p className="text-xs text-slate-500">Las que nos confiaste para vender o alquilar.</p>
+              </div>
+              <Link href="/publicar" className="btn-primary inline-flex items-center gap-1.5 px-3 py-2 text-sm">
+                <FiPlus size={16} /> Publicar
+              </Link>
+            </div>
+
+            {propias.length === 0 ? (
+              <div className="card text-center">
+                <p className="font-semibold text-slate-800">¿Quieres vender o alquilar un inmueble?</p>
+                <p className="mt-1 text-sm text-slate-500">Envíanos los datos: lo revisamos, lo fotografiamos y lo publicamos por ti.</p>
+                <Link href="/publicar" className="btn-primary mt-4 inline-flex">Publicar mi propiedad</Link>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {propias.map(p => {
+                  const [texto, clase] = estadoParaPropietario(p.estado_publicacion, p.estado_comercial);
+                  return (
+                    <article key={p.id} className="card flex gap-4 !p-3">
+                      <div className="flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-slate-400">
+                        {p.foto
+                          ? <img src={p.foto} alt="" className="h-full w-full object-cover" loading="lazy" />
+                          : <FiImage size={22} />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="truncate font-semibold text-slate-900">{p.titulo}</p>
+                          <span className={clase + " shrink-0 text-[10px]"}>{texto}</span>
+                        </div>
+                        <p className="truncate text-xs text-slate-500">{[p.zona, p.ciudad].filter(Boolean).join(", ")}</p>
+                        <p className="mt-1 text-sm font-bold num text-slate-900">{dinero(p.precio, p.moneda)}</p>
+                        {p.estado_publicacion === "pendiente" && (
+                          <p className="mt-1 text-[11px] text-slate-500">Un asesor te contactará para verificarla.</p>
+                        )}
+                        {p.estado_publicacion === "publicada" && (
+                          <Link href={`/propiedad/${p.id}`} className="mt-1 inline-block text-[11px] font-semibold text-brand-700 hover:underline">
+                            Ver publicación →
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Compras: cuotas y pagos */}
+        {ventas.length > 0 && (
+        <section className="space-y-6">
+        <h2 className="font-display text-lg font-bold text-slate-900">Mis compras</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="card border-l-4 border-brand-400">
-            <p className="kpi-label">Propiedades</p>
+            <p className="kpi-label">Compras</p>
             <p className="kpi-valor">{ventas.length}</p>
           </div>
           <div className="card border-l-4 border-emerald-400">
@@ -109,9 +170,7 @@ export default function ClientePortal() {
           </div>
         </div>
 
-        {ventas.length === 0 ? (
-          <div className="vacio">No tienes propiedades registradas.</div>
-        ) : ventas.map(v => (
+        {ventas.map(v => (
           <div key={v.id} className="card">
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -184,6 +243,8 @@ export default function ClientePortal() {
               ))}
             </div>
           )
+        )}
+        </section>
         )}
       </main>
     </div>

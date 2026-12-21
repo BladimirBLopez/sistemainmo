@@ -109,7 +109,12 @@ export default async function Page({ searchParams }) {
       className: "text-sm text-slate-600"
     }, perfiles.length || estadoMfa?.administrador
       ? "Selecciona tu espacio de trabajo."
-      : "Tu cuenta no tiene perfiles comerciales vinculados."),
+      : "Todavía no tienes propiedades ni compras con nosotros."),
+
+    !perfiles.length && !estadoMfa?.administrador && h("a", {
+      href: "/publicar",
+      className: "btn-primary block w-full text-center"
+    }, "Publicar mi propiedad"),
 
     administrador && h("a", {
       href: "/admin",

@@ -8,6 +8,7 @@ import PanelShell from "@/components/admin/PanelShell";
 import TarjetaInteractiva from "@/components/admin/TarjetaInteractiva";
 import TarjetaPropiedad from "@/components/TarjetaPropiedad";
 import { sql } from "@/lib/db";
+import { TIPOS as tipos } from "@/lib/tipos-propiedad";
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +27,8 @@ export default async function PropiedadesPage({ searchParams }) {
       ? parametros[campo].trim()
       : "";
 
-  const tipos = [
-    "Casa", "Departamento", "Terreno",
-    "Local comercial", "Oficina", "Galpon",
-    "Quinta", "Otro"
-  ];
-
   const busqueda = leer("q").slice(0, 100);
+  const porRevisar = leer("revisar") === "1";
   const ficha = leer("ficha");
   const tipoSolicitado = leer("tipo");
   const tipo = tipos.includes(tipoSolicitado) ? tipoSolicitado : "";
@@ -97,6 +93,12 @@ export default async function PropiedadesPage({ searchParams }) {
     busqueda || tipo || operacion || estado || precioMin || precioMax
   );
 
+  const [{ pendientes }] = await sql`
+    SELECT count(*)::int AS pendientes
+    FROM public.propiedades
+    WHERE estado_publicacion = 'pendiente'
+  `;
+
   const patronBusqueda =
     `%${busqueda.replace(/[\\%_]/g, "\\$&")}%`;
 
@@ -130,6 +132,7 @@ export default async function PropiedadesPage({ searchParams }) {
         OR COALESCE(p.ciudad, '') ILIKE ${patronBusqueda}
         OR COALESCE(p.zona, '') ILIKE ${patronBusqueda}
       )
+      AND (NOT ${porRevisar}::boolean OR p.estado_publicacion = 'pendiente')
       AND (${tipo} = '' OR p.tipo = ${tipo})
       AND (${operacion} = '' OR p.tipo_operacion = ${operacion})
       AND (
@@ -177,6 +180,18 @@ export default async function PropiedadesPage({ searchParams }) {
             <FiPlus size={18} /> Nuevo inmueble
           </Link>
         </section>
+
+        {pendientes > 0 && (
+          <Link
+            href={porRevisar ? "/admin/propiedades" : "/admin/propiedades?revisar=1"}
+            className="alert alert-warn flex items-center justify-between gap-3"
+          >
+            <span>
+              <strong>{pendientes}</strong> {pendientes === 1 ? "propiedad enviada por un dueño espera" : "propiedades enviadas por dueños esperan"} revisión.
+            </span>
+            <span className="font-semibold underline">{porRevisar ? "Ver todas" : "Revisar"}</span>
+          </Link>
+        )}
 
         <section className="card">
           <div className="mb-4 flex items-center gap-2">
