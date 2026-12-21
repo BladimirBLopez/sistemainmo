@@ -21,7 +21,7 @@ const metodos = {
 export default async function ReciboPage({ params }) {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   const { id, pagoId } = await params;
   if (!/^[1-9]\d{0,17}$/.test(String(id)) || !/^[1-9]\d{0,17}$/.test(String(pagoId)))

@@ -17,9 +17,6 @@ import {
 } from "@/lib/http-json";
 import { NextResponse } from "next/server";
 import {
-  authUsuarioHabilitado
-} from "@/lib/activacion-usuario";
-import {
   GOOGLE_OAUTH_COOKIE,
   GOOGLE_OAUTH_COOKIE_OPTIONS,
   GOOGLE_OAUTH_ORIGEN,
@@ -32,13 +29,9 @@ import { reservarIntentoUsuario } from "@/lib/login-limite";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function volver(codigo, modo = "agente") {
+function volver(codigo) {
   const respuesta = NextResponse.redirect(
-    new URL(
-      (modo === "usuario" ? "/acceso" : "/agente/login")
-        + "?error=" + codigo,
-      GOOGLE_OAUTH_ORIGEN
-    )
+    new URL("/acceso?error=" + codigo, GOOGLE_OAUTH_ORIGEN)
   );
 
   respuesta.headers.set("Cache-Control", "no-store");
@@ -47,33 +40,11 @@ function volver(codigo, modo = "agente") {
   return respuesta;
 }
 
+// Inicia "Continuar con Google" desde /acceso.
 export async function GET(request) {
-  let modo = "agente";
-
   try {
     if (!origenGoogleValido(request)) {
       return volver("google");
-    }
-
-    const url = new URL(request.url);
-
-    const modos = url.searchParams.getAll("modo");
-
-    if (
-      modos.length > 1 ||
-      (modos.length === 1 &&
-        !["agente", "usuario"].includes(modos[0]))
-    ) {
-      return volver("sinacceso");
-    }
-
-    modo = modos[0] ?? "agente";
-
-    if (
-      modo === "usuario" &&
-      !authUsuarioHabilitado()
-    ) {
-      return volver("sinacceso", modo);
     }
 
     const clave = obtenerClaveIpUsuario(
@@ -82,13 +53,10 @@ export async function GET(request) {
     );
 
     if (!(await reservarIntentoUsuario(clave, 20))) {
-      return volver("intentos", modo);
+      return volver("intentos");
     }
 
-    const flujo = prepararGoogleOAuth(
-      request,
-      modo
-    );
+    const flujo = prepararGoogleOAuth(request, "usuario");
 
     const respuesta = NextResponse.redirect(
       flujo.destino
@@ -106,7 +74,7 @@ export async function GET(request) {
     return respuesta;
 
   } catch {
-    return volver("google", modo);
+    return volver("google");
   }
 }
 
@@ -122,10 +90,6 @@ export async function POST(request) {
     });
 
   try {
-    if (!authUsuarioHabilitado()) {
-      return responder(503);
-    }
-
     if (
       !origenGoogleValido(request) ||
       request.headers.get("origin") !== GOOGLE_OAUTH_ORIGEN

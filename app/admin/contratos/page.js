@@ -26,7 +26,7 @@ const tipos = {
 export default async function ContratosPage() {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   let filas = [];
   let fallo = false;

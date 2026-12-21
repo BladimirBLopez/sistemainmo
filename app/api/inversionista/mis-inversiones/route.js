@@ -1,17 +1,18 @@
 import {
-  destinoAccesoComercial
+  resolverPerfilComercial
 } from "@/lib/autorizacion-usuario";
+import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
 
 import { cookies } from "next/headers";
-import { autenticarPortalDesdeCookies } from "@/lib/auth-portal";
 import { sql } from "@/lib/db";
 import { NextResponse as R } from "next/server";
 
 export async function GET() {
   const almacen = await cookies();
 
-  const sesion = await autenticarPortalDesdeCookies(
-    "inversionista", almacen
+  const sesion = await resolverPerfilComercial(
+    almacen.get(USUARIO_COOKIE_NAME)?.value,
+    "inversionista"
   );
 
   const headers = { "Cache-Control": "no-store" };
@@ -19,7 +20,7 @@ export async function GET() {
   if (!sesion) {
     return R.json({
       error: "No autorizado",
-      destino: destinoAccesoComercial(almacen, "inversionista")
+      destino: "/acceso"
     }, { status: 401, headers });
   }
 
@@ -53,7 +54,6 @@ export async function GET() {
   ]);
 
   return R.json({
-    inversiones, movimientos,
-    accesoCentral: sesion.central === true
+    inversiones, movimientos
   }, { headers });
 }

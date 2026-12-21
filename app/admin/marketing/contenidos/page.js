@@ -39,7 +39,7 @@ export default async function ContenidosPage({ searchParams }) {
   const store = await cookies();
 
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const parametros = searchParams ? await searchParams : {};

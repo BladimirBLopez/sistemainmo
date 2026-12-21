@@ -1,6 +1,3 @@
-import {
-  destinoAccesoComercial
-} from "@/lib/autorizacion-usuario";
 
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -16,7 +13,7 @@ export default async function FichaLeadAgente({ params }) {
 
   const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
+  if (!agente) redirect("/acceso");
 
   const { id } = await params;
 

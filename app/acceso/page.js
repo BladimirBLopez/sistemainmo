@@ -18,9 +18,7 @@ import { createElement as h } from "react";
 import AccesoUsuario from "@/components/AccesoUsuario";
 
 import {
-  authUsuarioHabilitado,
-  registroUsuarioHabilitado,
-  adminCentralHabilitado
+  registroUsuarioHabilitado
 } from "@/lib/activacion-usuario";
 
 export const dynamic = "force-dynamic";
@@ -32,12 +30,6 @@ export const metadata = {
 };
 
 export default async function Page({ searchParams }) {
-  if (!authUsuarioHabilitado()) {
-    return h("main", {
-      className: "card mx-auto mt-12 max-w-md"
-    }, "El acceso central todavía no está disponible.");
-  }
-
   const parametros = await searchParams;
   const almacen = await cookies();
   const token = almacen.get(USUARIO_COOKIE_NAME)?.value;
@@ -84,22 +76,22 @@ export default async function Page({ searchParams }) {
   try {
     estadoMfa = await obtenerEstadoMfaUsuario(token);
 
-    if (
-      adminCentralHabilitado() &&
-      estadoMfa?.administrador
-    ) {
+    if (estadoMfa?.administrador) {
       administrador = await obtenerAdministradorCentral(token);
     }
   } catch (error) {
     console.error("Estado MFA:", error?.code);
   }
 
-  if (
-    perfiles.length === 1 &&
-    !seleccionar &&
-    !estadoMfa?.administrador
-  ) {
-    redirect(espacios[perfiles[0].rol].href);
+  // Un solo espacio: se entra directo, sin pasos extra.
+  if (!seleccionar) {
+    if (administrador && perfiles.length === 0) {
+      redirect("/admin");
+    }
+
+    if (perfiles.length === 1 && !estadoMfa?.administrador) {
+      redirect(espacios[perfiles[0].rol].href);
+    }
   }
 
   const vinculacion = await consultarVinculacionGoogle(

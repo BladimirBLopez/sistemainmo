@@ -143,7 +143,7 @@ export default async function FinanzasPage({ searchParams }) {
   const cookieStore = await cookies();
 
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   const params = await searchParams;
 

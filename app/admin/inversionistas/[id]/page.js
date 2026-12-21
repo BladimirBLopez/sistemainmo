@@ -16,7 +16,7 @@ const colores = { vigente: "badge-ok", liquidada: "badge-brand", anulada: "badge
 
 export default async function InversionistaPage({ params }) {
   const store = await cookies();
-  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/admin/login");
+  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
   const { id } = await params;
   if (!/^[1-9]\d{0,17}$/.test(String(id))) notFound();

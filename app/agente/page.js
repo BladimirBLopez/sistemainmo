@@ -1,6 +1,3 @@
-import {
-  destinoAccesoComercial
-} from "@/lib/autorizacion-usuario";
 
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -19,7 +16,7 @@ export default async function PanelAgentePage() {
 
   const sesion = await obtenerAgenteDeCookies(store);
 
-  if (!sesion) redirect(destinoAccesoComercial(store, "agente"));
+  if (!sesion) redirect("/acceso");
 
   const [agente] = await sql`
     SELECT nombre_completo, email
@@ -28,7 +25,7 @@ export default async function PanelAgentePage() {
     LIMIT 1
   `;
 
-  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
+  if (!agente) redirect("/acceso");
 
   const [resumen] = await sql`
     SELECT

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function VenderPage() {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
   let reservas = [];

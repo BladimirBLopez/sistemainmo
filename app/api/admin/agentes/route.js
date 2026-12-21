@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { generarHashPassword } from "@/lib/password";
 import { sqlAuth as sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
@@ -52,17 +51,6 @@ export async function POST(request) {
     : datos.telefono === null || datos.telefono === undefined
       ? null : false;
 
-  const password = datos.password;
-
-  if (datos.acceso === "google") {
-    return NextResponse.json(
-      {
-        error: "El registro exclusivo con Google no esta disponible. Debe establecer una contrasena."
-      },
-      { status: 400 }
-    );
-  }
-
   if (nombre.length < 2 || nombre.length > 150) {
     return NextResponse.json({ error: "Nombre inválido" }, { status: 400 });
   }
@@ -84,28 +72,17 @@ export async function POST(request) {
     return NextResponse.json({ error: "Teléfono inválido" }, { status: 400 });
   }
 
-  if ((typeof password !== "string" || password.length < 12 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72)) {
-    return NextResponse.json(
-      { error: "La contraseña debe tener al menos 12 caracteres y no superar 72 bytes UTF-8" },
-      { status: 400 }
-    );
-  }
-
   try {
-    const passwordHash = await generarHashPassword(password);
-
     const [agente] = await sql`
       INSERT INTO public.agentes (
         nombre_completo,
         email,
-        password_hash,
         telefono,
         estado
       )
       VALUES (
         ${nombre},
         ${email},
-        ${passwordHash},
         ${telefono},
         'activo'
       )

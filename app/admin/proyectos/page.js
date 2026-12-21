@@ -23,7 +23,7 @@ const colores = {
 
 export default async function ProyectosPage() {
   const store = await cookies();
-  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/admin/login");
+  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
   const proyectos = await sql`
     SELECT p.id, p.nombre, p.tipo, p.estado, p.avance_porcentaje,

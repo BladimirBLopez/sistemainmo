@@ -1,6 +1,3 @@
-import {
-  destinoAccesoComercial
-} from "@/lib/autorizacion-usuario";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -17,7 +14,7 @@ export default async function FichaPropiedadAgente({ params }) {
   const store = await cookies();
   const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
+  if (!agente) redirect("/acceso");
 
   const { id } = await params;
   if (!/^[1-9]\d{0,18}$/.test(id)) notFound();

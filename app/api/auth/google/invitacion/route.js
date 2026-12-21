@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { authUsuarioHabilitado } from "@/lib/activacion-usuario";
 import { leerJsonLimitado } from "@/lib/http-json";
 import { obtenerClaveIpUsuario } from "@/lib/login-ip";
 import { reservarIntentoUsuario } from "@/lib/login-limite";
@@ -30,10 +29,6 @@ export async function POST(request) {
     });
 
   try {
-    if (!authUsuarioHabilitado()) {
-      return responder(503, { error: "Acceso no disponible" });
-    }
-
     if (
       !origenGoogleValido(request) ||
       request.headers.get("origin") !== GOOGLE_OAUTH_ORIGEN

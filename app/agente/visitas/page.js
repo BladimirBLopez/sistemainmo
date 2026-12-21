@@ -1,6 +1,3 @@
-import {
-  destinoAccesoComercial
-} from "@/lib/autorizacion-usuario";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -25,7 +22,7 @@ export default async function AgendaAgente({ searchParams }) {
 
   const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
+  if (!agente) redirect("/acceso");
 
   const p = searchParams ? await searchParams : {};
 

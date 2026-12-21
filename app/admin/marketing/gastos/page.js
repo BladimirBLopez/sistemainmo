@@ -50,7 +50,7 @@ export default async function GastosMarketingPage({ searchParams }) {
   const store = await cookies();
 
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const parametros = searchParams ? await searchParams : {};

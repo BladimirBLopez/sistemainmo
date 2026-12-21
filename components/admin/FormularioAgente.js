@@ -28,8 +28,7 @@ export default function FormularioAgente({ agente = null }) {
         nombre_completo: formulario.get("nombre_completo"),
         email: formulario.get("email"),
         telefono: formulario.get("telefono"),
-        estado: formulario.get("estado") || "activo",
-        password: formulario.get("password") || ""
+        estado: formulario.get("estado") || "activo"
       };
 
       const respuesta = await fetch(
@@ -113,24 +112,10 @@ export default function FormularioAgente({ agente = null }) {
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <label className="label">
-              {agente ? "Nueva contraseña (opcional)" : "Contraseña *"}
-            </label>
-            <input
-              name="password"
-              type="password"
-              required={!agente}
-              minLength={12}
-              maxLength={128}
-              autoComplete="new-password"
-              className={clases}
-              placeholder={agente ? "Dejar vacío para conservar la actual" : "Mínimo 12 caracteres"}
-            />
-            <p className="mt-2 text-xs text-slate-500">
-              La contraseña se almacena mediante un hash seguro. No se muestra posteriormente.
-            </p>
-          </div>
+          <p className="sm:col-span-2 text-xs text-slate-500">
+            El agente entra con su cuenta de Google. Después de guardar,
+            invítalo desde Equipo → Accesos (usa su Gmail como correo).
+          </p>
 
           {agente && (
             <div>

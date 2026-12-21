@@ -142,7 +142,7 @@ function Lista({ titulo, lista, vencida }) {
 export default async function CobranzaPage() {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   let filas = [];
   let fallo = false;

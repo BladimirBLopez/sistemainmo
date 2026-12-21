@@ -45,7 +45,7 @@ export default async function MarketingPage() {
   const store = await cookies();
 
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const [

@@ -38,12 +38,6 @@ const OPERACIONES = [
   ["anticretico", "Anticrético"]
 ];
 
-const ACCESOS = [
-  ["/cliente/login", "Cliente"],
-  ["/inversionista/login", "Inversionista"],
-  ["/agente/login", "Agente"]
-];
-
 function etiquetaOperacion(valor) {
   return OPERACIONES.find(([clave]) => clave === valor)?.[1] || valor;
 }
@@ -415,30 +409,13 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             Publicar<span className="hidden sm:inline"> propiedad</span>
           </a>
 
-          <div className="relative">
-            <button
-              type="button"
-              aria-expanded={menu === "acceso"}
-              onClick={() => setMenu(menu === "acceso" ? "" : "acceso")}
-              className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800"
-            >
-              <span className="sm:hidden">Entrar</span>
-              <span className="hidden sm:inline">Iniciar sesión</span>
-            </button>
-            {menu === "acceso" && (
-              <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1 shadow-lift">
-                {ACCESOS.map(([href, etiqueta]) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="block px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    {etiqueta}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+          <Link
+            href="/acceso"
+            className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800"
+          >
+            <span className="sm:hidden">Entrar</span>
+            <span className="hidden sm:inline">Iniciar sesión</span>
+          </Link>
         </div>
 
         <form

@@ -15,7 +15,7 @@ export default async function EditarPropiedadPage({ params }) {
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
   if (!(await verificarSesion(token))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const { id } = await params;

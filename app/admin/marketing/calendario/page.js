@@ -52,7 +52,7 @@ export default async function CalendarioPage({ searchParams }) {
   const store = await cookies();
 
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const partesHoy = new Intl.DateTimeFormat("en-US", {

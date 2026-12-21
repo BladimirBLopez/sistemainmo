@@ -5,8 +5,8 @@ import { FiLogOut } from "react-icons/fi";
 import { toast } from "sonner";
 
 export default function BotonSalir({
-  apiUrl = "/api/logout",
-  redirectUrl = "/admin/login",
+  apiUrl = "/api/auth/usuario/logout",
+  redirectUrl = "/acceso",
   compacto = false
 }) {
   const [cargando, setCargando] = useState(false);

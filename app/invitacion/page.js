@@ -1,5 +1,4 @@
 import AceptarInvitacion from "@/components/AceptarInvitacion";
-import { authUsuarioHabilitado } from "@/lib/activacion-usuario";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +14,6 @@ const ERRORES = new Set([
 ]);
 
 export default async function InvitacionPage({ searchParams }) {
-  if (!authUsuarioHabilitado()) {
-    return (
-      <main className="card mx-auto mt-12 max-w-md">
-        El acceso con invitación todavía no está disponible.
-      </main>
-    );
-  }
-
   const parametros = await searchParams;
   const error = ERRORES.has(parametros?.error) ? parametros.error : null;
 

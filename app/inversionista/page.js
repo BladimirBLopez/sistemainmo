@@ -29,14 +29,7 @@ export default function InversionistaPortal() {
       });
 
       if (r.status === 401) {
-        const respuesta = await r.json();
-
-        const destino =
-          respuesta.destino === "/acceso?seleccionar=1"
-            ? respuesta.destino
-            : "/inversionista/login";
-
-        router.replace(destino);
+        router.replace("/acceso");
         return;
       }
 
@@ -78,15 +71,10 @@ export default function InversionistaPortal() {
             <h1 className="font-display text-lg font-bold text-slate-900">Mis Inversiones</h1>
             <p className="text-xs text-slate-400">{data.inversionista?.nombre || "Inversionista"}</p>
           </div>
-          <BotonSalir
-            apiUrl="/api/inversionista/logout"
-            redirectUrl={data.accesoCentral ? "/acceso" : "/inversionista/login"}
-            compacto
-          />
+          <BotonSalir compacto />
         </div>
       </header>
 
-      {data.accesoCentral && (
       <nav className="mx-auto max-w-5xl px-4 py-2 text-right">
         <a
           href="/acceso?seleccionar=1"
@@ -95,7 +83,6 @@ export default function InversionistaPortal() {
           Cambiar espacio
         </a>
       </nav>
-      )}
 
 
 

@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { generarHashPassword } from "@/lib/password";
 import { sqlAuth as sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
@@ -59,7 +58,6 @@ export async function PUT(request, { params }) {
       ? null : false;
 
   const estado = datos.estado;
-  const password = datos.password === undefined ? "" : datos.password;
 
   if (nombre.length < 2 || nombre.length > 150) {
     return NextResponse.json({ error: "Nombre inválido" }, { status: 400 });
@@ -86,49 +84,18 @@ export async function PUT(request, { params }) {
     return NextResponse.json({ error: "Estado inválido" }, { status: 400 });
   }
 
-  if (
-    typeof password !== "string" ||
-    (password !== "" && (password.length < 12 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72))
-  ) {
-    return NextResponse.json(
-      { error: "La nueva contraseña debe tener al menos 12 caracteres y no superar 72 bytes UTF-8" },
-      { status: 400 }
-    );
-  }
-
   try {
-    let resultado;
-
-    if (password) {
-      const passwordHash = await generarHashPassword(password);
-
-      resultado = await sql`
-        UPDATE public.agentes
-        SET
-          nombre_completo = ${nombre},
-          email = ${email},
-          telefono = ${telefono},
-          estado = ${estado},
-          password_hash = ${passwordHash},
-          session_version = session_version + 1,
-          actualizado_en = NOW()
-        WHERE id = ${id}
-        RETURNING id
-      `;
-    } else {
-      resultado = await sql`
-        UPDATE public.agentes
-        SET
-          nombre_completo = ${nombre},
-          email = ${email},
-          telefono = ${telefono},
-          estado = ${estado},
-          session_version = session_version + CASE WHEN estado IS DISTINCT FROM ${estado} THEN 1 ELSE 0 END,
-          actualizado_en = NOW()
-        WHERE id = ${id}
-        RETURNING id
-      `;
-    }
+    const resultado = await sql`
+      UPDATE public.agentes
+      SET
+        nombre_completo = ${nombre},
+        email = ${email},
+        telefono = ${telefono},
+        estado = ${estado},
+        actualizado_en = NOW()
+      WHERE id = ${id}
+      RETURNING id
+    `;
 
     if (!resultado[0]) {
       return NextResponse.json({ error: "Agente no encontrado" }, { status: 404 });

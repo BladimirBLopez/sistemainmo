@@ -11,7 +11,7 @@ export default async function NuevoAgentePage() {
   const cookieStore = await cookies();
 
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   return (

@@ -15,7 +15,7 @@ export default async function NuevaPropiedadPage() {
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
   if (!(await verificarSesion(token))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const proyectos = (await sql`SELECT id, nombre FROM public.proyectos ORDER BY nombre`)

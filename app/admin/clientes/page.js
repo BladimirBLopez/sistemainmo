@@ -24,7 +24,7 @@ export default async function ClientesPage({ searchParams }) {
   const cookieStore = await cookies();
 
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const parametros = searchParams ? await searchParams : {};

@@ -1,6 +1,3 @@
-import {
-  destinoAccesoComercial
-} from "@/lib/autorizacion-usuario";
 
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -27,7 +24,7 @@ export default async function MisLeads({ searchParams }) {
   const store = await cookies();
   const agente = await obtenerAgenteDeCookies(store);
 
-  if (!agente) redirect(destinoAccesoComercial(store, "agente"));
+  if (!agente) redirect("/acceso");
 
   const p = searchParams ? await searchParams : {};
   const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";

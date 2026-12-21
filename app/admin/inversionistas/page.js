@@ -12,7 +12,7 @@ const colores = { activo: "badge-ok", inactivo: "badge-neutral" };
 
 export default async function InversionistasPage() {
   const store = await cookies();
-  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/admin/login");
+  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
   const lista = await sql`
     SELECT i.id, i.nombre, i.documento, i.telefono, i.email, i.estado,

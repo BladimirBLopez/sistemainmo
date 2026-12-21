@@ -23,7 +23,7 @@ export default async function AgendaAdmin({ searchParams }) {
   const store = await cookies();
 
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const p = searchParams ? await searchParams : {};

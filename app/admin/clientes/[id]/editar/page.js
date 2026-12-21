@@ -12,7 +12,7 @@ export default async function EditarClientePage({ params }) {
   const cookieStore = await cookies();
 
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const { id } = await params;

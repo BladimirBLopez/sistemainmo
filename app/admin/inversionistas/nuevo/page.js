@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function NuevoInversionistaPage() {
   const store = await cookies();
-  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/admin/login");
+  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
   return (
     <PanelShell>

@@ -40,7 +40,7 @@ const conceptos = {
 export default async function DetalleVentaPage({ params }) {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   const { id } = await params;
   if (!/^[1-9]\d{0,17}$/.test(String(id))) notFound();

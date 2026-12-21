@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { adminCentralHabilitado } from "@/lib/activacion-usuario";
 import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
 import { sqlAuth as sql } from "@/lib/db";
 import { leerJsonLimitado } from "@/lib/http-json";
@@ -43,10 +42,6 @@ export async function POST(request) {
 
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
     return responder(415, { error: "Se requiere JSON" });
-  }
-
-  if (!adminCentralHabilitado()) {
-    return responder(409, { error: "Activa primero el acceso central del administrador." });
   }
 
   const token = request.cookies.get(USUARIO_COOKIE_NAME)?.value;

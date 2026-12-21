@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ProyectoPage({ params }) {
   const store = await cookies();
-  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/admin/login");
+  if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
   const { id } = await params;
   if (!/^[1-9]\d{0,17}$/.test(String(id))) notFound();

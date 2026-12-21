@@ -24,7 +24,7 @@ const enlaces = [
   { nombre: "Agenda comercial", href: "/agente/visitas", Icono: FiCalendar }
 ];
 
-export default function PanelShellAgente({ children, accesoCentral = false }) {
+export default function PanelShellAgente({ children }) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
 
@@ -37,8 +37,6 @@ export default function PanelShellAgente({ children, accesoCentral = false }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  if (ruta === "/agente/login") return children;
 
   const esActivo = href =>
     href === "/agente"
@@ -117,18 +115,13 @@ export default function PanelShellAgente({ children, accesoCentral = false }) {
               Acceso a tus registros asignados
             </p>
           </div>
-          {accesoCentral && (
           <Link
             href="/acceso?seleccionar=1"
             className="mb-3 block rounded-lg px-3 py-2 text-center text-sm text-white hover:bg-white/10"
           >
             Cambiar espacio
           </Link>
-          )}
-          <BotonSalir
-            apiUrl="/api/agente/logout"
-            redirectUrl={accesoCentral ? "/acceso" : "/agente/login"}
-          />
+          <BotonSalir />
         </div>
       </aside>
 

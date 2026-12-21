@@ -81,7 +81,7 @@ export default async function AdminPage() {
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
   if (!(await verificarSesion(token))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const [conteos, leadsRecientes, proximas, ventasMes, conversionLeads, topVistas] = await Promise.all([

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function ReservarPage() {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   let propiedades = [];
   let clientes = [];

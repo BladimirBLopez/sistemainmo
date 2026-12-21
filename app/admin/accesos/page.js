@@ -1,6 +1,5 @@
 import PanelShell from "@/components/admin/PanelShell";
 import PanelAccesos from "@/components/admin/PanelAccesos";
-import { adminCentralHabilitado } from "@/lib/activacion-usuario";
 import { sqlAuth as sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -75,14 +74,6 @@ export default async function AccesosPage() {
             con el correo registrado en su ficha.
           </p>
         </section>
-
-        {!adminCentralHabilitado() && (
-          <p className="alert alert-warn">
-            El acceso central del administrador está apagado. Puedes ver la
-            lista, pero para invitar debes entrar por &quot;Mi acceso&quot; con
-            tu huella o llave de seguridad.
-          </p>
-        )}
 
         <PanelAccesos personas={personas} />
       </div>

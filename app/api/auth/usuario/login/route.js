@@ -1,12 +1,4 @@
-import {
-  cookiesComerciales,
-  eliminarCookiesComerciales
-} from "@/lib/auth-portal";
 import { NextResponse } from "next/server";
-
-import {
-  authUsuarioHabilitado
-} from "@/lib/activacion-usuario";
 
 import {
   leerPostJsonUsuario,
@@ -27,10 +19,6 @@ export const maxDuration = 60;
 
 export async function POST(request) {
   try {
-    if (!authUsuarioHabilitado()) {
-      return responderUsuario(503);
-    }
-
     const lectura = await leerPostJsonUsuario(
       request
     );
@@ -75,9 +63,6 @@ export async function POST(request) {
         headers: base.headers
       }
     );
-
-
-    eliminarCookiesComerciales(respuesta, cookiesComerciales());
 
     respuesta.cookies.set(
       USUARIO_COOKIE_NAME,

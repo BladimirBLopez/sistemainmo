@@ -30,7 +30,7 @@ export default async function CampanaPage({ params }) {
   const store = await cookies();
 
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const { id } = await params;

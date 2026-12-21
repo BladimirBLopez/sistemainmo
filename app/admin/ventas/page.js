@@ -32,7 +32,7 @@ const modalidades = {
 export default async function VentasPage({ searchParams }) {
   const cookieStore = await cookies();
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
-    redirect("/admin/login");
+    redirect("/acceso");
 
   const parametros = searchParams ? await searchParams : {};
   const vista = parametros.vista === "reservas" ? "reservas" : "ventas";

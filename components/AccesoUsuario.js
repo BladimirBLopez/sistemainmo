@@ -167,7 +167,8 @@ export default function AccesoUsuario({
         respuesta
       });
 
-      window.location.replace("/acceso?seleccionar=1");
+      // Tras verificar, /acceso lleva directo al panel.
+      window.location.replace("/acceso");
     } catch (error) {
       setMensajeMfa(
         error?.name === "NotAllowedError"
@@ -657,7 +658,7 @@ export default function AccesoUsuario({
           h("a", {
             href: ocupado
               ? undefined
-              : "/api/auth/google?modo=usuario",
+              : "/api/auth/google",
             "aria-disabled": ocupado,
             rel: "noreferrer",
             className: "btn-secondary block w-full text-center"

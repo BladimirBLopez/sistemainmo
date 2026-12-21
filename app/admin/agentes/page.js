@@ -12,7 +12,7 @@ export default async function AgentesPage() {
   const cookieStore = await cookies();
 
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value))) {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const agentes = await sql`

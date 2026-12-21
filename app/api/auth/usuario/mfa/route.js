@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
 
-import {
-  mfaUsuarioHabilitado
-} from "@/lib/activacion-usuario";
 
 import {
   USUARIO_COOKIE_NAME,
@@ -33,11 +30,6 @@ function responder(status, datos) {
 }
 
 export async function POST(request) {
-  if (!mfaUsuarioHabilitado()) {
-    return responder(503, {
-      error: "Servicio no disponible"
-    });
-  }
 
   if (
     request.headers.get("origin") !==

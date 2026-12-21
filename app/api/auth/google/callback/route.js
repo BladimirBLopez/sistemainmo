@@ -1,13 +1,5 @@
-import {
-  obtenerSesionesAnteriores,
-  cookiesComerciales,
-  eliminarCookiesComerciales
-} from "@/lib/auth-portal";
 import { NextResponse } from "next/server";
 import { sqlAuth as sql } from "@/lib/db";
-import {
-  authUsuarioHabilitado
-} from "@/lib/activacion-usuario";
 import {
   identificarUsuarioGoogle,
   registrarUsuarioGoogle,
@@ -21,6 +13,7 @@ import {
   USUARIO_COOKIE_NAME,
   USUARIO_COOKIE_OPTIONS,
   crearSesionUsuario,
+  hashSesionAnterior,
   leerTokenUsuario
 } from "@/lib/auth-usuario";
 import {
@@ -32,11 +25,6 @@ import {
 } from "@/lib/oauth-google";
 import { obtenerClaveIpUsuario } from "@/lib/login-ip";
 import { reservarIntentoUsuario } from "@/lib/login-limite";
-import {
-  AGENTE_COOKIE_NAME,
-  AGENTE_COOKIE_OPTIONS,
-  crearSesionAgente
-} from "@/lib/auth-agente";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,25 +36,39 @@ function finalizar(respuesta) {
   return limpiarCookieGoogle(respuesta);
 }
 
-function volver(codigo, modo = "agente") {
+const RETORNO_ERROR = {
+  usuario: "/acceso?error=",
+  vincular: "/acceso?seleccionar=1&vinculacion=error&error=",
+  invitacion: "/invitacion?error="
+};
+
+function volver(codigo, modo = "usuario") {
   return finalizar(
     NextResponse.redirect(
       new URL(
-        (modo === "vincular"
-          ? "/acceso?seleccionar=1&vinculacion=error&error="
-          : modo === "invitacion"
-            ? "/invitacion?error="
-            : modo === "usuario"
-              ? "/acceso?error="
-              : "/agente/login?error=") + codigo,
+        (RETORNO_ERROR[modo] ?? RETORNO_ERROR.usuario) + codigo,
         GOOGLE_OAUTH_ORIGEN
       )
     )
   );
 }
 
+function entrar(token) {
+  const respuesta = NextResponse.redirect(
+    new URL("/acceso", GOOGLE_OAUTH_ORIGEN)
+  );
+
+  respuesta.cookies.set(
+    USUARIO_COOKIE_NAME,
+    token,
+    USUARIO_COOKIE_OPTIONS
+  );
+
+  return finalizar(respuesta);
+}
+
 export async function GET(request) {
-  let modo = "agente";
+  let modo = "usuario";
 
   try {
     if (!origenGoogleValido(request)) {
@@ -85,13 +87,6 @@ export async function GET(request) {
       return volver("google", modo);
     }
 
-    if (
-      ["usuario", "vincular", "invitacion"].includes(modo) &&
-      !authUsuarioHabilitado()
-    ) {
-      return volver("sinacceso", modo);
-    }
-
     const clave = obtenerClaveIpUsuario(
       request,
       "google_callback_ip"
@@ -104,13 +99,9 @@ export async function GET(request) {
     let sesionVinculacion = null;
 
     if (modo === "vincular") {
-      const token = request.cookies.get(
-        USUARIO_COOKIE_NAME
-      )?.value;
-
-      if (!token) return volver("sinacceso", modo);
-
-      sesionVinculacion = await leerTokenUsuario(token);
+      sesionVinculacion = await leerTokenUsuario(
+        request.cookies.get(USUARIO_COOKIE_NAME)?.value
+      );
 
       if (
         !sesionVinculacion ||
@@ -126,11 +117,8 @@ export async function GET(request) {
       return volver("google", modo);
     }
 
+    // Agregar Google a una cuenta con contrasena.
     if (modo === "vincular") {
-      if (!authUsuarioHabilitado()) {
-        return volver("sinacceso", modo);
-      }
-
       if (!(await vincularUsuarioGoogle(
         identidad, sesionVinculacion
       ))) return volver("sinacceso", modo);
@@ -145,8 +133,9 @@ export async function GET(request) {
       );
     }
 
+    // Aceptar una invitacion: la cookie firmada trae el
+    // hash de la invitacion.
     if (modo === "invitacion") {
-      // La cookie firmada trae el hash de la invitacion.
       const invitacion = await consultarInvitacionPendiente(
         retorno.vinculacion
       );
@@ -183,10 +172,8 @@ export async function GET(request) {
       const sesionInicial = await crearSesionUsuario(
         acceso.usuarioId,
         acceso.sessionVersion,
-        await obtenerSesionesAnteriores(request.cookies)
+        await hashSesionAnterior(request.cookies)
       );
-
-      if (!sesionInicial) return volver("sinacceso", modo);
 
       const aceptada = await aceptarInvitacionPorHash(
         sesionInicial,
@@ -203,124 +190,36 @@ export async function GET(request) {
         WHERE id = ${acceso.usuarioId}::bigint
       `;
 
-      const token = cuenta && await crearSesionUsuario(
+      if (!cuenta) return volver("reingresar", modo);
+
+      return entrar(await crearSesionUsuario(
         acceso.usuarioId,
         cuenta.session_version
-      );
-
-      if (!token) return volver("reingresar", modo);
-
-      const respuesta = NextResponse.redirect(
-        new URL("/acceso", GOOGLE_OAUTH_ORIGEN)
-      );
-
-      eliminarCookiesComerciales(respuesta, cookiesComerciales());
-
-      respuesta.cookies.set(
-        USUARIO_COOKIE_NAME,
-        token,
-        USUARIO_COOKIE_OPTIONS
-      );
-
-      return finalizar(respuesta);
+      ));
     }
 
-    if (modo === "usuario") {
-      if (!authUsuarioHabilitado()) {
-        return volver("sinacceso", modo);
-      }
-
-      let acceso = await identificarUsuarioGoogle(
-        identidad
-      );
-
-      if (acceso.estado === "nueva") {
-        acceso = await registrarUsuarioGoogle(
-          identidad
-        );
-      }
-
-      if (
-        !["autorizada", "registrada"]
-          .includes(acceso.estado)
-      ) {
-        return volver("sinacceso", modo);
-      }
-
-      const token = await crearSesionUsuario(
-        acceso.usuarioId,
-        acceso.sessionVersion,
-        await obtenerSesionesAnteriores(request.cookies)
-      );
-
-      if (!token) {
-        return volver("sinacceso", modo);
-      }
-
-      const respuesta = NextResponse.redirect(
-        new URL("/acceso", GOOGLE_OAUTH_ORIGEN)
-      );
-
-
-      eliminarCookiesComerciales(respuesta, cookiesComerciales());
-
-      respuesta.cookies.set(
-        USUARIO_COOKIE_NAME,
-        token,
-        USUARIO_COOKIE_OPTIONS
-      );
-
-      return finalizar(respuesta);
-    }
-
-    if (modo !== "agente") {
-      return volver("sinacceso", modo);
-    }
-
-    // Identificacion exclusiva por Google sub.
-    // Nunca vincular automaticamente por correo.
-
-    const [agente] = await sql`
-      SELECT
-        id::text AS id,
-        session_version::text AS session_version
-      FROM public.agentes a
-      WHERE google_sub = ${identidad.sub}
-        AND estado = 'activo'
-      AND a.usuario_id IS NULL
-      AND a.acceso_central_desde IS NULL
-      LIMIT 1
-    `;
-
-    if (!agente) {
+    if (modo !== "usuario") {
       return volver("sinacceso");
     }
 
-    const token = await crearSesionAgente(
-      agente.id,
-      agente.session_version,
-        await obtenerSesionesAnteriores(request.cookies)
-    );
+    // Entrar (o crear la cuenta) con Google.
+    let acceso = await identificarUsuarioGoogle(identidad);
 
-    if (!token) {
+    if (acceso.estado === "nueva") {
+      acceso = await registrarUsuarioGoogle(identidad);
+    }
+
+    if (
+      !["autorizada", "registrada"].includes(acceso.estado)
+    ) {
       return volver("sinacceso");
     }
 
-    const respuesta = NextResponse.redirect(
-      new URL("/agente", GOOGLE_OAUTH_ORIGEN)
-    );
-
-
-    eliminarCookiesComerciales(respuesta, cookiesComerciales());
-
-    respuesta.cookies.set(
-      AGENTE_COOKIE_NAME,
-      token,
-      AGENTE_COOKIE_OPTIONS
-    );
-
-    return finalizar(respuesta);
-
+    return entrar(await crearSesionUsuario(
+      acceso.usuarioId,
+      acceso.sessionVersion,
+      await hashSesionAnterior(request.cookies)
+    ));
   } catch {
     return volver("google", modo);
   }
