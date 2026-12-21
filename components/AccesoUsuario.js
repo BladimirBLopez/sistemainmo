@@ -25,7 +25,7 @@ export default function AccesoUsuario({
   modalidad,
   correoDisponible,
   googleDisponible = false,
-  errorGoogle = false,
+  errorGoogle = "",
   resultadoVinculacion = null,
   estadoMfa = null,
   adminAutorizado = false
@@ -36,9 +36,7 @@ export default function AccesoUsuario({
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState(
-    errorGoogle
-      ? "No se pudo completar el acceso con Google. Usa tu acceso habitual o intenta nuevamente."
-      : ""
+    errorGoogle || ""
   );
   const [terminado, setTerminado] = useState(false);
 

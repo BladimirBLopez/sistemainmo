@@ -20,6 +20,7 @@ import {
 } from "react-icons/fi";
 
 import AccesoUsuario from "@/components/AccesoUsuario";
+import { mensajeErrorAcceso } from "@/lib/errores-acceso";
 
 import {
   registroUsuarioHabilitado
@@ -50,14 +51,16 @@ export default async function Page({ searchParams }) {
         process.env.GOOGLE_CLIENT_ID &&
         process.env.GOOGLE_CLIENT_SECRET
       ),
-      errorGoogle: [
-        "google", "sinacceso", "intentos"
-      ].includes(parametros?.error)
+      errorGoogle: mensajeErrorAcceso(parametros?.error)
     });
   }
 
   const { usuario, perfiles } = acceso;
-  const seleccionar = parametros?.seleccionar === "1";
+  // bienvenida=1: en este ingreso la cuenta se conecto a
+  // fichas que ya existian con su correo. Se muestra Mi cuenta
+  // con un aviso en vez de entrar directo a un espacio.
+  const bienvenida = parametros?.bienvenida === "1";
+  const seleccionar = parametros?.seleccionar === "1" || bienvenida;
 
   const espacios = {
     agente: {
@@ -131,6 +134,13 @@ export default async function Page({ searchParams }) {
         <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">Mi cuenta</p>
         <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">Hola, {usuario.nombre}</h1>
       </header>
+
+      {bienvenida && perfiles.length > 0 && (
+        <p role="status" className="alert alert-ok">
+          Encontramos tus datos en Bolivia Market y los conectamos a tu cuenta.
+          Ya puedes entrar a {perfiles.length === 1 ? "tu espacio" : "tus espacios"} aquí abajo.
+        </p>
+      )}
 
       {espaciosDisponibles.length > 0 && (
         <section className="space-y-3">

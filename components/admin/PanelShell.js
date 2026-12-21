@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiSearch
+  FiMenu, FiX, FiHome, FiPlus, FiGrid, FiShoppingBag, FiCreditCard, FiSearch, FiUser
 } from "react-icons/fi";
 import MenuAdmin from "./MenuAdmin";
 import MenuAdminCompacto from "./MenuAdminCompacto";
@@ -61,6 +61,11 @@ export default function PanelShell({ children }) {
         </div>
         <MenuAdmin />
         <div className="mt-auto border-t border-white/10 pt-5">
+          <Link href="/acceso?seleccionar=1"
+            className="mb-1 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-brand-100/80 transition hover:bg-white/10 hover:text-white">
+            <FiUser size={18} />
+            Mi cuenta
+          </Link>
           <BotonSalir />
         </div>
       </aside>
@@ -71,7 +76,11 @@ export default function PanelShell({ children }) {
           <FiHome size={22} />
         </Link>
         <MenuAdminCompacto />
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col items-center gap-2">
+          <Link href="/acceso?seleccionar=1" title="Mi cuenta" aria-label="Mi cuenta"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl text-slate-500 transition hover:bg-brand-50 hover:text-brand-700">
+            <FiUser size={20} />
+          </Link>
           <BotonSalir compacto />
         </div>
       </aside>

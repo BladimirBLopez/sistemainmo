@@ -8,7 +8,7 @@ import {
 import {
   USUARIO_COOKIE_NAME,
   USUARIO_COOKIE_OPTIONS,
-  crearSesionUsuario,
+  iniciarSesionUsuario,
   hashSesionAnterior,
   leerTokenUsuario
 } from "@/lib/auth-usuario";
@@ -36,6 +36,15 @@ const RETORNO_ERROR = {
   usuario: "/acceso?error=",
   publicar: "/publicar?error=",
   vincular: "/acceso?seleccionar=1&vinculacion=error&error="
+};
+
+// Estado de la cuenta -> codigo de error que ve el usuario
+// (los mensajes estan en lib/errores-acceso.js).
+const ERROR_POR_ESTADO = {
+  requiere_verificacion: "verificacion",
+  requiere_nombre: "nombre",
+  requiere_vinculacion: "vincular",
+  sin_acceso: "sinacceso"
 };
 
 function volver(codigo, modo = "usuario") {
@@ -68,19 +77,23 @@ export async function GET(request) {
 
   try {
     if (!origenGoogleValido(request)) {
+      console.warn("google_callback: origen_invalido");
       return volver("google");
     }
 
     const retorno = leerRetornoGoogle(request);
 
     if (!retorno) {
+      // Cookie de Google vencida (mas de unos minutos) o
+      // ingreso iniciado en otra pestana.
+      console.warn("google_callback: retorno_invalido");
       return volver("google");
     }
 
     modo = retorno.modo;
 
     if (retorno.cancelado) {
-      return volver("google", modo);
+      return volver("cancelado", modo);
     }
 
     const clave = obtenerClaveIpUsuario(
@@ -110,6 +123,7 @@ export async function GET(request) {
     );
 
     if (!identidad || identidad.modo !== modo) {
+      console.warn("google_callback: identidad_invalida", modo);
       return volver("google", modo);
     }
 
@@ -144,15 +158,33 @@ export async function GET(request) {
     if (
       !["autorizada", "registrada"].includes(acceso.estado)
     ) {
-      return volver("sinacceso", modo);
+      return volver(
+        ERROR_POR_ESTADO[acceso.estado] ?? "google",
+        modo
+      );
     }
 
-    return entrar(await crearSesionUsuario(
+    const { token, vinculados } = await iniciarSesionUsuario(
       acceso.usuarioId,
       acceso.sessionVersion,
       await hashSesionAnterior(request.cookies)
-    ), modo === "publicar" ? "/publicar" : "/acceso");
-  } catch {
+    );
+
+    // Si al entrar se conecto a fichas ya existentes (cliente,
+    // asesor, inversionista), Mi cuenta muestra un aviso.
+    return entrar(
+      token,
+      modo === "publicar" ? "/publicar"
+        : vinculados > 0 ? "/acceso?bienvenida=1"
+        : "/acceso"
+    );
+  } catch (error) {
+    console.error(
+      "google_callback:",
+      modo,
+      error?.code ?? error?.name ?? "error"
+    );
+
     return volver("google", modo);
   }
 }

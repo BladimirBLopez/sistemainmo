@@ -1,5 +1,5 @@
 "use client";
-import BotonSalir from "@/components/BotonSalir";
+import MenuCuenta from "@/components/MenuCuenta";
 import { dinero } from "@/lib/formato";
 import { estadoParaPropietario } from "@/lib/captacion-opciones";
 import Link from "next/link";
@@ -81,20 +81,9 @@ export default function ClientePortal() {
             <h1 className="font-display text-lg font-bold text-slate-900">Mi Portal</h1>
             <p className="text-xs text-slate-400">{data.cliente?.nombre_completo || "Cliente"}</p>
           </div>
-          <BotonSalir compacto />
+          <MenuCuenta />
         </div>
       </header>
-
-      <nav className="mx-auto max-w-5xl px-4 py-2 text-right">
-        <a
-          href="/acceso?seleccionar=1"
-          className="text-sm font-medium text-brand-700 hover:underline"
-        >
-          Cambiar espacio
-        </a>
-      </nav>
-
-
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-6">
         {/* Propiedades que el cliente nos dio para vender o alquilar */}

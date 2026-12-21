@@ -1,5 +1,5 @@
 "use client";
-import BotonSalir from "@/components/BotonSalir";
+import MenuCuenta from "@/components/MenuCuenta";
 import { dinero } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -71,20 +71,9 @@ export default function InversionistaPortal() {
             <h1 className="font-display text-lg font-bold text-slate-900">Mis Inversiones</h1>
             <p className="text-xs text-slate-400">{data.inversionista?.nombre || "Inversionista"}</p>
           </div>
-          <BotonSalir compacto />
+          <MenuCuenta />
         </div>
       </header>
-
-      <nav className="mx-auto max-w-5xl px-4 py-2 text-right">
-        <a
-          href="/acceso?seleccionar=1"
-          className="text-sm font-medium text-brand-700 hover:underline"
-        >
-          Cambiar espacio
-        </a>
-      </nav>
-
-
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
         <div className="grid gap-4 sm:grid-cols-3">

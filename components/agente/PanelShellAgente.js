@@ -119,7 +119,7 @@ export default function PanelShellAgente({ children }) {
             href="/acceso?seleccionar=1"
             className="mb-3 block rounded-lg px-3 py-2 text-center text-sm text-white hover:bg-white/10"
           >
-            Cambiar espacio
+            Mi cuenta
           </Link>
           <BotonSalir />
         </div>

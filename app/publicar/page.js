@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { FiCamera, FiCheckCircle, FiSearch } from "react-icons/fi";
 import FormularioPublicar from "@/components/FormularioPublicar";
 import PaginaPublica from "@/components/PaginaPublica";
+import { mensajeErrorAcceso } from "@/lib/errores-acceso";
 import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario";
 
 export const dynamic = "force-dynamic";
@@ -17,16 +18,10 @@ const PASOS = [
   { Icono: FiCheckCircle, titulo: "La publicamos", texto: "Sigue su estado desde tu portal." }
 ];
 
-const ERRORES = {
-  sinacceso: "No se pudo entrar con esa cuenta. Intenta de nuevo o escríbenos por WhatsApp.",
-  google: "No se pudo completar el inicio con Google. Intenta de nuevo.",
-  intentos: "Demasiados intentos. Espera unos minutos."
-};
-
 export default async function PublicarPage({ searchParams }) {
   const token = (await cookies()).get(USUARIO_COOKIE_NAME)?.value;
   const usuario = token ? await verificarSesionUsuario(token).catch(() => null) : null;
-  const error = ERRORES[(await searchParams)?.error] || "";
+  const error = mensajeErrorAcceso((await searchParams)?.error);
 
   return (
     <PaginaPublica
