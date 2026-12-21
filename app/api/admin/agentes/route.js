@@ -3,6 +3,7 @@ import { sqlAuth as sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { leerJsonLimitado } from "@/lib/http-json";
+import { invitarSiCorresponde } from "@/lib/invitaciones";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,10 +90,16 @@ export async function POST(request) {
       RETURNING id
     `;
 
+    // El asesor queda listo para entrar con su Gmail.
+    const invitacion = await invitarSiCorresponde(
+      request.cookies.get(COOKIE_NAME)?.value, "agente", String(agente.id)
+    );
+
     return NextResponse.json({
       ok: true,
       id: String(agente.id),
-      mensaje: "Agente registrado correctamente"
+      mensaje: "Agente registrado correctamente",
+      invitacion
     }, { status: 201 });
 
   } catch (error) {

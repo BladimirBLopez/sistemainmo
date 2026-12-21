@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { linkWhatsapp } from "@/components/leads/UiLead";
+import { mensajeInvitacion } from "@/components/admin/ofrecerInvitacion";
 
 const TIPOS = {
   agente: "Agente",
@@ -42,12 +42,6 @@ export default function PanelAccesos({ personas }) {
       });
       const datos = await respuesta.json().catch(() => ({}));
       if (!respuesta.ok) {
-        if (datos.codigo === "verificar") {
-          toast.error(datos.error, {
-            action: { label: "Mi acceso", onClick: () => window.location.assign("/acceso?seleccionar=1") }
-          });
-          return null;
-        }
         throw new Error(datos.error || "No se pudo completar");
       }
       return datos;
@@ -62,17 +56,8 @@ export default function PanelAccesos({ personas }) {
   async function invitar(p) {
     const datos = await enviar({ accion: "invitar", tipo: p.tipo, id: p.id }, "i" + p.tipo + p.id);
     if (!datos) return;
-    const texto =
-      `Hola ${datos.nombre}, te invitamos a ver tu información en nuestro sistema. ` +
-      `Abre este enlace y entra con tu cuenta de Google (${datos.email}). ` +
-      `Vence en 24 horas:\n${datos.enlace}`;
-    setEnlace({
-      nombre: datos.nombre,
-      enlace: datos.enlace,
-      texto,
-      whatsapp: linkWhatsapp(p.telefono, texto) ||
-        `https://wa.me/?text=${encodeURIComponent(texto)}`
-    });
+    const inv = datos.invitacion;
+    setEnlace({ nombre: inv.nombre, enlace: inv.enlace, ...mensajeInvitacion(inv) });
     router.refresh();
   }
 

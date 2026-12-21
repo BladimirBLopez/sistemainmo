@@ -1,26 +1,14 @@
 import { NextResponse } from "next/server";
 import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
-import { sqlAuth as sql } from "@/lib/db";
 import { leerJsonLimitado } from "@/lib/http-json";
-import { ORIGEN_PUBLICO } from "@/lib/origen-publico";
-import {
-  emitirInvitacion,
-  revocarInvitacion
-} from "@/lib/vinculacion-usuario";
+import { prepararInvitacion } from "@/lib/invitaciones";
+import { revocarInvitacion } from "@/lib/vinculacion-usuario";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// La ruta esta bajo /api/admin: el middleware ya exige
-// un administrador. Las funciones SQL vuelven a validar
-// la sesion, el permiso y una verificacion reciente del
-// dispositivo de seguridad.
-
-const PERFILES = {
-  cliente: { tabla: "clientes", nombre: "nombre_completo" },
-  agente: { tabla: "agentes", nombre: "nombre_completo" },
-  inversionista: { tabla: "inversionistas", nombre: "nombre" }
-};
+// El middleware ya exige un administrador en /api/admin.
+// Las funciones SQL vuelven a validar sesion y permiso.
 
 const ID_RE = /^[1-9][0-9]{0,17}$/;
 
@@ -30,9 +18,13 @@ const responder = (status, datos) =>
     headers: { "Cache-Control": "no-store" }
   });
 
-const VERIFICAR = {
-  codigo: "verificar",
-  error: "Por seguridad, confirma tu huella o llave en \"Mi acceso\" y vuelve a intentarlo (vale 15 minutos)."
+const MENSAJES = {
+  vinculado: [409, "Esta persona ya tiene acceso."],
+  pendiente: [409, "Ya hay una invitación vigente. Anúlala para crear otra."],
+  sin_correo: [400, "Agrega primero el correo (Gmail) de esta persona en su ficha."],
+  inactivo: [409, "El perfil no está activo."],
+  no_encontrado: [404, "No encontrado"],
+  verificar: [403, "Vuelve a entrar y confirma tu huella o llave de seguridad."]
 };
 
 export async function POST(request) {
@@ -60,65 +52,26 @@ export async function POST(request) {
 
   try {
     if (accion === "anular") {
-      const anulada = await revocarInvitacion(token, id);
-      return anulada
-        ? responder(200, { ok: true })
-        : responder(403, VERIFICAR);
+      if (await revocarInvitacion(token, id)) {
+        return responder(200, { ok: true });
+      }
+
+      const [status, error] = MENSAJES.verificar;
+      return responder(status, { error });
     }
 
-    if (accion !== "invitar" || !Object.hasOwn(PERFILES, tipo)) {
+    if (accion !== "invitar") {
       return responder(400, { error: "Solicitud incorrecta" });
     }
 
-    const cfg = PERFILES[tipo];
+    const r = await prepararInvitacion(token, tipo, id);
 
-    // Nombres de tabla y columna fijos (nunca del request).
-    const [perfil] = await sql.query(`
-      SELECT ${cfg.nombre} AS nombre, lower(btrim(email)) AS email,
-             estado, usuario_id IS NOT NULL AS vinculado
-      FROM public.${cfg.tabla}
-      WHERE id = $1::bigint
-    `, [id]);
-
-    if (!perfil) return responder(404, { error: "No encontrado" });
-    if (perfil.vinculado) return responder(409, { error: "Esta persona ya tiene acceso." });
-    if (perfil.estado !== "activo") return responder(409, { error: "El perfil no está activo." });
-    if (!perfil.email) {
-      return responder(400, { error: "Agrega primero el correo (Gmail) de esta persona en su ficha." });
+    if (r.estado !== "lista") {
+      const [status, error] = MENSAJES[r.estado];
+      return responder(status, { error });
     }
 
-    const emision = await emitirInvitacion(token, {
-      tipo,
-      destinoId: id,
-      email: perfil.email
-    });
-
-    if (!emision) {
-      const [pendiente] = await sql.query(`
-        SELECT 1 FROM public.invitaciones
-        WHERE ${tipo}_id = $1::bigint
-          AND utilizada_en IS NULL
-          AND revocada_en IS NULL
-          AND expira_en > now()
-        LIMIT 1
-      `, [id]);
-
-      return pendiente
-        ? responder(409, { error: "Ya hay una invitación vigente. Anúlala para crear otra." })
-        : responder(403, VERIFICAR);
-    }
-
-    // El enlace solo sirve a quien entre con Google usando
-    // el mismo correo: por eso puede compartirse por WhatsApp.
-    const enlace = new URL("/invitacion", ORIGEN_PUBLICO);
-    enlace.hash = new URLSearchParams({ token: emision.token }).toString();
-
-    return responder(200, {
-      ok: true,
-      nombre: perfil.nombre,
-      email: perfil.email,
-      enlace: enlace.toString()
-    });
+    return responder(200, { ok: true, invitacion: r });
   } catch (error) {
     console.error("admin accesos:", error?.code);
     return responder(503, { error: "No se pudo completar. Intenta de nuevo." });

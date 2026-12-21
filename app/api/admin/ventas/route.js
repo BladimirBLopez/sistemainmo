@@ -4,6 +4,8 @@ import { leerAdminJson } from "@/lib/api-admin";
 import { validarVenta } from "@/lib/validacion-venta";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import { planCuotas } from "@/lib/plan-cuotas";
+import { COOKIE_NAME } from "@/lib/auth";
+import { invitarSiCorresponde } from "@/lib/invitaciones";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -130,8 +132,13 @@ export async function POST(request) {
     } catch (e) {
       console.error("venta -> lead ganado:", e?.code, e?.message);
     }
+    // El comprador queda listo para ver sus cuotas en su portal.
+    const invitacion = await invitarSiCorresponde(
+      request.cookies.get(COOKIE_NAME)?.value, "cliente", p.cliente_id
+    );
+
     return NextResponse.json(
-      { ok: true, id: String(resultados[1][0].id), mensaje: "Venta registrada correctamente" },
+      { ok: true, id: String(resultados[1][0].id), mensaje: "Venta registrada correctamente", invitacion },
       { status: 201 });
   } catch (e) {
     if (e?.code === "22012")

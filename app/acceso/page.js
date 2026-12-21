@@ -14,6 +14,10 @@ import {
 } from "@/lib/autorizacion-usuario";
 
 import { createElement as h } from "react";
+import {
+  FiBriefcase, FiChevronRight, FiGrid, FiHome,
+  FiPlusCircle, FiSearch, FiTrendingUp
+} from "react-icons/fi";
 
 import AccesoUsuario from "@/components/AccesoUsuario";
 
@@ -58,15 +62,21 @@ export default async function Page({ searchParams }) {
   const espacios = {
     agente: {
       nombre: "Espacio comercial",
-      href: "/agente"
+      href: "/agente",
+      Icono: FiBriefcase,
+      texto: "Tus leads, clientes, visitas y propiedades."
     },
     cliente: {
       nombre: "Mi portal",
-      href: "/cliente"
+      href: "/cliente",
+      Icono: FiHome,
+      texto: "Tus compras, cuotas y propiedades publicadas."
     },
     inversionista: {
       nombre: "Mis inversiones",
-      href: "/inversionista"
+      href: "/inversionista",
+      Icono: FiTrendingUp,
+      texto: "Tus inversiones y movimientos."
     }
   };
 
@@ -98,52 +108,92 @@ export default async function Page({ searchParams }) {
     await leerTokenUsuario(token)
   );
 
-  return h("main", {
-    className: "card mx-auto mt-12 max-w-lg space-y-4"
-  },
-    h("h1", {
-      className: "page-title"
-    }, "Bienvenido, " + usuario.nombre),
-
-    h("p", {
-      className: "text-sm text-slate-600"
-    }, perfiles.length || estadoMfa?.administrador
-      ? "Selecciona tu espacio de trabajo."
-      : "Todavía no tienes propiedades ni compras con nosotros."),
-
-    !perfiles.length && !estadoMfa?.administrador && h("a", {
-      href: "/publicar",
-      className: "btn-primary block w-full text-center"
-    }, "Publicar mi propiedad"),
-
-    administrador && h("a", {
+  const espaciosDisponibles = [
+    administrador && {
       href: "/admin",
-      className: "btn-primary block w-full text-center"
-    }, "Panel administrativo"),
+      Icono: FiGrid,
+      nombre: "Panel administrativo",
+      texto: "Inventario, ventas, cobranza y equipo."
+    },
+    ...perfiles.map(perfil => ({
+      href: espacios[perfil.rol].href,
+      Icono: espacios[perfil.rol].Icono,
+      nombre: espacios[perfil.rol].nombre,
+      texto: espacios[perfil.rol].texto
+    }))
+  ].filter(Boolean);
 
-    ...perfiles.map(perfil =>
-      h("a", {
-        key: perfil.rol,
-        href: espacios[perfil.rol].href,
-        className: "btn-primary block w-full text-center"
-      }, espacios[perfil.rol].nombre)
-    ),
+  const tarjeta = "card flex items-center gap-4 !p-4 transition hover:border-brand-300 hover:shadow-lift";
 
-    h(AccesoUsuario, {
-      modalidad: "sesion",
-      estadoMfa,
-      adminAutorizado: Boolean(administrador),
-      correoDisponible: false,
-      googleDisponible: Boolean(
-        vinculacion.disponible &&
-        process.env.GOOGLE_CLIENT_ID &&
-        process.env.GOOGLE_CLIENT_SECRET
-      ),
-      resultadoVinculacion:
-        parametros?.vinculacion === "ok" &&
-        vinculacion.vinculada ? "ok"
-        : parametros?.vinculacion === "error" ? "error"
-        : null
-    })
+  return (
+    <main className="mx-auto mt-10 max-w-lg space-y-6 px-4 pb-12">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">Mi cuenta</p>
+        <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">Hola, {usuario.nombre}</h1>
+      </header>
+
+      {espaciosDisponibles.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold text-slate-500">Tus espacios</h2>
+          {espaciosDisponibles.map(({ href, Icono, nombre, texto }) => (
+            <a key={href} href={href} className={tarjeta}>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Icono size={20} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-slate-900">{nombre}</span>
+                <span className="block text-xs text-slate-500">{texto}</span>
+              </span>
+              <FiChevronRight className="text-slate-400" aria-hidden="true" />
+            </a>
+          ))}
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-slate-500">
+          {espaciosDisponibles.length ? "También puedes" : "¿Qué quieres hacer?"}
+        </h2>
+        <a href="/publicar" className={tarjeta}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-600">
+            <FiPlusCircle size={20} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-slate-900">Publicar mi propiedad</span>
+            <span className="block text-xs text-slate-500">La revisamos y la publicamos por ti.</span>
+          </span>
+          <FiChevronRight className="text-slate-400" aria-hidden="true" />
+        </a>
+        <a href="/" className={tarjeta}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+            <FiSearch size={20} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-slate-900">Buscar propiedades</span>
+            <span className="block text-xs text-slate-500">Venta, alquiler y anticrético.</span>
+          </span>
+          <FiChevronRight className="text-slate-400" aria-hidden="true" />
+        </a>
+      </section>
+
+      <section className="card">
+        {h(AccesoUsuario, {
+          modalidad: "sesion",
+          estadoMfa,
+          adminAutorizado: Boolean(administrador),
+          correoDisponible: false,
+          googleDisponible: Boolean(
+            vinculacion.disponible &&
+            process.env.GOOGLE_CLIENT_ID &&
+            process.env.GOOGLE_CLIENT_SECRET
+          ),
+          resultadoVinculacion:
+            parametros?.vinculacion === "ok" &&
+            vinculacion.vinculada ? "ok"
+            : parametros?.vinculacion === "error" ? "error"
+            : null
+        })}
+      </section>
+    </main>
   );
 }

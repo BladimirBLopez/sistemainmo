@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { ofrecerInvitacion } from "@/components/admin/ofrecerInvitacion";
 import { normalizarNumero } from "@/lib/normalizar-numero";
 
 export default function NuevaInversion({ inversionistaId, proyectos }) {
@@ -27,6 +28,7 @@ export default function NuevaInversion({ inversionistaId, proyectos }) {
       const resultado = await respuesta.json();
       if (!respuesta.ok) throw new Error(resultado.error || "No se pudo guardar");
       toast.success("Inversión registrada");
+      ofrecerInvitacion(resultado.invitacion);
       setAbierto(false);
       router.refresh();
     } catch (fallo) {

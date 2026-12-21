@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import { ofrecerInvitacion } from "@/components/admin/ofrecerInvitacion";
 
 const clases = "input";
 
@@ -47,6 +48,7 @@ export default function FormularioAgente({ agente = null }) {
       }
 
       toast.success(agente ? "Agente actualizado" : "Agente registrado");
+      ofrecerInvitacion(resultado.invitacion);
       formRef.current?.dispatchEvent(new Event("guardado"));
       router.push(`/admin/agentes/${resultado.id}`);
       router.refresh();
@@ -113,8 +115,8 @@ export default function FormularioAgente({ agente = null }) {
           </div>
 
           <p className="sm:col-span-2 text-xs text-slate-500">
-            El agente entra con su cuenta de Google. Después de guardar,
-            invítalo desde Equipo → Accesos (usa su Gmail como correo).
+            El agente entra con su cuenta de Google: usa su Gmail como correo.
+            Al guardar, su invitación queda lista para enviarla por WhatsApp.
           </p>
 
           {agente && (
