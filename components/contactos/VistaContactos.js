@@ -1,27 +1,29 @@
 import Link from "next/link";
 import { LuChevronRight } from "react-icons/lu";
-import { Encabezado, Filtros, Indicadores, Vacio, Avatar } from "@/components/ui";
+import { Encabezado, Filtros, Vacio, Vistas, Avatar } from "@/components/ui";
 import EtiquetasContacto from "@/components/contactos/EtiquetasContacto";
 import { FILTROS_CONTACTO } from "@/lib/contactos-opciones";
-import { LuKeyRound, LuTarget, LuUserCheck, LuUsers } from "react-icons/lu";
 
 // Lista de contactos (admin y asesor). base: "/admin" o "/agente".
 export default function VistaContactos({ base, contactos, resumen, q, etiqueta, puedeCrear = false }) {
-  const filtro = (valor, n) => `${base}/clientes?${new URLSearchParams({ ...(q ? { q } : {}), ...(valor ? { etiqueta: valor } : {}) })}`;
+  const filtro = valor => {
+    const t = new URLSearchParams({ ...(q ? { q } : {}), ...(valor ? { etiqueta: valor } : {}) }).toString();
+    return t ? `${base}/clientes?${t}` : `${base}/clientes`;
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Encabezado
         titulo={base === "/admin" ? "Contactos" : "Mis contactos"}
         descripcion="Una ficha por persona. Se crea sola cuando alguien consulta, compra o publica su inmueble."
         accion={puedeCrear ? { href: `${base}/clientes/nuevo`, texto: "Nuevo" } : null}
       />
 
-      <Indicadores items={[
-        { icono: LuTarget, titulo: "Interesados", valor: resumen.interesados, detalle: "Con una consulta abierta", href: filtro("interesado") },
-        { icono: LuUserCheck, titulo: "Clientes", valor: resumen.clientes, detalle: "Compraron o reservaron", tono: "ok", href: filtro("cliente") },
-        { icono: LuKeyRound, titulo: "Propietarios", valor: resumen.propietarios, detalle: "Con inmueble registrado", href: filtro("propietario") },
-        { icono: LuUsers, titulo: "Total", valor: resumen.total, tono: "neutro", href: filtro("") }
+      <Vistas activa={etiqueta || "todos"} items={[
+        { clave: "todos", texto: "Todos", n: resumen.total, href: filtro("") },
+        { clave: "interesado", texto: "Interesados", n: resumen.interesados, href: filtro("interesado") },
+        { clave: "cliente", texto: "Clientes", n: resumen.clientes, href: filtro("cliente") },
+        { clave: "propietario", texto: "Propietarios", n: resumen.propietarios, href: filtro("propietario") }
       ]} />
 
       <Filtros

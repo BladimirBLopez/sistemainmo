@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
-import { LuHandshake, LuSparkles, LuTriangleAlert, LuUsers } from "react-icons/lu";
+import { Encabezado, Filtros, Vacio, Vistas } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +34,8 @@ export default async function LeadsPage({ searchParams }) {
   const prioridad = prioridades.includes(p.prioridad) ? p.prioridad : "";
   const agenteId = typeof p.agente_id === "string" &&
     /^[1-9]\d{0,18}$/.test(p.agente_id) ? p.agente_id : "";
+  // seguimiento=vencido: solo los que tienen la proxima accion atrasada.
+  const vencidos = p.seguimiento === "vencido";
 
   const patron = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 
@@ -57,6 +58,11 @@ export default async function LeadsPage({ searchParams }) {
       )
       AND (${estado} = '' OR l.estado = ${estado})
       AND (${prioridad} = '' OR l.prioridad = ${prioridad})
+      AND (
+        NOT ${vencidos}::boolean
+        OR (l.proximo_seguimiento_en < NOW()
+          AND l.estado NOT IN ('ganado', 'perdido', 'pausado'))
+      )
       AND (
         ${agenteId || null}::bigint IS NULL
         OR l.agente_id = ${agenteId || null}::bigint
@@ -92,9 +98,19 @@ export default async function LeadsPage({ searchParams }) {
 
   const datos = resumen[0];
 
+  // Atajos: mantienen la busqueda, la prioridad y el asesor elegidos.
+  const enlace = cambios => {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries({ q, prioridad, agente_id: agenteId, ...cambios })) if (v) u.set(k, v);
+    const t = u.toString();
+    return t ? `/admin/leads?${t}` : "/admin/leads";
+  };
+  const activa = vencidos ? "vencidos" : estado === "nuevo" ? "nuevos"
+    : estado === "negociacion" ? "negociacion" : estado ? null : "todos";
+
   return (
     <>
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-5">
 
         <Encabezado
           titulo="Interesados"
@@ -102,11 +118,11 @@ export default async function LeadsPage({ searchParams }) {
           accion={{ href: "/admin/leads/nuevo", texto: "Nuevo" }}
         />
 
-        <Indicadores items={[
-          { icono: LuUsers, titulo: "Total", valor: datos.total, detalle: "Registrados" },
-          { icono: LuSparkles, titulo: "Nuevos", valor: datos.nuevos, detalle: "Sin contactar", tono: "ok" },
-          { icono: LuHandshake, titulo: "En negociación", valor: datos.negociacion, detalle: "En proceso", tono: "alerta" },
-          { icono: LuTriangleAlert, titulo: "Seguimientos vencidos", valor: datos.pendientes, detalle: "Requieren atención", tono: datos.pendientes ? "peligro" : "neutro" }
+        <Vistas activa={activa} items={[
+          { clave: "todos", texto: "Todos", n: datos.total, href: enlace({}) },
+          { clave: "vencidos", texto: "Seguimiento atrasado", n: datos.pendientes, tono: "peligro", href: enlace({ seguimiento: "vencido" }) },
+          { clave: "nuevos", texto: "Nuevos", n: datos.nuevos, href: enlace({ estado: "nuevo" }) },
+          { clave: "negociacion", texto: "En negociación", n: datos.negociacion, href: enlace({ estado: "negociacion" }) }
         ]} />
 
         <Filtros
@@ -115,6 +131,7 @@ export default async function LeadsPage({ searchParams }) {
           activos={[estado, prioridad, agenteId].filter(Boolean).length}
           limpiar="/admin/leads"
         >
+          {vencidos && <input type="hidden" name="seguimiento" value="vencido" />}
           <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
             <option value="">Todos los estados</option>
             {Object.entries(estados).map(([v, t]) => (
@@ -136,14 +153,13 @@ export default async function LeadsPage({ searchParams }) {
         </Filtros>
 
         <section className="card">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-base font-bold text-slate-900">Seguimiento</h2>
-            <span className="text-sm text-slate-500">{leads.length} {leads.length === 1 ? "resultado" : "resultados"}</span>
-          </div>
+          <p className="mb-1 text-xs text-slate-500">
+            {leads.length} {leads.length === 1 ? "interesado" : "interesados"} · primero los urgentes
+          </p>
 
           {leads.length === 0 ? (
             <Vacio
-              titulo={q || estado || prioridad || agenteId ? "Nada coincide con la búsqueda." : "Aún no hay interesados."}
+              titulo={q || estado || prioridad || agenteId || vencidos ? "Nada coincide con la búsqueda." : "Aún no hay interesados."}
               texto="Los que escriben desde la web o WhatsApp aparecen aquí solos."
             />
           ) : (

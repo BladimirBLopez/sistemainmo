@@ -102,7 +102,7 @@ export function Indicadores({ items }) {
       {lista.map(({ titulo, valor, detalle, tono = "marca", href, icono: Icono, tendencia, progreso }, i) => {
         const ultimo = impar && i === lista.length - 1;
         const clase = cn(
-          "flex flex-col rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm",
+          "flex flex-col rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-sm sm:p-4",
           ultimo && "col-span-2 lg:col-span-1",
           href && "transition hover:border-slate-300 hover:shadow-md"
         );
@@ -119,7 +119,7 @@ export function Indicadores({ items }) {
                 </span>
               )}
             </div>
-            <p className={`num mt-2 break-words text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-[1.625rem] ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
+            <p className={`num mt-1.5 break-words text-xl font-semibold leading-tight tracking-tight sm:mt-2 sm:text-[1.625rem] ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
               {valor}
             </p>
             {(conTendencia || detalle) && (
@@ -137,6 +137,38 @@ export function Indicadores({ items }) {
           : <div key={titulo} className={clase}>{contenido}</div>;
       })}
     </div>
+  );
+}
+
+// Atajos de filtro con su cantidad, como las pestanas de estado de
+// las apps SaaS: se ve cuantos hay de cada grupo y con un toque se
+// filtra la lista. En el celular se deslizan de lado.
+// items: [{ clave, texto, n, href, tono }]; tono "peligro" pinta la
+// cantidad en rojo cuando hay alguno.
+export function Vistas({ items, activa, etiqueta = "Filtros rápidos" }) {
+  return (
+    <nav aria-label={etiqueta} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0">
+      <div className="flex w-max gap-2">
+        {items.map(({ clave, texto, n, href, tono }) => {
+          const on = activa === clave;
+          return (
+            <Link key={clave} href={href} aria-current={on ? "page" : undefined}
+              className={cn(
+                "inline-flex items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pl-3.5 pr-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
+                on ? "border-brand-600 bg-brand-600 text-white shadow-sm shadow-brand-600/25"
+                  : "border-slate-200/80 bg-white text-slate-700 shadow-sm hover:border-slate-300"
+              )}>
+              {texto}
+              <span className={cn("num min-w-[1.5rem] rounded-full px-1.5 py-0.5 text-center text-xs font-semibold",
+                on ? "bg-white/20 text-white"
+                  : tono === "peligro" && n > 0 ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600")}>
+                {n}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 

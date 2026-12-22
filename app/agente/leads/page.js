@@ -1,10 +1,9 @@
 import FilaLead from "@/components/leads/FilaLead";
-import { Encabezado, Filtros, Indicadores } from "@/components/ui";
+import { Encabezado, Filtros, Vistas } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
-import { LuHandshake, LuSparkles, LuUsers } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +30,8 @@ export default async function MisLeads({ searchParams }) {
   const prioridades = ["baja", "media", "alta", "urgente"];
   const prioridad = prioridades.includes(p.prioridad) ? p.prioridad : "";
   const patron = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  // seguimiento=vencido: solo los que tienen la proxima accion atrasada.
+  const vencidos = p.seguimiento === "vencido";
 
   const [leads, resumen] = await Promise.all([
     sql`
@@ -50,6 +51,11 @@ export default async function MisLeads({ searchParams }) {
         )
         AND (${estado} = '' OR l.estado = ${estado})
         AND (${prioridad} = '' OR l.prioridad = ${prioridad})
+        AND (
+          NOT ${vencidos}::boolean
+          OR (l.proximo_seguimiento_en < NOW()
+            AND l.estado NOT IN ('ganado', 'perdido', 'pausado'))
+        )
       ORDER BY l.actualizado_en DESC
       LIMIT 200
     `,
@@ -57,11 +63,25 @@ export default async function MisLeads({ searchParams }) {
       SELECT
         COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE estado = 'nuevo')::int AS nuevos,
-        COUNT(*) FILTER (WHERE estado = 'negociacion')::int AS negociacion
+        COUNT(*) FILTER (WHERE estado = 'negociacion')::int AS negociacion,
+        COUNT(*) FILTER (
+          WHERE proximo_seguimiento_en < NOW()
+          AND estado NOT IN ('ganado', 'perdido', 'pausado')
+        )::int AS pendientes
       FROM public.leads
       WHERE agente_id = ${agente.id}
     `
   ]);
+
+  const datos = resumen[0];
+  const enlace = cambios => {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries({ q, prioridad, ...cambios })) if (v) u.set(k, v);
+    const t = u.toString();
+    return t ? `/agente/leads?${t}` : "/agente/leads";
+  };
+  const activa = vencidos ? "vencidos" : estado === "nuevo" ? "nuevos"
+    : estado === "negociacion" ? "negociacion" : estado ? null : "todos";
 
   return (
     <>
@@ -72,10 +92,11 @@ export default async function MisLeads({ searchParams }) {
           accion={{ href: "/agente/leads/nuevo", texto: "Nuevo" }}
         />
 
-        <Indicadores items={[
-          { icono: LuUsers, titulo: "Asignados", valor: resumen[0].total },
-          { icono: LuSparkles, titulo: "Nuevos", valor: resumen[0].nuevos, detalle: "Sin contactar", tono: "ok" },
-          { icono: LuHandshake, titulo: "En negociación", valor: resumen[0].negociacion, tono: "alerta" }
+        <Vistas activa={activa} items={[
+          { clave: "todos", texto: "Todos", n: datos.total, href: enlace({}) },
+          { clave: "vencidos", texto: "Seguimiento atrasado", n: datos.pendientes, tono: "peligro", href: enlace({ seguimiento: "vencido" }) },
+          { clave: "nuevos", texto: "Nuevos", n: datos.nuevos, href: enlace({ estado: "nuevo" }) },
+          { clave: "negociacion", texto: "En negociación", n: datos.negociacion, href: enlace({ estado: "negociacion" }) }
         ]} />
 
         <Filtros
@@ -84,6 +105,7 @@ export default async function MisLeads({ searchParams }) {
           activos={[estado, prioridad].filter(Boolean).length}
           limpiar="/agente/leads"
         >
+          {vencidos && <input type="hidden" name="seguimiento" value="vencido" />}
           <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
             <option value="">Todos los estados</option>
             {Object.entries(estados).map(([v, t]) => (
@@ -97,9 +119,9 @@ export default async function MisLeads({ searchParams }) {
           </select>
         </Filtros>
 
-        <section className="card divide-y divide-slate-100 !py-1">
-          <p className="py-3 text-sm text-slate-500">
-            {leads.length} {leads.length === 1 ? "resultado" : "resultados"}
+        <section className="card divide-y divide-slate-100">
+          <p className="pb-1 text-xs text-slate-500">
+            {leads.length} {leads.length === 1 ? "interesado" : "interesados"} · los más recientes primero
           </p>
 
           {leads.map(l => (
