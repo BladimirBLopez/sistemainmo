@@ -9,6 +9,7 @@ import {
   FiMoreHorizontal, FiSearch, FiShoppingBag, FiSliders, FiSun, FiTruck
 } from "react-icons/fi";
 import TarjetaInmueble from "@/components/TarjetaInmueble";
+import BotonIngresar from "@/components/BotonIngresar";
 import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 
 const MapaPublico = dynamic(() => import("./MapaPublico"), {
@@ -39,7 +40,7 @@ const OPERACIONES = [
 
 // Buscar en el mapa (/mapa). La lista del inicio (/) muestra la
 // misma busqueda sin mapa; ambas comparten los mismos filtros.
-export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [] }) {
+export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [], conSesion = false }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [menu, setMenu] = useState("");
@@ -408,12 +409,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
             <FiList size={14} aria-hidden="true" /> Ver lista
           </Link>
 
-          <Link
-            href="/acceso"
-            className="btn-ghost btn-sm"
-          >
-            Entrar
-          </Link>
+          <BotonIngresar conSesion={conSesion} className="btn-ghost btn-sm" />
         </div>
 
         <form

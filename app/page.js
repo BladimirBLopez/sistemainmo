@@ -4,6 +4,7 @@ import {
   FiArrowRight, FiCheckCircle, FiHome, FiMap, FiSmartphone, FiTool
 } from "react-icons/fi";
 import ChatPublico from "@/components/ChatPublico";
+import BotonIngresar from "@/components/BotonIngresar";
 import TarjetaInmueble from "@/components/TarjetaInmueble";
 import TarjetaProyecto from "@/components/TarjetaProyecto";
 import BuscadorInmuebles, {
@@ -87,10 +88,8 @@ export default async function Inicio({ searchParams }) {
           <Link href="/publicar" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-brand-100 hover:bg-white/10 sm:inline-block">
             Publicar mi inmueble
           </Link>
-          <Link href={usuario ? "/acceso?seleccionar=1" : "/acceso"}
-            className="rounded-lg border border-white/25 px-3 py-2 text-sm font-medium hover:bg-white/10">
-            {usuario ? "Mi cuenta" : "Entrar"}
-          </Link>
+          <BotonIngresar conSesion={Boolean(usuario)}
+            className="rounded-lg border border-white/25 px-3 py-2 text-sm font-medium hover:bg-white/10" />
         </div>
 
         <section className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pb-12 sm:pt-10">

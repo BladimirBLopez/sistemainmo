@@ -19,6 +19,8 @@ import {
   mensajeErrorUsuario
 } from "@/lib/solicitud-usuario";
 
+import OpcionesIngreso from "@/components/OpcionesIngreso";
+
 export default function AccesoUsuario({
   modalidad,
   correoDisponible,
@@ -368,7 +370,7 @@ export default function AccesoUsuario({
       className: acceso && googleDisponible ? "btn-ghost w-full" : "btn-primary w-full"
     }, ocupado ? "Procesando..." : acceso ? "Entrar" : titulo),
 
-    acceso && h("a", {
+    acceso && correoDisponible && h("a", {
       href: "/recuperar-contrasena",
       rel: "noreferrer",
       className: "block text-center text-sm text-slate-600 hover:text-brand-800"
@@ -381,19 +383,11 @@ export default function AccesoUsuario({
   // queda plegada solo para cuentas antiguas que la tienen.
   const ingreso = acceso && googleDisponible
     ? [
-        h("p", { key: "t", className: "text-sm text-slate-600" },
-          "Usa tu cuenta de Google. Si eres cliente, asesor o inversionista, entra con el Gmail que nos diste."),
-        h("a", {
-          key: "g",
-          href: ocupado ? undefined : "/api/auth/google",
-          "aria-disabled": ocupado,
-          rel: "noreferrer",
-          className: "btn-primary w-full"
-        }, "Continuar con Google"),
+        h(OpcionesIngreso, { key: "g", desactivado: ocupado }),
         formulario && h("details", { key: "p", className: "border-t border-[#eef1f5] pt-3" },
           h("summary", {
             className: "cursor-pointer list-none text-center text-sm text-slate-600 hover:text-brand-800"
-          }, "Entrar con correo y contraseña"),
+          }, "¿Tienes contraseña de antes? Entra con tu correo"),
           h("div", { className: "mt-4" }, formulario)
         )
       ]
@@ -411,7 +405,7 @@ export default function AccesoUsuario({
       h("div", { className: "card space-y-4 !p-6" },
         h("h1", {
           className: "page-title"
-        }, acceso ? "Entrar" : titulo),
+        }, acceso ? "Entra o crea tu cuenta" : titulo),
 
         error && h("p", {
           role: "alert",

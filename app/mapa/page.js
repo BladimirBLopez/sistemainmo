@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import ChatPublico from "@/components/ChatPublico";
+import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario";
 import ExploradorMapa from "@/components/ExploradorMapa";
 import { buscarPropiedadesPublicas, normalizarFiltros } from "@/lib/propiedades-publicas";
 
@@ -11,7 +13,11 @@ export const metadata = {
 
 export default async function MapaPage({ searchParams }) {
   const filtros = normalizarFiltros((await searchParams) ?? {});
-  const resultado = await buscarPropiedadesPublicas(filtros, { limite: 60 });
+  const token = (await cookies()).get(USUARIO_COOKIE_NAME)?.value;
+  const [resultado, usuario] = await Promise.all([
+    buscarPropiedadesPublicas(filtros, { limite: 60 }),
+    token ? verificarSesionUsuario(token).catch(() => null) : null
+  ]);
 
   return (
     <main className="bg-slate-50">
@@ -23,6 +29,7 @@ export default async function MapaPage({ searchParams }) {
         filtros={filtros}
         total={resultado.total}
         propiedadesIniciales={resultado.items}
+        conSesion={Boolean(usuario)}
       />
       <ChatPublico modoMapa />
     </main>

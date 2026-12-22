@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
+import BotonIngresar from "@/components/BotonIngresar";
 
 // Cabecera de las paginas publicas (proyecto, propiedad, publicar,
 // trabaja). El inicio tiene la suya, con el buscador.
@@ -16,9 +17,7 @@ export default function CabeceraPublica({ conSesion = false, volver = null, anch
               <FiArrowLeft size={15} aria-hidden="true" /> {volver.texto}
             </Link>
           )}
-          <Link href={conSesion ? "/acceso?seleccionar=1" : "/acceso"} className="text-slate-600 hover:text-brand-800">
-            {conSesion ? "Mi cuenta" : "Entrar"}
-          </Link>
+          <BotonIngresar conSesion={conSesion} className="text-slate-600 hover:text-brand-800" />
         </nav>
       </div>
     </header>
