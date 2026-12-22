@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ofrecerAviso } from "@/components/admin/avisoAcceso";
 import { accionEquipo } from "./accionEquipo";
+import { CampoProvisoria, EntregaAcceso } from "./DarClave";
+import { generarClaveProvisoria } from "@/lib/clave-provisoria";
 
 const ROLES = [
   {
@@ -20,14 +22,19 @@ const ROLES = [
   }
 ];
 
-// Agregar a alguien al equipo con su cuenta de Google. No hay
-// invitaciones ni contraseñas: entra con ese Gmail y el sistema
-// lo reconoce solo.
+// Agregar a alguien al equipo. Entra con Google (si su correo es
+// Gmail) o con su correo y la contraseña provisoria que se le da
+// aqui; al terminar, se le envian sus datos por WhatsApp.
 export default function AgregarPersona() {
   const router = useRouter();
   const [rol, setRol] = useState("asesor");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [conClave, setConClave] = useState(true);
+  const [clave, setClave] = useState("");
+  // Se genera en el navegador (no en el servidor) para que no cambie al cargar.
+  useEffect(() => { setClave(generarClaveProvisoria()); }, []);
+  const [entrega, setEntrega] = useState(null);
 
   async function guardar(evento) {
     evento.preventDefault();
@@ -54,6 +61,22 @@ export default function AgregarPersona() {
         if (!respuesta.ok) throw new Error(datos.error || "No se pudo agregar al asesor.");
       }
 
+      if (conClave) {
+        try {
+          await accionEquipo({ accion: "dar_clave", nombre, email, clave });
+        } catch (fallo) {
+          // La persona ya quedo agregada; la contraseña se puede dar luego.
+          toast.error(`Se agregó, pero no se guardó la contraseña: ${fallo.message} Usa el botón Contraseña en su fila.`);
+          router.replace("/admin/equipo");
+          router.refresh();
+          return;
+        }
+        toast.success(rol === "admin" ? "Administrador agregado" : "Asesor agregado");
+        setEntrega({ nombre, email, telefono, tipo: rol });
+        setGuardando(false);
+        return;
+      }
+
       toast.success(rol === "admin" ? "Administrador agregado" : "Asesor agregado");
       ofrecerAviso({ nombre, email, telefono, tipo: rol });
       router.replace("/admin/equipo");
@@ -64,12 +87,24 @@ export default function AgregarPersona() {
     }
   }
 
+  if (entrega) {
+    return (
+      <section className="card space-y-4">
+        <h2 className="font-display text-lg font-semibold text-brand-950">Agregar persona</h2>
+        <EntregaAcceso persona={entrega} clave={clave} alTerminar={() => {
+          router.replace("/admin/equipo");
+          router.refresh();
+        }} />
+      </section>
+    );
+  }
+
   return (
     <form onSubmit={guardar} className="card space-y-5">
       <div>
         <h2 className="font-display text-lg font-semibold text-brand-950">Agregar persona</h2>
         <p className="mt-0.5 text-sm text-slate-500">
-          Entrará con esta cuenta de Google. Sin contraseñas ni invitaciones.
+          Entrará con su correo y una contraseña provisoria, o con Google si su correo es Gmail.
         </p>
       </div>
 
@@ -98,9 +133,9 @@ export default function AgregarPersona() {
           <input id="nombre" name="nombre" required minLength={2} maxLength={150} autoComplete="off" className="input" />
         </div>
         <div>
-          <label htmlFor="email" className="label">Correo de Google (Gmail)</label>
+          <label htmlFor="email" className="label">Correo</label>
           <input id="email" name="email" type="email" required maxLength={180} autoComplete="off"
-            placeholder="nombre@gmail.com" className="input" />
+            placeholder="nombre@correo.com" className="input" />
         </div>
         <div>
           <label htmlFor="telefono" className="label">Celular (para avisarle)</label>
@@ -109,7 +144,21 @@ export default function AgregarPersona() {
         </div>
       </div>
 
-      {rol === "admin" && (
+      <div className="space-y-3 rounded-xl border border-slate-200/80 p-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input type="checkbox" checked={conClave} onChange={e => setConClave(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-brand-600" />
+          <span>
+            <span className="block text-sm font-semibold text-slate-900">Darle una contraseña</span>
+            <span className="block text-xs text-slate-500">
+              Al guardar te mostramos sus datos para enviárselos por WhatsApp. Sin esto, solo podrá entrar con Google.
+            </span>
+          </span>
+        </label>
+        {conClave && <CampoProvisoria valor={clave} alCambiar={setClave} />}
+      </div>
+
+      {(rol === "admin" || conClave) && (
         <p className="alert alert-info text-sm">
           Te pediremos tu huella o llave para confirmar este cambio.
         </p>

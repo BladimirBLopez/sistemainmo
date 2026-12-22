@@ -7,8 +7,16 @@ const SITIO = "https://sistemainmo.vercel.app/acceso";
 
 // Mensaje de WhatsApp: "tu acceso esta listo, entra con tu Gmail".
 // Al administrador se le avisa ademas que registrara su huella.
-export function mensajeAcceso({ nombre, email, telefono, tipo }) {
-  const texto = tipo === "admin"
+// Con clave: le llegan su correo y su contraseña provisoria.
+export function mensajeAcceso({ nombre, email, telefono, tipo, clave }) {
+  const texto = clave
+    ? `Hola ${nombre}, ya tienes acceso a Bolivia Market${tipo === "admin" ? " como administrador" : ""}.\n\n` +
+      `Entra en: ${SITIO}\n` +
+      `Correo: ${email}\n` +
+      `Contraseña provisoria: ${clave}\n\n` +
+      `Al entrar te pedirá crear tu propia contraseña` +
+      (tipo === "admin" ? " y registrar tu huella o llave de seguridad." : ".")
+    : tipo === "admin"
     ? `Hola ${nombre}, te agregamos como administrador de Bolivia Market. ` +
       `Entra en ${SITIO} con tu cuenta de Google (${email}). ` +
       `La primera vez te pediremos registrar tu huella o llave de seguridad.`

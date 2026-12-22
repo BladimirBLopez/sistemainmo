@@ -9,6 +9,7 @@ import { Vacio, Avatar } from "@/components/ui";
 import { fecha } from "@/lib/formato";
 import { mensajeAcceso } from "@/components/admin/avisoAcceso";
 import { accionEquipo } from "./accionEquipo";
+import DarClave from "./DarClave";
 
 
 // Estado de acceso en palabras simples.
@@ -53,6 +54,10 @@ function Fila({ m, esYo, ocupado, cambiar }) {
             className="btn-ghost btn-sm">
             Avisar
           </a>
+        )}
+
+        {m.activo && !esYo && m.email && (
+          <DarClave persona={{ nombre: m.nombre, email: m.email, telefono: m.telefono, tipo: m.rol }} />
         )}
 
         {admin && !esYo && (
@@ -122,13 +127,13 @@ export default function ListaEquipo({ miembros, miUsuarioId }) {
       {grupo("Administradores", admins, null)}
       <p className="-mt-3 flex items-start gap-2 text-xs text-slate-500">
         <LuShield className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
-        Ven y cambian todo el sistema. Entran con Google y confirman con su huella o llave.
+        Ven y cambian todo el sistema. Entran con Google o con su correo y contraseña, y confirman con su huella o llave.
       </p>
 
       {grupo("Asesores", asesores, (
         <Vacio
           titulo="Aún no hay asesores."
-          texto="Agrega uno con su Gmail o aprueba una solicitud de “Trabaja con nosotros”."
+          texto="Agrega uno con su correo y contraseña, o aprueba una solicitud de “Trabaja con nosotros”."
           accion={{ href: "/admin/equipo?agregar=1", texto: "Agregar persona" }}
         />
       ))}

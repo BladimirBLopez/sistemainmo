@@ -16,10 +16,11 @@ import {
 import { createElement as h } from "react";
 import {
   LuBriefcase, LuChevronRight, LuLayoutDashboard, LuHouse,
-  LuClock, LuCirclePlus, LuSearch, LuTrendingUp
+  LuClock, LuCirclePlus, LuSearch, LuTrendingUp, LuKeyRound
 } from "react-icons/lu";
 
 import AccesoUsuario from "@/components/AccesoUsuario";
+import { estadoClave } from "@/lib/clave-usuario";
 import { mensajeErrorAcceso } from "@/lib/errores-acceso";
 import { misSolicitudes } from "@/lib/solicitudes";
 
@@ -57,6 +58,10 @@ export default async function Page({ searchParams }) {
   }
 
   const { usuario, perfiles } = acceso;
+
+  // Contraseña provisoria (la dio el administrador): primero la cambia.
+  const clave = await estadoClave(token).catch(() => null);
+  if (clave?.debeCambiar) redirect("/acceso/clave");
   // bienvenida=1: en este ingreso la cuenta se conecto a
   // fichas que ya existian con su correo. Se muestra Mi cuenta
   // con un aviso en vez de entrar directo a un espacio.
@@ -219,6 +224,23 @@ export default async function Page({ searchParams }) {
           <LuChevronRight className="text-slate-400" aria-hidden="true" />
         </a>
       </section>
+
+      <a href="/acceso/clave" className={tarjeta}>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+          <LuKeyRound size={20} aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-900">
+            {clave?.tieneClave ? "Cambiar mi contraseña" : "Crear una contraseña"}
+          </span>
+          <span className="block text-xs text-slate-500">
+            {clave?.tieneClave
+              ? `Entras con ${usuario.email} y tu contraseña.`
+              : `Para entrar también con ${usuario.email} y contraseña, sin Google.`}
+          </span>
+        </span>
+        <LuChevronRight className="text-slate-400" aria-hidden="true" />
+      </a>
 
       <section className="card">
         {h(AccesoUsuario, {

@@ -43,8 +43,8 @@ export default function BotonIngresar({ conSesion = false, className = "", conIc
           <OpcionesIngreso />
 
           <p className="text-center text-xs text-slate-500">
-            ¿Tienes contraseña de antes?{" "}
-            <Link href="/acceso" className="font-medium text-brand-700 hover:underline">Entra con tu correo</Link>
+            ¿Tienes correo y contraseña?{" "}
+            <Link href="/acceso" className="font-medium text-brand-700 hover:underline">Entra aquí</Link>
           </p>
         </div>
       </dialog>

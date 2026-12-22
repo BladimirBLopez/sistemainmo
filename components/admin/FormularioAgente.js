@@ -115,8 +115,8 @@ export default function FormularioAgente({ agente = null }) {
           </div>
 
           <p className="sm:col-span-2 text-xs text-slate-500">
-            Usa su Gmail como correo: con esa cuenta de Google entrará
-            directo a su espacio, sin invitaciones ni contraseñas.
+            Entra con este correo: con Google si es Gmail, o con la
+            contraseña que le das en Equipo (botón «Contraseña»).
           </p>
 
           {agente && (

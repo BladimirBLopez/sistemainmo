@@ -4,6 +4,7 @@ import { leerTokenUsuario } from "@/lib/auth-usuario";
 import { obtenerAdministradorCentral } from "@/lib/autorizacion-usuario";
 import { leerJsonLimitado } from "@/lib/http-json";
 import { agregarAdministrador, cambiarEstadoAdministrador } from "@/lib/equipo";
+import { darAccesoConClave } from "@/lib/clave-usuario";
 import { aprobarSolicitud, rechazarSolicitud } from "@/lib/solicitudes";
 import { responder, error } from "@/lib/panel/actor";
 
@@ -19,13 +20,20 @@ const esquema = z.discriminatedUnion("accion", [
     email: z.string().trim().toLowerCase().email().max(180)
   }).strict(),
   z.object({ accion: z.literal("estado_admin"), id, activo: z.boolean() }).strict(),
+  z.object({
+    accion: z.literal("dar_clave"),
+    nombre: z.string().trim().min(2).max(150),
+    email: z.string().trim().toLowerCase().email().max(180),
+    clave: z.string().min(1).max(256)
+  }).strict(),
   z.object({ accion: z.literal("aprobar"), id }).strict(),
   z.object({ accion: z.literal("rechazar"), id }).strict()
 ]);
 
 // Acciones de la pagina Equipo. El middleware ya exige un
 // administrador en /api/admin; ademas, agregar o quitar a un
-// administrador pide haber confirmado la huella hace poco.
+// administrador, o darle una contraseña a alguien, pide haber
+// confirmado la huella hace poco.
 export async function POST(request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return error("Origen no permitido", 403);
@@ -54,7 +62,8 @@ export async function POST(request) {
 
   if (!v.success) {
     const campo = v.error.issues[0]?.path?.[0];
-    return error(campo === "email" ? "Escribe un correo válido." : campo === "nombre" ? "Escribe el nombre completo." : "Solicitud incorrecta");
+    return error(campo === "email" ? "Escribe un correo válido." : campo === "nombre" ? "Escribe el nombre completo."
+      : campo === "clave" ? "Escribe la contraseña." : "Solicitud incorrecta");
   }
 
   const d = v.data;
@@ -63,6 +72,7 @@ export async function POST(request) {
     const r =
       d.accion === "agregar_admin" ? await agregarAdministrador(identidad, d.nombre, d.email)
       : d.accion === "estado_admin" ? await cambiarEstadoAdministrador(identidad, d.id, d.activo)
+      : d.accion === "dar_clave" ? await darAccesoConClave(identidad, d)
       : d.accion === "aprobar" ? await aprobarSolicitud(identidad, d.id)
       : await rechazarSolicitud(identidad.id, d.id);
 

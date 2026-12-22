@@ -20,6 +20,8 @@ import {
 } from "@/lib/solicitud-usuario";
 
 import OpcionesIngreso from "@/components/OpcionesIngreso";
+import { CampoClave } from "@/components/FormularioClave";
+import { enlaceWhatsappEmpresa } from "@/lib/empresa";
 import Marca from "@/components/panel/Marca";
 
 export default function AccesoUsuario({
@@ -324,7 +326,7 @@ export default function AccesoUsuario({
   if (acceso) {
     campos.push(
       campo("email", "Correo electrónico", "email", "username", 254),
-      campo("password", "Contraseña", "password", "current-password", 256)
+      h(CampoClave, { key: "password", id: "password", etiqueta: "Contraseña", autoComplete: "current-password" })
     );
   } else if (tokenDisponible) {
     campos.push(
@@ -368,29 +370,36 @@ export default function AccesoUsuario({
     h("button", {
       type: "submit",
       disabled: ocupado,
-      className: acceso && googleDisponible ? "btn-ghost w-full" : "btn-primary w-full"
+      className: "btn-primary w-full"
     }, ocupado ? "Procesando..." : acceso ? "Entrar" : titulo),
 
-    acceso && correoDisponible && h("a", {
-      href: "/recuperar-contrasena",
-      rel: "noreferrer",
-      className: "block text-center text-sm text-slate-600 hover:text-brand-800"
-    }, "Olvidé mi contraseña")
+    acceso && (correoDisponible
+      ? h("a", {
+          href: "/recuperar-contrasena",
+          rel: "noreferrer",
+          className: "block text-center text-sm text-slate-600 hover:text-brand-800"
+        }, "Olvidé mi contraseña")
+      : h("p", { className: "text-center text-sm text-slate-500" },
+          "¿Olvidaste tu contraseña? ",
+          h("a", {
+            href: enlaceWhatsappEmpresa("Hola, olvidé mi contraseña de Bolivia Market."),
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "font-medium text-brand-700 hover:underline"
+          }, "Pide una nueva por WhatsApp")))
   );
 
   // Ingreso: una sola puerta, como los sistemas profesionales.
-  // Google primero (clientes, asesores e inversionistas entran con
-  // el Gmail que registramos; la cuenta se crea sola). La contraseña
-  // queda plegada solo para cuentas antiguas que la tienen.
+  // Con Google (la cuenta se crea sola) o con el correo y la
+  // contraseña que te dio el administrador o que creaste en Mi cuenta.
   const ingreso = acceso && googleDisponible
     ? [
-        h(OpcionesIngreso, { key: "g", desactivado: ocupado }),
-        formulario && h("details", { key: "p", className: "border-t border-slate-100 pt-3" },
-          h("summary", {
-            className: "cursor-pointer list-none text-center text-sm text-slate-600 hover:text-brand-800"
-          }, "¿Tienes contraseña de antes? Entra con tu correo"),
-          h("div", { className: "mt-4" }, formulario)
-        )
+        h(OpcionesIngreso, { key: "g", desactivado: ocupado, motivos: false }),
+        formulario && h("div", { key: "o", className: "flex items-center gap-3 text-xs text-slate-400" },
+          h("span", { className: "h-px flex-1 bg-slate-200" }),
+          "o entra con tu correo",
+          h("span", { className: "h-px flex-1 bg-slate-200" })),
+        formulario
       ]
     : [formulario];
 

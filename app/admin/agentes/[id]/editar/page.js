@@ -33,7 +33,7 @@ export default async function EditarAgentePage({ params }) {
       <div className="mx-auto max-w-4xl space-y-5">
         <Encabezado
           titulo="Editar asesor"
-          descripcion="Modifica sus datos, contraseña o estado de acceso."
+          descripcion="Modifica sus datos o su estado de acceso."
           volver={{ href: `/admin/agentes/${id}`, texto: "Volver al asesor" }}
         />
 
