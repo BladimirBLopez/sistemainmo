@@ -47,7 +47,8 @@ const FICHA_TONO = {
 
 // Color del anillo de avance por tono.
 const ANILLO_TONO = {
-  marca: "#4f46e5", ok: "#10b981", alerta: "#f59e0b", peligro: "#ef4444", neutro: "#94a3b8"
+  marca: "#4f46e5", ok: "#10b981", alerta: "#f59e0b", peligro: "#ef4444", neutro: "#94a3b8",
+  obra: "#c8923a"
 };
 
 // Anillo de avance (0 a 100) con el porcentaje al centro.
