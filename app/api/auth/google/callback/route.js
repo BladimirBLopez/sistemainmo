@@ -13,6 +13,7 @@ import {
   leerTokenUsuario
 } from "@/lib/auth-usuario";
 import {
+  DESTINOS_GOOGLE,
   GOOGLE_OAUTH_ORIGEN,
   origenGoogleValido,
   leerRetornoGoogle,
@@ -36,6 +37,8 @@ function finalizar(respuesta) {
 const RETORNO_ERROR = {
   usuario: "/acceso?error=",
   publicar: "/publicar?error=",
+  trabaja: "/trabaja?error=",
+  invertir: "/invertir?error=",
   vincular: "/acceso?seleccionar=1&vinculacion=error&error="
 };
 
@@ -144,7 +147,9 @@ export async function GET(request) {
       );
     }
 
-    if (modo !== "usuario" && modo !== "publicar") {
+    const destino = Object.hasOwn(DESTINOS_GOOGLE, modo) ? DESTINOS_GOOGLE[modo] : null;
+
+    if (modo !== "usuario" && !destino) {
       return volver("sinacceso");
     }
 
@@ -176,7 +181,7 @@ export async function GET(request) {
     // asesor, inversionista), Mi cuenta muestra un aviso.
     return entrar(
       token,
-      modo === "publicar" ? "/publicar"
+      destino ? destino
         : vinculados > 0 ? "/acceso?bienvenida=1"
         : "/acceso"
     );

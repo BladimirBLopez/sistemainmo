@@ -50,7 +50,7 @@ export default async function DetalleAgentePage({ params }) {
     <PanelShell>
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Volver href="/admin/agentes" texto="Asesores" />
+          <Volver href="/admin/equipo" texto="Equipo" />
 
           <Link
             href={`/admin/agentes/${id}/editar`}

@@ -16,11 +16,12 @@ import {
 import { createElement as h } from "react";
 import {
   FiBriefcase, FiChevronRight, FiGrid, FiHome,
-  FiPlusCircle, FiSearch, FiTrendingUp
+  FiClock, FiPlusCircle, FiSearch, FiTrendingUp
 } from "react-icons/fi";
 
 import AccesoUsuario from "@/components/AccesoUsuario";
 import { mensajeErrorAcceso } from "@/lib/errores-acceso";
+import { misSolicitudes } from "@/lib/solicitudes";
 
 import {
   registroUsuarioHabilitado
@@ -99,10 +100,13 @@ export default async function Page({ searchParams }) {
   // Administrador: paso 2 (confirmar identidad) antes de todo,
   // como Google o un banco. Ya confirmado y sin otros espacios,
   // entra directo al panel.
+  // Recien agregado como administrador (bienvenida): tambien
+  // va directo al paso 2 para registrar su huella.
+  if (estadoMfa?.administrador && !administrador && (!seleccionar || bienvenida)) {
+    redirect("/acceso/verificar");
+  }
+
   if (!seleccionar) {
-    if (estadoMfa?.administrador && !administrador) {
-      redirect("/acceso/verificar");
-    }
 
     if (administrador && perfiles.length === 0) {
       redirect("/admin");
@@ -113,9 +117,11 @@ export default async function Page({ searchParams }) {
     }
   }
 
-  const vinculacion = await consultarVinculacionGoogle(
-    await leerTokenUsuario(token)
-  );
+  const [vinculacion, solicitudes] = await Promise.all([
+    consultarVinculacionGoogle(await leerTokenUsuario(token)),
+    misSolicitudes(usuario.id).catch(() => [])
+  ]);
+  const postulacion = solicitudes.find(x => x.tipo === "asesor")?.estado ?? null;
 
   const espaciosDisponibles = [
     estadoMfa?.administrador && {
@@ -182,26 +188,22 @@ export default async function Page({ searchParams }) {
           </span>
           <FiChevronRight className="text-slate-400" aria-hidden="true" />
         </a>
-        {!perfiles.some(p => p.rol === "inversionista") && (
-          <a href="/invertir" className={tarjeta}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <FiTrendingUp size={20} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-slate-900">Quiero invertir</span>
-              <span className="block text-xs text-slate-500">Proyectos con seguimiento en línea.</span>
-            </span>
-            <FiChevronRight className="text-slate-400" aria-hidden="true" />
-          </a>
-        )}
         {!perfiles.some(p => p.rol === "agente") && !estadoMfa?.administrador && (
           <a href="/trabaja" className={tarjeta}>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              <FiBriefcase size={20} aria-hidden="true" />
+              {postulacion === "pendiente"
+                ? <FiClock size={20} aria-hidden="true" />
+                : <FiBriefcase size={20} aria-hidden="true" />}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-slate-900">Trabaja con nosotros</span>
-              <span className="block text-xs text-slate-500">Únete como asesor inmobiliario.</span>
+              <span className="block font-semibold text-slate-900">
+                {postulacion === "pendiente" ? "Tu postulación está en revisión" : "Trabaja con nosotros"}
+              </span>
+              <span className="block text-xs text-slate-500">
+                {postulacion === "pendiente"
+                  ? "Te escribiremos por WhatsApp. Al aprobarla verás aquí tu espacio comercial."
+                  : "Únete como asesor inmobiliario."}
+              </span>
             </span>
             <FiChevronRight className="text-slate-400" aria-hidden="true" />
           </a>

@@ -4,8 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar, FiFileText,
-  FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp, FiKey
+  FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign, FiTruck, FiTrendingUp
 } from "react-icons/fi";
+
+// Rutas que pertenecen a otro item del menu (la ficha de un
+// asesor se abre desde Equipo).
+const ALIAS = { "/admin/equipo": ["/admin/agentes"] };
+
+export function rutaActiva(ruta, href) {
+  return [href, ...(ALIAS[href] ?? [])].some(h => ruta === h || ruta.startsWith(`${h}/`));
+}
 
 export const secciones = [
   {
@@ -55,9 +63,8 @@ export const secciones = [
   {
     titulo: "Equipo",
     items: [
-      { nombre: "Asesores", Icono: FiUserCheck, href: "/admin/agentes" },
-      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" },
-      { nombre: "Accesos", Icono: FiKey, href: "/admin/accesos" }
+      { nombre: "Equipo", Icono: FiUserCheck, href: "/admin/equipo" },
+      { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" }
     ]
   }
 ];
@@ -79,7 +86,7 @@ function Titulo({ children }) {
 export default function MenuAdmin() {
   const ruta = usePathname();
 
-  const esActivo = (href) => ruta === href || ruta.startsWith(`${href}/`);
+  const esActivo = href => rutaActiva(ruta, href);
 
   return (
     <nav className="space-y-0.5" aria-label="Menu administrativo">

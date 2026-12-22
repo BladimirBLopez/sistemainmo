@@ -97,7 +97,7 @@ export default function Campanita({ tipo = "agente", className = "" }) {
             {items.map(n => (
               <Link
                 key={n.id}
-                href={`/${tipo}/leads`}
+                href={n.tipo?.startsWith("solicitud_") ? `/${tipo}/equipo?vista=solicitudes` : `/${tipo}/leads`}
                 onClick={() => { if (!n.leida) marcar(n.id); setAbierto(false); }}
                 className={`block border-b border-slate-100 px-4 py-3 text-sm hover:bg-slate-50 ${n.leida ? "text-slate-500" : "bg-amber-50/60 font-medium"}`}
               >

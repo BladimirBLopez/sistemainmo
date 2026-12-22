@@ -19,6 +19,7 @@ import { NextResponse } from "next/server";
 import {
   GOOGLE_OAUTH_COOKIE,
   GOOGLE_OAUTH_COOKIE_OPTIONS,
+  DESTINOS_GOOGLE,
   GOOGLE_OAUTH_ORIGEN,
   origenGoogleValido,
   prepararGoogleOAuth
@@ -40,8 +41,8 @@ function volver(codigo) {
   return respuesta;
 }
 
-// Inicia "Continuar con Google" desde /acceso o desde
-// /publicar (?destino=publicar).
+// Inicia "Continuar con Google" desde /acceso o desde una
+// pagina publica (?destino=publicar | trabaja | invertir).
 export async function GET(request) {
   try {
     if (!origenGoogleValido(request)) {
@@ -61,7 +62,7 @@ export async function GET(request) {
 
     const flujo = prepararGoogleOAuth(
       request,
-      destino === "publicar" ? "publicar" : "usuario"
+      Object.hasOwn(DESTINOS_GOOGLE, destino) ? destino : "usuario"
     );
 
     const respuesta = NextResponse.redirect(
