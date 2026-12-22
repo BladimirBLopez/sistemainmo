@@ -9,20 +9,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Azul tinta (texto, menu, botones). La marca dorada
-        // queda solo para la accion principal.
+        // Indigo: color principal (botones, enlaces, lo activo).
+        // 900 y 950 son grises casi negros para titulos y la barra
+        // inferior. El dorado (gold) queda para avance y acentos.
         brand: {
-          50: "#f1f4f9",
-          100: "#e2e8f1",
-          200: "#c5d1e2",
-          300: "#98abc8",
-          400: "#6580a7",
-          500: "#405d88",
-          600: "#2a4570",
-          700: "#1f375c",
-          800: "#182c4a",
-          900: "#12223a",
-          950: "#0c1728"
+          50: "#eef2ff",
+          100: "#e0e7ff",
+          200: "#c7d2fe",
+          300: "#a5b4fc",
+          400: "#818cf8",
+          500: "#6366f1",
+          600: "#4f46e5",
+          700: "#4338ca",
+          800: "#3730a3",
+          900: "#1e293b",
+          950: "#0f172a"
         },
         gold: {
           50: "#fbf8ee",
@@ -42,13 +43,13 @@ module.exports = {
       // Hojas con filete fino: esquinas contenidas y sombras
       // casi nulas (la jerarquia la dan las lineas, no la sombra).
       borderRadius: {
-        xl: "0.625rem",
-        "2xl": "0.75rem",
-        "3xl": "0.875rem"
+        xl: "0.75rem",
+        "2xl": "1rem",
+        "3xl": "1.25rem"
       },
       boxShadow: {
-        soft: "0 1px 0 rgba(18,34,58,.04)",
-        lift: "0 6px 20px rgba(18,34,58,.08)"
+        soft: "0 1px 2px rgba(15,23,42,.04)",
+        lift: "0 8px 24px rgba(15,23,42,.10)"
       },
       keyframes: {
         entrada: {

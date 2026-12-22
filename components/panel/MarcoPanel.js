@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiArrowLeft, FiMenu, FiPlus, FiUser, FiChevronDown } from "react-icons/fi";
+import { LuArrowLeft, LuMenu, LuPlus, LuUser, LuChevronDown } from "react-icons/lu";
 import Campanita from "@/components/Campanita";
 import BotonSalir from "@/components/BotonSalir";
 import HojaInferior from "@/components/HojaInferior";
@@ -24,7 +24,7 @@ function MenuCompleto({ menu, ruta, enHoja = false }) {
       {secciones.map((s, i) => (
         <div key={s.titulo ?? i}>
           {s.titulo && (
-            <p className="px-3 pb-1.5 text-xs font-semibold text-slate-400">{s.titulo}</p>
+            <p className={`pb-1.5 text-xs font-semibold text-slate-400 ${enHoja ? "px-1" : "px-3"}`}>{s.titulo}</p>
           )}
           <div className={enHoja ? "grid grid-cols-3 gap-2" : "space-y-0.5"}>
             {s.items.map(({ nombre, Icono, href, color }) => {
@@ -34,11 +34,11 @@ function MenuCompleto({ menu, ruta, enHoja = false }) {
                   key={href}
                   href={href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex flex-col items-center gap-2 rounded-2xl border px-1 py-3 text-center text-xs font-medium transition ${
-                    on ? "border-brand-300 bg-brand-50 text-brand-900" : "border-[#e2e6ec] bg-white text-slate-700 active:bg-slate-100"
+                  className={`flex flex-col items-center gap-2 rounded-2xl px-1 py-3.5 text-center text-xs font-medium transition ${
+                    on ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200" : "bg-slate-50 text-slate-700 active:bg-slate-100"
                   }`}
                 >
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-full ${color || s.color || "bg-brand-100 text-brand-700"}`}>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${color || s.color || "bg-brand-50 text-brand-600"}`}>
                     <Icono size={19} aria-hidden="true" />
                   </span>
                   <span className="leading-tight">{nombre}</span>
@@ -50,11 +50,11 @@ function MenuCompleto({ menu, ruta, enHoja = false }) {
                   aria-current={on ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
                     on
-                      ? "bg-brand-50 font-semibold text-brand-900 shadow-[inset_3px_0_0_0_#c8923a]"
-                      : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-brand-50 font-semibold text-brand-700"
+                      : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <Icono size={18} aria-hidden="true" className={on ? "text-brand-700" : "text-slate-400"} />
+                  <Icono size={18} aria-hidden="true" className={on ? "text-brand-600" : "text-slate-400"} />
                   {nombre}
                 </Link>
               );
@@ -73,9 +73,9 @@ function ListaCrear({ menu }) {
         <Link
           key={href}
           href={href}
-          className="flex items-center gap-3 rounded-2xl border border-[#e2e6ec] bg-white px-4 py-3.5 text-[15px] font-medium text-slate-800 active:bg-slate-100"
+          className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3.5 text-[15px] font-medium text-slate-800 active:bg-slate-100"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
             <Icono size={18} aria-hidden="true" />
           </span>
           {nombre}
@@ -118,19 +118,19 @@ export default function MarcoPanel({ espacio, children }) {
 
   return (
     <ContextoMarco.Provider value={contexto}>
-      <div className="marco-panel min-h-dvh bg-[#f4f6f8] lg:flex">
+      <div className="marco-panel min-h-dvh bg-white lg:flex">
         {/* Computadora: menu lateral */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[#e2e6ec] bg-white print:hidden lg:flex">
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white print:hidden lg:flex">
           <Link href={menu.raiz} className="px-5 py-5">
             <Marca etiqueta={menu.etiqueta} />
           </Link>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
             <MenuCompleto menu={menu} ruta={ruta} />
           </div>
-          <div className="space-y-0.5 border-t border-[#e2e6ec] p-3">
+          <div className="space-y-0.5 border-t border-slate-200/80 p-3">
             <Link href="/acceso?seleccionar=1"
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
-              <FiUser size={18} aria-hidden="true" /> Mi cuenta
+              <LuUser size={18} aria-hidden="true" /> Mi cuenta
             </Link>
             <BotonSalir />
           </div>
@@ -138,21 +138,21 @@ export default function MarcoPanel({ espacio, children }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Encabezado */}
-          <header className="sticky top-0 z-30 bg-brand-950 pt-[env(safe-area-inset-top)] text-white print:hidden lg:bg-[#f4f6f8]/90 lg:text-slate-800 lg:backdrop-blur">
+          <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur print:hidden lg:border-0">
             <div className="flex h-14 items-center justify-between gap-2 px-2 sm:px-4 lg:h-16 lg:px-8">
               {/* Celular */}
               <div className="flex min-w-0 items-center gap-1 lg:hidden">
                 {atras ? (
                   <>
                     <Link href={atras} aria-label={volver?.texto ? `Volver: ${volver.texto}` : "Volver"}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white active:bg-white/10">
-                      <FiArrowLeft size={22} />
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 active:bg-slate-100">
+                      <LuArrowLeft size={22} />
                     </Link>
-                    <p className="truncate text-[17px] font-semibold text-white">{titulo}</p>
+                    <p className="truncate text-[17px] font-semibold text-slate-900">{titulo}</p>
                   </>
                 ) : (
                   <Link href={menu.raiz} className="min-w-0 px-2">
-                    <Marca etiqueta={menu.etiqueta} oscuro />
+                    <Marca etiqueta={menu.etiqueta} />
                   </Link>
                 )}
               </div>
@@ -163,22 +163,22 @@ export default function MarcoPanel({ espacio, children }) {
               </p>
 
               <div className="flex shrink-0 items-center gap-2">
-                <Campanita tipo={espacio} className="text-white hover:!bg-white/10 lg:text-slate-600 lg:hover:!bg-slate-100" />
+                <Campanita tipo={espacio} className="bg-slate-100 text-slate-600 hover:!bg-slate-200" />
 
                 <div className="relative hidden lg:block">
                   {unSoloCrear ? (
-                    <Link href={unSoloCrear.href} className="btn-gold btn-sm">
-                      <FiPlus size={16} /> {unSoloCrear.nombre}
+                    <Link href={unSoloCrear.href} className="btn-primary btn-sm">
+                      <LuPlus size={16} /> {unSoloCrear.nombre}
                     </Link>
                   ) : (
                     <>
-                      <button type="button" onClick={() => setNuevoAbierto(v => !v)} aria-expanded={nuevoAbierto} className="btn-gold btn-sm">
-                        <FiPlus size={16} /> Nuevo <FiChevronDown size={14} />
+                      <button type="button" onClick={() => setNuevoAbierto(v => !v)} aria-expanded={nuevoAbierto} className="btn-primary btn-sm">
+                        <LuPlus size={16} /> Nuevo <LuChevronDown size={14} />
                       </button>
                       {nuevoAbierto && (
                         <>
                           <button type="button" aria-label="Cerrar" onClick={() => setNuevoAbierto(false)} className="fixed inset-0 z-40 cursor-default" />
-                          <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-[#e2e6ec] bg-white p-1.5 shadow-lift">
+                          <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-lift">
                             {menu.crear.map(({ nombre, href, Icono }) => (
                               <Link key={href} href={href} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                                 <Icono size={16} className="text-slate-400" aria-hidden="true" /> {nombre}
@@ -203,47 +203,43 @@ export default function MarcoPanel({ espacio, children }) {
         {conFlotante && (
           flotante ? (
             <Link href={flotante.href} aria-label={flotante.nombre}
-              className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-500 text-brand-950 shadow-lift active:scale-95 print:hidden lg:hidden">
-              <FiPlus size={26} />
+              className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 active:scale-95 print:hidden lg:hidden">
+              <LuPlus size={26} />
             </Link>
           ) : (
             <button type="button" onClick={() => setHoja("crear")} aria-label="Crear"
-              className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-500 text-brand-950 shadow-lift active:scale-95 print:hidden lg:hidden">
-              <FiPlus size={26} />
+              className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 active:scale-95 print:hidden lg:hidden">
+              <LuPlus size={26} />
             </button>
           )
         )}
 
-        {/* Celular: barra inferior */}
+        {/* Celular: barra inferior oscura y flotante */}
         <nav aria-label="Barra inferior"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#e2e6ec] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden">
+          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 rounded-2xl bg-slate-900 py-2 shadow-lift print:hidden lg:hidden">
           {pestanas.map(({ nombre, Icono, href }) => {
             const on = actual?.item.href === href;
             return (
               <Link key={href} href={href} aria-current={on ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] ${on ? "font-semibold text-brand-900" : "font-medium text-slate-500"}`}>
-                <span className={`flex h-7 w-14 items-center justify-center rounded-full transition ${on ? "bg-brand-100" : ""}`}>
-                  <Icono size={20} aria-hidden="true" />
-                </span>
+                className={`flex flex-col items-center gap-1 py-1 text-[10.5px] ${on ? "font-semibold text-white" : "font-medium text-slate-400"}`}>
+                <Icono size={20} aria-hidden="true" />
                 {nombre}
               </Link>
             );
           })}
           <button type="button" onClick={() => setHoja("mas")} aria-expanded={hoja === "mas"}
-            className={`flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] ${masActivo ? "font-semibold text-brand-900" : "font-medium text-slate-500"}`}>
-            <span className={`flex h-7 w-14 items-center justify-center rounded-full transition ${masActivo ? "bg-brand-100" : ""}`}>
-              <FiMenu size={20} aria-hidden="true" />
-            </span>
+            className={`flex flex-col items-center gap-1 py-1 text-[10.5px] ${masActivo ? "font-semibold text-white" : "font-medium text-slate-400"}`}>
+            <LuMenu size={20} aria-hidden="true" />
             Más
           </button>
         </nav>
 
         <HojaInferior abierta={hoja === "mas"} alCerrar={() => setHoja(null)} titulo="Menú">
           <MenuCompleto menu={menu} ruta={ruta} enHoja />
-          <div className="mt-5 space-y-0.5 rounded-2xl border border-[#e2e6ec] bg-white p-1.5">
+          <div className="mt-5 space-y-0.5 rounded-2xl bg-slate-50 p-1.5">
             <Link href="/acceso?seleccionar=1"
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 active:bg-slate-100">
-              <FiUser size={18} aria-hidden="true" /> Mi cuenta
+              <LuUser size={18} aria-hidden="true" /> Mi cuenta
             </Link>
             <BotonSalir />
           </div>

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Encabezado, Vacio } from "@/components/ui";
-import { FiPlus, FiEdit2, FiPhone, FiMail, FiSearch } from "react-icons/fi";
+import { LuPlus, LuPencil, LuPhone, LuMail, LuSearch } from "react-icons/lu";
 import { toast } from "sonner";
 
 const tipos = ["proveedor", "contratista", "ambos"];
@@ -73,12 +73,12 @@ export default function ProveedoresPage() {
           descripcion={`${activos} activos de ${data.length} registrados.`}
         >
           <button className="btn-primary" onClick={() => setModal({})}>
-            <FiPlus size={16} aria-hidden="true" /> Nuevo
+            <LuPlus size={16} aria-hidden="true" /> Nuevo
           </button>
         </Encabezado>
 
         <div className="relative">
-          <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
+          <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
           <input className="input !pl-10" placeholder="Buscar por nombre o tipo" aria-label="Buscar proveedores" value={filtro} onChange={e => setFiltro(e.target.value)} />
         </div>
 
@@ -94,12 +94,12 @@ export default function ProveedoresPage() {
                     <span className={"mt-1.5 " + (tipoBadge[p.tipo] || "badge-neutral")}>{tipoLabel[p.tipo] || p.tipo}</span>
                   </div>
                   <button className="rounded-xl p-2.5 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600 md:opacity-0 md:group-hover:opacity-100" aria-label={`Editar ${p.nombre}`} onClick={() => setModal(p)}>
-                    <FiEdit2 size={16} />
+                    <LuPencil size={16} />
                   </button>
                 </div>
                 <div className="mt-4 space-y-1.5 text-sm text-slate-500">
-                  {p.telefono && <p className="flex items-center gap-2"><FiPhone size={14} className="text-slate-400" /> {p.telefono}</p>}
-                  {p.email && <p className="flex items-center gap-2"><FiMail size={14} className="text-slate-400" /> {p.email}</p>}
+                  {p.telefono && <p className="flex items-center gap-2"><LuPhone size={14} className="text-slate-400" /> {p.telefono}</p>}
+                  {p.email && <p className="flex items-center gap-2"><LuMail size={14} className="text-slate-400" /> {p.email}</p>}
                   {p.nit && <p className="text-xs text-slate-400">NIT: {p.nit}</p>}
                 </div>
                 {p.estado === "inactivo" && <span className="badge-bad mt-3">Inactivo</span>}

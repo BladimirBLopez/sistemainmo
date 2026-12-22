@@ -79,7 +79,7 @@ export default function AgregarPersona() {
           {ROLES.map(r => (
             <label key={r.valor}
               className={`flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-colors ${
-                rol === r.valor ? "border-brand-700 bg-brand-50/60 ring-1 ring-brand-700" : "border-[#e2e6ec] hover:border-brand-300"
+                rol === r.valor ? "border-brand-700 bg-brand-50/60 ring-1 ring-brand-700" : "border-slate-200/80 hover:border-brand-300"
               }`}>
               <input type="radio" name="rol" value={r.valor} checked={rol === r.valor}
                 onChange={() => setRol(r.valor)} className="mt-1 accent-brand-700" />

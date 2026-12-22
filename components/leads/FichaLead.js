@@ -122,7 +122,7 @@ export default function FichaLead({
           </p>
         )}
 
-        <dl className="grid gap-x-6 gap-y-3 border-t border-[#eef1f5] pt-4 sm:grid-cols-2">
+        <dl className="grid gap-x-6 gap-y-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
           <Dato titulo="Lo que busca">{busca || "Aún no lo sabemos"}</Dato>
           {lead.propiedad_titulo && (
             <Dato titulo="Inmueble consultado">

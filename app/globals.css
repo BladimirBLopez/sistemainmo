@@ -10,7 +10,7 @@
     margin: 0;
     min-height: 100vh;
     min-height: 100dvh;
-    @apply bg-[#f4f6f8] text-slate-800 antialiased;
+    @apply bg-white text-slate-800 antialiased;
     font-feature-settings: "tnum" 0;
   }
   h1, h2, h3 {
@@ -29,13 +29,10 @@
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-700 text-white hover:bg-brand-800;
-  }
-  .btn-gold {
-    @apply btn bg-gold-500 text-brand-950 hover:bg-gold-400;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
   }
   .btn-ghost {
-    @apply btn border border-[#dde2e9] bg-white text-brand-800 hover:border-brand-300;
+    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
   }
   .btn-danger {
     @apply btn bg-red-700 text-white hover:bg-red-800;
@@ -48,12 +45,12 @@
 
   /* ── Cards ── */
   .card {
-    @apply rounded-xl border border-[#e2e6ec] bg-white p-4 sm:p-5;
+    @apply rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5;
   }
 
   /* ── Inputs ── */
   .input {
-    @apply min-h-[2.75rem] w-full rounded-lg border border-[#d6dce5] bg-white px-3.5 py-2.5 text-sm text-slate-800 transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
+    @apply min-h-[2.75rem] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
   }
   .input-field {
     @apply input;
@@ -103,7 +100,7 @@
     @apply flex flex-wrap items-center justify-between gap-3;
   }
   .page-title {
-    @apply font-display text-[1.625rem] font-semibold leading-tight text-brand-950 sm:text-3xl;
+    @apply font-display text-[1.625rem] font-semibold leading-tight text-slate-900 sm:text-3xl;
   }
   .page-sub { @apply mt-1 max-w-[60ch] text-sm text-slate-500; }
   .section-title {
@@ -122,40 +119,32 @@
   /* ── Helpers ── */
   .help { @apply mt-1 text-xs text-slate-500; }
   .vacio {
-    @apply rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400;
+    @apply rounded-2xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400;
   }
 
   /* ── Panel como app ── */
   /* Alto de la barra inferior del celular (0 en computadora). */
-  .marco-panel { --alto-barra: calc(4rem + 1px + env(safe-area-inset-bottom)); }
+  .marco-panel { --alto-barra: calc(4.5rem + env(safe-area-inset-bottom)); }
   @media (min-width: 1024px) { .marco-panel { --alto-barra: 0px; } }
-
-  /* Titulo de pantalla del panel: en el celular sigue el azul del
-     encabezado. Fuera del panel (portales) queda como siempre. */
-  .marco-panel .encabezado, .marco-portal .encabezado {
-    @apply -mx-4 -mt-4 rounded-b-3xl bg-brand-950 px-4 pb-6 pt-3 md:-mx-6 md:px-6 lg:m-0 lg:rounded-none lg:bg-transparent lg:p-0;
-  }
-  .marco-panel .encabezado .page-title, .marco-portal .encabezado .page-title { @apply text-white lg:text-brand-950; }
-  .marco-panel .encabezado .page-sub, .marco-portal .encabezado .page-sub { @apply text-brand-200 lg:text-slate-500; }
 
   /* Botones Guardar / Cancelar de un formulario: fijos abajo en el
      celular (sobre la barra inferior), en linea en computadora. */
   .barra-guardar {
-    @apply sticky z-20 -mx-4 flex flex-row-reverse gap-3 border-t border-[#e2e6ec] bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:static lg:mx-0 lg:justify-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none;
+    @apply sticky z-20 -mx-4 flex flex-row-reverse gap-3 border-t border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:static lg:mx-0 lg:justify-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none;
     bottom: var(--alto-barra, 0px);
   }
   .barra-guardar > * { @apply min-h-[3rem] flex-1 lg:min-h-0 lg:flex-none; }
 
   /* ── Tablas ── */
   .tabla-wrap {
-    @apply overflow-x-auto rounded-xl border border-[#e2e6ec] bg-white;
+    @apply overflow-x-auto rounded-2xl border border-slate-200/80 bg-white;
   }
   .tabla { @apply w-full text-sm; }
   .tabla th {
-    @apply whitespace-nowrap border-b border-[#e2e6ec] px-4 py-3 text-left text-xs font-semibold text-slate-500;
+    @apply whitespace-nowrap border-b border-slate-200/80 px-4 py-3 text-left text-xs font-semibold text-slate-500;
   }
   .tabla td {
-    @apply border-t border-[#eef1f5] px-4 py-3.5 text-slate-700;
+    @apply border-t border-slate-100 px-4 py-3.5 text-slate-700;
   }
   .tabla tbody tr:hover { @apply bg-slate-50/60; }
 

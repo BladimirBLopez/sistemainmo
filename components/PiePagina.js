@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiClock, FiMapPin, FiMessageCircle } from "react-icons/fi";
+import { LuClock, LuMapPin, LuMessageCircle } from "react-icons/lu";
 import { EMPRESA, enlaceWhatsappEmpresa } from "@/lib/empresa";
 
 // Pie de las paginas publicas: quienes somos, contacto y enlaces.
@@ -11,12 +11,12 @@ export default function PiePagina({ conSesion = false }) {
           <p className="font-display text-base font-semibold text-white">BOLIVIA MARKET</p>
           <p className="max-w-[36ch]">{EMPRESA.rubro}. Proyectos propios e inmuebles verificados en toda Bolivia.</p>
           <ul className="space-y-1.5">
-            <li className="flex gap-2"><FiMapPin className="mt-0.5 shrink-0" aria-hidden="true" /> {EMPRESA.direccion}</li>
-            <li className="flex gap-2"><FiClock className="mt-0.5 shrink-0" aria-hidden="true" /> {EMPRESA.horario}</li>
+            <li className="flex gap-2"><LuMapPin className="mt-0.5 shrink-0" aria-hidden="true" /> {EMPRESA.direccion}</li>
+            <li className="flex gap-2"><LuClock className="mt-0.5 shrink-0" aria-hidden="true" /> {EMPRESA.horario}</li>
             <li>
               <a href={enlaceWhatsappEmpresa()} target="_blank" rel="noopener noreferrer"
                 className="flex gap-2 font-medium text-white hover:underline">
-                <FiMessageCircle className="mt-0.5 shrink-0" aria-hidden="true" /> WhatsApp {EMPRESA.telefonoVisible}
+                <LuMessageCircle className="mt-0.5 shrink-0" aria-hidden="true" /> WhatsApp {EMPRESA.telefonoVisible}
               </a>
             </li>
           </ul>

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
+import { LuHandshake, LuSparkles, LuUsers } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
@@ -72,9 +73,9 @@ export default async function MisLeads({ searchParams }) {
         />
 
         <Indicadores items={[
-          { titulo: "Asignados", valor: resumen[0].total },
-          { titulo: "Nuevos", valor: resumen[0].nuevos, detalle: "Sin contactar", tono: "ok" },
-          { titulo: "En negociación", valor: resumen[0].negociacion, tono: "alerta" }
+          { icono: LuUsers, titulo: "Asignados", valor: resumen[0].total },
+          { icono: LuSparkles, titulo: "Nuevos", valor: resumen[0].nuevos, detalle: "Sin contactar", tono: "ok" },
+          { icono: LuHandshake, titulo: "En negociación", valor: resumen[0].negociacion, tono: "alerta" }
         ]} />
 
         <Filtros
@@ -96,7 +97,7 @@ export default async function MisLeads({ searchParams }) {
           </select>
         </Filtros>
 
-        <section className="card divide-y divide-[#eef1f5] !py-1">
+        <section className="card divide-y divide-slate-100 !py-1">
           <p className="py-3 text-sm text-slate-500">
             {leads.length} {leads.length === 1 ? "resultado" : "resultados"}
           </p>

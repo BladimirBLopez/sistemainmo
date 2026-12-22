@@ -5,6 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
+import { LuHandshake, LuSparkles, LuTriangleAlert, LuUsers } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
@@ -102,10 +103,10 @@ export default async function LeadsPage({ searchParams }) {
         />
 
         <Indicadores items={[
-          { titulo: "Total", valor: datos.total, detalle: "Registrados" },
-          { titulo: "Nuevos", valor: datos.nuevos, detalle: "Sin contactar", tono: "ok" },
-          { titulo: "En negociación", valor: datos.negociacion, detalle: "En proceso", tono: "alerta" },
-          { titulo: "Seguimientos vencidos", valor: datos.pendientes, detalle: "Requieren atención", tono: datos.pendientes ? "peligro" : "neutro" }
+          { icono: LuUsers, titulo: "Total", valor: datos.total, detalle: "Registrados" },
+          { icono: LuSparkles, titulo: "Nuevos", valor: datos.nuevos, detalle: "Sin contactar", tono: "ok" },
+          { icono: LuHandshake, titulo: "En negociación", valor: datos.negociacion, detalle: "En proceso", tono: "alerta" },
+          { icono: LuTriangleAlert, titulo: "Seguimientos vencidos", valor: datos.pendientes, detalle: "Requieren atención", tono: datos.pendientes ? "peligro" : "neutro" }
         ]} />
 
         <Filtros
@@ -146,7 +147,7 @@ export default async function LeadsPage({ searchParams }) {
               texto="Los que escriben desde la web o WhatsApp aparecen aquí solos."
             />
           ) : (
-            <div className="divide-y divide-[#eef1f5]">
+            <div className="divide-y divide-slate-100">
               {leads.map(l => (
                 <FilaLead key={String(l.id)} l={l} base="/admin/leads" />
               ))}

@@ -1,4 +1,4 @@
-import { FiChevronDown } from "react-icons/fi";
+import { LuChevronDown } from "react-icons/lu";
 
 export const PREGUNTAS = [
   ["¿Qué es el anticrético?",
@@ -17,12 +17,12 @@ export default function PreguntasFrecuentes() {
   return (
     <section className="mx-auto max-w-3xl px-4 pt-14" aria-labelledby="titulo-preguntas">
       <h2 id="titulo-preguntas" className="font-display text-2xl font-semibold text-brand-950">Preguntas frecuentes</h2>
-      <div className="mt-4 divide-y divide-[#e2e6ec] overflow-hidden rounded-xl border border-[#e2e6ec] bg-white">
+      <div className="mt-4 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         {PREGUNTAS.map(([pregunta, respuesta]) => (
           <details key={pregunta} className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-medium text-brand-950 hover:bg-slate-50">
               {pregunta}
-              <FiChevronDown className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+              <LuChevronDown className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <p className="px-4 pb-4 text-sm text-slate-600">{respuesta}</p>
           </details>

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FiArrowDownLeft, FiArrowUpRight, FiTrendingUp } from "react-icons/fi";
+import { LuArrowDownLeft, LuArrowUpRight, LuTrendingUp, LuHandCoins, LuUndo2, LuWallet } from "react-icons/lu";
 import ConsultaWhatsapp from "@/components/panel/ConsultaWhatsapp";
 import { Encabezado, Indicadores, Seccion, Vacio } from "@/components/ui";
 import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
@@ -19,9 +19,9 @@ export const metadata = {
 const TIPOS = { participacion: "Participación", prestamo: "Préstamo", terreno: "Aporte de terreno" };
 
 const MOVIMIENTO = {
-  aporte: { texto: "Aporte", Icono: FiArrowUpRight, clase: "text-brand-700" },
-  ganancia: { texto: "Ganancia", Icono: FiTrendingUp, clase: "text-emerald-700" },
-  devolucion: { texto: "Devolución", Icono: FiArrowDownLeft, clase: "text-amber-700" }
+  aporte: { texto: "Aporte", Icono: LuArrowUpRight, clase: "text-brand-700" },
+  ganancia: { texto: "Ganancia", Icono: LuTrendingUp, clase: "text-emerald-700" },
+  devolucion: { texto: "Devolución", Icono: LuArrowDownLeft, clase: "text-amber-700" }
 };
 
 
@@ -49,10 +49,10 @@ export default async function PortalInversionista() {
       />
 
       <Indicadores items={[
-        { titulo: "Comprometido", valor: sumar(vigentes, "monto") },
-        { titulo: "Aportado", valor: sumar(vigentes, "aportado") },
-        { titulo: "Ganancias recibidas", valor: sumar(inversiones, "ganancias"), tono: "ok" },
-        { titulo: "Devuelto", valor: sumar(inversiones, "devuelto"), tono: "neutro" }
+        { icono: LuHandCoins, titulo: "Comprometido", valor: sumar(vigentes, "monto") },
+        { icono: LuWallet, titulo: "Aportado", valor: sumar(vigentes, "aportado") },
+        { icono: LuTrendingUp, titulo: "Ganancias recibidas", valor: sumar(inversiones, "ganancias"), tono: "ok" },
+        { icono: LuUndo2, titulo: "Devuelto", valor: sumar(inversiones, "devuelto"), tono: "neutro" }
       ]} />
 
       <Seccion titulo="Tus inversiones">
@@ -64,7 +64,7 @@ export default async function PortalInversionista() {
               const aporte = Math.min(100, Math.round(Number(i.aportado) / Number(i.monto) * 100) || 0);
               const avance = Math.min(100, Number(i.avance) || 0);
               return (
-                <li key={i.id} className="rounded-xl border border-[#e2e6ec] p-4">
+                <li key={i.id} className="rounded-xl border border-slate-200/80 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold text-brand-950">{i.proyecto}</p>
@@ -117,7 +117,7 @@ export default async function PortalInversionista() {
         {movimientos.length === 0 ? (
           <p className="text-sm text-slate-500">Aún no hay movimientos.</p>
         ) : (
-          <ul className="divide-y divide-[#eef1f5]">
+          <ul className="divide-y divide-slate-100">
             {movimientos.map(m => {
               const t = MOVIMIENTO[m.tipo] || MOVIMIENTO.aporte;
               return (

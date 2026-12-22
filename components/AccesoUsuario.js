@@ -384,7 +384,7 @@ export default function AccesoUsuario({
   const ingreso = acceso && googleDisponible
     ? [
         h(OpcionesIngreso, { key: "g", desactivado: ocupado }),
-        formulario && h("details", { key: "p", className: "border-t border-[#eef1f5] pt-3" },
+        formulario && h("details", { key: "p", className: "border-t border-slate-100 pt-3" },
           h("summary", {
             className: "cursor-pointer list-none text-center text-sm text-slate-600 hover:text-brand-800"
           }, "¿Tienes contraseña de antes? Entra con tu correo"),

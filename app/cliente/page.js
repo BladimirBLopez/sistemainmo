@@ -6,7 +6,7 @@ import { estadoParaPropietario } from "@/lib/captacion-opciones";
 import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { FiHome, FiCheck, FiClock, FiAlertCircle, FiPlus, FiImage } from "react-icons/fi";
+import { LuHouse, LuCheck, LuClock, LuCircleAlert, LuPlus, LuImage, LuCircleCheck, LuWallet } from "react-icons/lu";
 
 // Estados que ve el cliente: cuotas (pagada, pendiente, vencida),
 // pagos (registrado, anulado) y compras (activa, completada).
@@ -27,9 +27,9 @@ const Estado = ({ e }) => {
   return <span className={clase}>{texto}</span>;
 };
 const estadoIcon = (e) => {
-  if (e === "pagada" || e === "registrado") return <FiCheck size={14} className="text-emerald-600" />;
-  if (e === "vencida") return <FiAlertCircle size={14} className="text-red-600" />;
-  return <FiClock size={14} className="text-amber-600" />;
+  if (e === "pagada" || e === "registrado") return <LuCheck size={14} className="text-emerald-600" />;
+  if (e === "vencida") return <LuCircleAlert size={14} className="text-red-600" />;
+  return <LuClock size={14} className="text-amber-600" />;
 };
 
 // Suma por moneda: "$us 20.000 + Bs 1.500".
@@ -113,7 +113,7 @@ export default function ClientePortal() {
               <p className="text-xs text-slate-500">Las que nos confiaste para vender o alquilar.</p>
             </div>
             <Link href="/publicar" className="btn-primary inline-flex items-center gap-1.5 px-3 py-2 text-sm">
-              <FiPlus size={16} /> Publicar
+              <LuPlus size={16} /> Publicar
             </Link>
           </div>
 
@@ -132,7 +132,7 @@ export default function ClientePortal() {
                     <div className="flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-slate-400">
                       {p.foto
                         ? <img src={p.foto} alt="" className="h-full w-full object-cover" loading="lazy" />
-                        : <FiImage size={22} />}
+                        : <LuImage size={22} />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
@@ -163,15 +163,15 @@ export default function ClientePortal() {
       <section className="space-y-4">
       <h2 className="section-title">Mis compras</h2>
       <Indicadores items={[
-        { titulo: "Pagado", valor: totalPagado, tono: "ok" },
-        { titulo: "Por pagar", valor: totalPendiente, tono: "alerta" }
+        { icono: LuCircleCheck, titulo: "Pagado", valor: totalPagado, tono: "ok" },
+        { icono: LuWallet, titulo: "Por pagar", valor: totalPendiente, tono: "alerta" }
       ]} />
 
       {ventas.map(v => (
         <div key={v.id} className="card">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-              <FiHome size={20} />
+              <LuHouse size={20} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-display font-semibold text-slate-900">{v.propiedad || "Propiedad"}</p>

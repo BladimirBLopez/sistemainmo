@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiMessageCircle, FiPhone } from "react-icons/fi";
+import { LuMessageCircle, LuPhone } from "react-icons/lu";
 import { Seccion, Volver } from "@/components/ui";
 import { EtiquetaEstado } from "@/components/leads/UiLead";
 import EtiquetasContacto from "@/components/contactos/EtiquetasContacto";
@@ -53,15 +53,15 @@ export default function FichaContacto({ c, base, extra = null }) {
         <div className="flex flex-wrap gap-2">
           {whatsapp && (
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
-              <FiMessageCircle size={14} aria-hidden="true" /> WhatsApp
+              <LuMessageCircle size={14} aria-hidden="true" /> WhatsApp
             </a>
           )}
           <a href={`tel:${c.telefono.replace(/[^\d+]/g, "")}`} className="btn-ghost btn-sm">
-            <FiPhone size={14} aria-hidden="true" /> Llamar
+            <LuPhone size={14} aria-hidden="true" /> Llamar
           </a>
         </div>
 
-        <dl className="grid gap-x-6 gap-y-3 border-t border-[#eef1f5] pt-4 sm:grid-cols-2">
+        <dl className="grid gap-x-6 gap-y-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
           {datos.map(([k, v]) => (
             <div key={k}>
               <dt className="text-xs text-slate-500">{k}</dt>
@@ -79,7 +79,7 @@ export default function FichaContacto({ c, base, extra = null }) {
         {c.consultas.length === 0 ? (
           <p className="text-sm text-slate-500">Aún no hizo ninguna consulta.</p>
         ) : (
-          <ul className="divide-y divide-[#eef1f5]">
+          <ul className="divide-y divide-slate-100">
             {c.consultas.map(l => {
               const contenido = (
                 <>
@@ -112,7 +112,7 @@ export default function FichaContacto({ c, base, extra = null }) {
         {c.inmuebles.length === 0 ? (
           <p className="text-sm text-slate-500">No compró, reservó ni registró inmuebles todavía.</p>
         ) : (
-          <ul className="divide-y divide-[#eef1f5]">
+          <ul className="divide-y divide-slate-100">
             {c.inmuebles.map(p => {
               const [texto, clase] = RELACION[p.relacion];
               return (

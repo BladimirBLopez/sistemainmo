@@ -6,7 +6,7 @@ import BotonPagoComision from "./BotonPagoComision";
 // cada una como pagada; el asesor solo ve su estado.
 export default function ListaComisiones({ filas, admin = false }) {
   return (
-    <ul className="divide-y divide-[#eef1f5]">
+    <ul className="divide-y divide-slate-100">
       {filas.map(v => (
         <li key={v.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 text-sm">
           <div className="w-full min-w-0 sm:w-auto sm:flex-1">

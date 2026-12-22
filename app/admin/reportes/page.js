@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import { Encabezado } from "@/components/ui";
-import { FiDownload, FiShoppingBag, FiCreditCard, FiTruck } from "react-icons/fi";
+import { LuDownload, LuShoppingBag, LuCreditCard, LuTruck } from "react-icons/lu";
 import { toast } from "sonner";
 
 const reportes = [
-  { tipo: "ventas", titulo: "Reporte de Ventas", desc: "Todas las ventas con cliente, asesor, comisión y totales por moneda.", Icono: FiShoppingBag, color: "bg-emerald-50 text-emerald-600", borde: "border-emerald-400" },
-  { tipo: "cobranza", titulo: "Reporte de Cobranza", desc: "Pagos recibidos con método de pago, estado de verificación y totales.", Icono: FiCreditCard, color: "bg-blue-50 text-blue-600", borde: "border-blue-400" },
-  { tipo: "gastos", titulo: "Reporte de Gastos", desc: "Gastos de obra por proyecto, categoría, proveedor con totales.", Icono: FiTruck, color: "bg-red-50 text-red-600", borde: "border-red-400" }
+  { tipo: "ventas", titulo: "Reporte de Ventas", desc: "Todas las ventas con cliente, asesor, comisión y totales por moneda.", Icono: LuShoppingBag, color: "bg-emerald-50 text-emerald-600", borde: "border-emerald-400" },
+  { tipo: "cobranza", titulo: "Reporte de Cobranza", desc: "Pagos recibidos con método de pago, estado de verificación y totales.", Icono: LuCreditCard, color: "bg-blue-50 text-blue-600", borde: "border-blue-400" },
+  { tipo: "gastos", titulo: "Reporte de Gastos", desc: "Gastos de obra por proyecto, categoría, proveedor con totales.", Icono: LuTruck, color: "bg-red-50 text-red-600", borde: "border-red-400" }
 ];
 
 export default function ReportesPage() {
@@ -53,7 +53,7 @@ export default function ReportesPage() {
                 disabled={descargando === r.tipo}
                 onClick={() => descargar(r.tipo)}
               >
-                <FiDownload size={15} />
+                <LuDownload size={15} />
                 {descargando === r.tipo ? "Generando..." : "Descargar PDF"}
               </button>
             </div>

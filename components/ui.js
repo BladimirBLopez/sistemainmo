@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
+import { LuListFilter, LuPlus, LuSearch } from "react-icons/lu";
 import Volver from "@/components/panel/Volver";
 import AccionPrincipal from "@/components/panel/AccionPrincipal";
 
@@ -7,10 +7,9 @@ import AccionPrincipal from "@/components/panel/AccionPrincipal";
 // para verse iguales (titulo, indicadores, filtros, vacio).
 
 // Titulo de la pantalla con su accion principal a la derecha.
-// En el celular va sobre una banda azul que continua el encabezado.
 export function Encabezado({ titulo, descripcion, accion, volver, children }) {
   return (
-    <header className="encabezado">
+    <header>
       {volver && <Volver href={volver.href} texto={volver.texto} className="mb-2" />}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -29,47 +28,48 @@ export function Encabezado({ titulo, descripcion, accion, volver, children }) {
 }
 
 const TEXTO_TONO = {
-  marca: "text-brand-950",
+  marca: "text-slate-900",
   ok: "text-emerald-700",
   alerta: "text-amber-700",
   peligro: "text-red-700",
   neutro: "text-slate-500"
 };
 
-// Punto de color junto al titulo de cada indicador.
-const PUNTO_TONO = {
-  marca: "bg-brand-500",
-  ok: "bg-emerald-500",
-  alerta: "bg-amber-500",
-  peligro: "bg-red-500",
-  neutro: "bg-slate-300"
+// Fondo e icono de cada tono (cuando el indicador trae icono).
+const FICHA_TONO = {
+  marca: "bg-brand-50 text-brand-600",
+  ok: "bg-emerald-50 text-emerald-600",
+  alerta: "bg-amber-50 text-amber-600",
+  peligro: "bg-red-50 text-red-600",
+  neutro: "bg-slate-100 text-slate-500"
 };
 
-// Indicadores como el cajetin de un plano: una sola hoja dividida
-// por filetes. 2 por fila en el celular, 4 en pantallas grandes.
+// Indicadores en fichas grises: 2 por fila en el celular y hasta 4
+// en pantallas grandes.
 // tono: marca | ok | alerta | peligro | neutro (color de la cifra).
+// icono: opcional, un icono de react-icons/lu.
 export function Indicadores({ items }) {
   const lista = items.filter(Boolean);
   const impar = lista.length % 2 === 1;
-  // En computadora, tantas columnas como indicadores (hasta 4): sin
-  // celdas vacias.
   const columnas = ["lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4"][Math.min(lista.length, 4) - 1] ?? "lg:grid-cols-4";
 
   return (
-    <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] ${columnas}`}>
-      {lista.map(({ titulo, valor, detalle, tono = "marca", href }, i) => {
+    <div className={`grid grid-cols-2 gap-3 ${columnas}`}>
+      {lista.map(({ titulo, valor, detalle, tono = "marca", href, icono: Icono }, i) => {
         const ultimo = impar && i === lista.length - 1;
-        const clase = `bg-white px-4 py-3.5 ${ultimo ? "col-span-2 lg:col-span-1" : ""} ${href ? "transition-colors hover:bg-brand-50/60" : ""}`;
+        const clase = `rounded-2xl bg-slate-50 p-3.5 sm:p-4 ${ultimo ? "col-span-2 lg:col-span-1" : ""} ${href ? "transition-colors hover:bg-slate-100" : ""}`;
         const contenido = (
           <>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${PUNTO_TONO[tono] || PUNTO_TONO.marca}`} aria-hidden="true" />
-              {titulo}
-            </p>
-            <p className={`num mt-1 break-words font-display text-[1.375rem] font-semibold leading-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
+            {Icono && (
+              <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${FICHA_TONO[tono] || FICHA_TONO.marca}`}>
+                <Icono size={18} aria-hidden="true" />
+              </span>
+            )}
+            <p className={`num break-words font-display text-[1.375rem] font-semibold leading-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
               {valor}
             </p>
-            {detalle && <p className="mt-0.5 text-xs text-slate-400">{detalle}</p>}
+            <p className="mt-0.5 text-xs font-medium text-slate-500">{titulo}</p>
+            {detalle && <p className="text-xs text-slate-400">{detalle}</p>}
           </>
         );
 
@@ -92,7 +92,7 @@ export function Filtros({
       <div className="flex gap-2">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">{placeholder}</span>
-          <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
+          <LuSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
           <input name={nombre} defaultValue={busqueda} placeholder={placeholder}
             className="input !pl-9" />
         </label>
@@ -102,7 +102,7 @@ export function Filtros({
       {children && (
         <details className="group mt-2" open={activos > 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 py-1.5 text-sm font-medium text-slate-600 hover:text-brand-800">
-            <FiFilter size={14} aria-hidden="true" />
+            <LuListFilter size={14} aria-hidden="true" />
             Filtros{activos > 0 ? ` (${activos})` : ""}
             {activos > 0 && limpiar && (
               <Link href={limpiar} className="ml-auto text-xs font-semibold text-brand-700 hover:underline">
@@ -137,12 +137,12 @@ export function Seccion({ titulo, extra, children, className = "" }) {
 // Estado vacio con una accion opcional.
 export function Vacio({ titulo, texto, accion }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#d6dce5] px-4 py-10 text-center">
+    <div className="rounded-xl border border-dashed border-slate-200 px-4 py-10 text-center">
       <p className="font-semibold text-slate-700">{titulo}</p>
       {texto && <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{texto}</p>}
       {accion && (
         <Link href={accion.href} className="btn-primary mt-4 inline-flex">
-          <FiPlus size={16} aria-hidden="true" /> {accion.texto}
+          <LuPlus size={16} aria-hidden="true" /> {accion.texto}
         </Link>
       )}
     </div>
@@ -157,7 +157,7 @@ export function Pestanas({ items, activa, alCambiar }) {
   const clase = clave => `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
     activa === clave
       ? "border-brand-950 bg-brand-950 text-white"
-      : "border-[#dde2e9] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-800"
+      : "border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-800"
   }`;
 
   return (

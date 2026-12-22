@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { FiHome, FiMap } from "react-icons/fi";
+import { LuHouse, LuMap } from "react-icons/lu";
 import ChatPublico from "@/components/ChatPublico";
 import CabeceraPublica from "@/components/CabeceraPublica";
 import TarjetaInmueble from "@/components/TarjetaInmueble";
@@ -66,15 +66,15 @@ export default async function Inicio({ searchParams }) {
   const { items, total } = resultado;
 
   return (
-    <div className="min-h-screen bg-[#f4f6f8]">
+    <div className="min-h-screen bg-white">
       <CabeceraPublica conSesion={Boolean(usuario)} />
 
-      <header className="bg-brand-950 text-white">
-        <section className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:pb-12 sm:pt-8">
-          <h1 className="max-w-[18ch] font-display text-[2rem] font-semibold leading-[1.08] tracking-tight [font-stretch:87.5%] sm:text-5xl">
+      <header className="bg-gradient-to-b from-brand-50 to-white">
+        <section className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pb-12 sm:pt-10">
+          <h1 className="max-w-[18ch] font-display text-[2rem] font-semibold leading-[1.08] tracking-tight text-slate-900 [font-stretch:87.5%] sm:text-5xl">
             Tu próximo hogar en Bolivia, de quienes lo construyen
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[15px] text-brand-100/85 sm:text-base">
+          <p className="mt-3 max-w-[52ch] text-[15px] text-slate-600 sm:text-base">
             Proyectos de nuestra constructora e inmuebles verificados en venta,
             alquiler y anticrético, en toda Bolivia.
           </p>
@@ -112,7 +112,7 @@ export default async function Inicio({ searchParams }) {
             <div className="flex items-center gap-3 text-sm font-medium">
               {hayFiltros && <Link href="/#inmuebles" className="text-slate-500 hover:text-brand-800">Quitar filtros</Link>}
               <Link href={enlaceBusqueda("/mapa", filtros)} className="inline-flex items-center gap-1.5 text-brand-700 hover:underline">
-                <FiMap size={15} aria-hidden="true" /> Ver en el mapa
+                <LuMap size={15} aria-hidden="true" /> Ver en el mapa
               </Link>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default async function Inicio({ searchParams }) {
                 <Link key={texto} href={enlaceBusqueda("/", { ...filtros, tipo: valor }) + "#inmuebles"}
                   aria-current={activo ? "true" : undefined} scroll={false}
                   className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    activo ? "border-brand-900 bg-brand-900 text-white" : "border-[#d6dce5] bg-white text-slate-700 hover:border-brand-300"
+                    activo ? "border-brand-900 bg-brand-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-brand-300"
                   }`}>
                   {texto}
                 </Link>
@@ -133,8 +133,8 @@ export default async function Inicio({ searchParams }) {
           </nav>
 
           {items.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#d6dce5] bg-white px-6 py-10 text-center">
-              <FiHome className="mx-auto text-slate-300" size={32} aria-hidden="true" />
+            <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-white px-6 py-10 text-center">
+              <LuHouse className="mx-auto text-slate-300" size={32} aria-hidden="true" />
               <p className="mt-3 font-medium text-slate-800">
                 {hayFiltros ? "No encontramos inmuebles con esta búsqueda." : "Pronto publicaremos nuevos inmuebles."}
               </p>

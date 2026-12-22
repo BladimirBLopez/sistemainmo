@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { FiHome, FiMapPin } from "react-icons/fi";
+import { LuHouse, LuMapPin } from "react-icons/lu";
 import EstadoBadge from "@/components/EstadoBadge";
 import { cantidad, numero, precioPublico } from "@/lib/formato";
 
@@ -35,13 +35,13 @@ export default function TarjetaPropiedad({ propiedad: p }) {
   ].filter(Boolean).join(" · ");
 
   return (
-    <article className="flex h-full gap-3 rounded-xl border border-[#e2e6ec] bg-white p-3 transition-colors hover:border-brand-300">
+    <article className="flex h-full gap-3 rounded-xl border border-slate-200/80 bg-white p-3 transition-colors hover:border-brand-300">
       <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-28 sm:w-28">
         {p.portada_url ? (
           <Image src={p.portada_url} alt="" fill sizes="112px" className="object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-slate-300">
-            <FiHome size={28} aria-hidden="true" />
+            <LuHouse size={28} aria-hidden="true" />
           </div>
         )}
         <span className="absolute bottom-1.5 left-1.5 rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-brand-950">
@@ -63,7 +63,7 @@ export default function TarjetaPropiedad({ propiedad: p }) {
         </div>
         <h3 className="mt-0.5 line-clamp-1 text-sm font-medium text-slate-800">{p.titulo}</h3>
         <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500">
-          <FiMapPin className="shrink-0" size={12} aria-hidden="true" />
+          <LuMapPin className="shrink-0" size={12} aria-hidden="true" />
           <span className="truncate">{ubicacion || "Sin ubicación"}</span>
         </p>
         {datos && <p className="mt-0.5 truncate text-xs text-slate-500">{datos}</p>}

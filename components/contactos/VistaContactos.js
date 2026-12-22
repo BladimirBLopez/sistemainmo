@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
 import EtiquetasContacto from "@/components/contactos/EtiquetasContacto";
 import { FILTROS_CONTACTO } from "@/lib/contactos-opciones";
+import { LuKeyRound, LuTarget, LuUserCheck, LuUsers } from "react-icons/lu";
 
 // Lista de contactos (admin y asesor). base: "/admin" o "/agente".
 export default function VistaContactos({ base, contactos, resumen, q, etiqueta, puedeCrear = false }) {
@@ -16,10 +17,10 @@ export default function VistaContactos({ base, contactos, resumen, q, etiqueta, 
       />
 
       <Indicadores items={[
-        { titulo: "Interesados", valor: resumen.interesados, detalle: "Con una consulta abierta", href: filtro("interesado") },
-        { titulo: "Clientes", valor: resumen.clientes, detalle: "Compraron o reservaron", tono: "ok", href: filtro("cliente") },
-        { titulo: "Propietarios", valor: resumen.propietarios, detalle: "Con inmueble registrado", href: filtro("propietario") },
-        { titulo: "Total", valor: resumen.total, tono: "neutro", href: filtro("") }
+        { icono: LuTarget, titulo: "Interesados", valor: resumen.interesados, detalle: "Con una consulta abierta", href: filtro("interesado") },
+        { icono: LuUserCheck, titulo: "Clientes", valor: resumen.clientes, detalle: "Compraron o reservaron", tono: "ok", href: filtro("cliente") },
+        { icono: LuKeyRound, titulo: "Propietarios", valor: resumen.propietarios, detalle: "Con inmueble registrado", href: filtro("propietario") },
+        { icono: LuUsers, titulo: "Total", valor: resumen.total, tono: "neutro", href: filtro("") }
       ]} />
 
       <Filtros
@@ -40,7 +41,7 @@ export default function VistaContactos({ base, contactos, resumen, q, etiqueta, 
           texto="Se crean solos con cada consulta de la web, el chat o WhatsApp."
         />
       ) : (
-        <ul className="divide-y divide-[#eef1f5] overflow-hidden rounded-xl border border-[#e2e6ec] bg-white">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
           {contactos.map(c => (
             <li key={c.id}>
               <Link href={`${base}/clientes/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-slate-50">

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { FiCamera, FiCheckCircle, FiSearch } from "react-icons/fi";
+import { LuCamera, LuCircleCheck, LuSearch } from "react-icons/lu";
 import FormularioPublicar from "@/components/FormularioPublicar";
 import PaginaPublica from "@/components/PaginaPublica";
 import { mensajeErrorAcceso } from "@/lib/errores-acceso";
@@ -13,9 +13,9 @@ export const metadata = {
 };
 
 const PASOS = [
-  { Icono: FiSearch, titulo: "Nos envías los datos", texto: "Tipo, zona, precio y fotos. Toma 3 minutos." },
-  { Icono: FiCamera, titulo: "Un asesor la verifica", texto: "Te contactamos, visitamos el inmueble y acordamos condiciones." },
-  { Icono: FiCheckCircle, titulo: "La publicamos", texto: "Sigue su estado desde tu portal." }
+  { Icono: LuSearch, titulo: "Nos envías los datos", texto: "Tipo, zona, precio y fotos. Toma 3 minutos." },
+  { Icono: LuCamera, titulo: "Un asesor la verifica", texto: "Te contactamos, visitamos el inmueble y acordamos condiciones." },
+  { Icono: LuCircleCheck, titulo: "La publicamos", texto: "Sigue su estado desde tu portal." }
 ];
 
 export default async function PublicarPage({ searchParams }) {

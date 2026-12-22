@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { FiMapPin, FiMap } from "react-icons/fi";
+import { LuMapPin, LuMap } from "react-icons/lu";
 
 const MapaUbicacion = dynamic(
   () => import("./MapaUbicacion"),
@@ -300,7 +300,7 @@ export default function SelectorUbicacion({ inicial = {}, modo = "admin" }) {
             disabled={obteniendoGps}
             className="btn-primary px-3 py-2 text-xs"
           >
-            <FiMapPin size={15} />
+            <LuMapPin size={15} />
             {obteniendoGps
               ? "Obteniendo ubicación..."
               : "Usar mi ubicación actual"}
@@ -309,7 +309,7 @@ export default function SelectorUbicacion({ inicial = {}, modo = "admin" }) {
 
         <div className="relative" ref={contenedor}>
           <div className="relative">
-            <FiMapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <LuMapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
 
             <input
               id="localidad-busqueda"
@@ -444,7 +444,7 @@ export default function SelectorUbicacion({ inicial = {}, modo = "admin" }) {
             onClick={() => setMapaAbierto(v => !v)}
             className="btn-primary px-3 py-2 text-xs"
           >
-            <FiMap size={15} />
+            <LuMap size={15} />
             {mapaAbierto ? "Ocultar mapa" : "Ubicar en el mapa"}
           </button>
         </div>

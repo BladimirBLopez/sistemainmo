@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FiHome, FiSearch, FiPlus } from "react-icons/fi";
+import { LuHouse, LuSearch, LuPlus } from "react-icons/lu";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { Encabezado, Filtros } from "@/components/ui";
@@ -230,7 +230,7 @@ export default async function PropiedadesPage({ searchParams }) {
         {propiedades.length === 0 && !hayFiltros ? (
           <section className="card flex flex-col items-center py-14 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
-              <FiHome size={30} />
+              <LuHouse size={30} />
             </span>
             <h3 className="mt-5 font-display text-xl font-bold text-slate-900">
               Aún no hay propiedades
@@ -242,13 +242,13 @@ export default async function PropiedadesPage({ searchParams }) {
               href="/admin/propiedades/nueva"
               className="btn-primary mt-6 inline-flex items-center gap-2"
             >
-              <FiPlus size={18} /> Nuevo inmueble
+              <LuPlus size={18} /> Nuevo inmueble
             </Link>
           </section>
         ) : propiedades.length === 0 ? (
           <section className="card flex flex-col items-center py-14 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <FiSearch size={28} />
+              <LuSearch size={28} />
             </span>
             <h3 className="mt-5 font-display text-lg font-bold text-slate-900">
               No encontramos propiedades

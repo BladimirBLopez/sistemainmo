@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { FiUser, FiX } from "react-icons/fi";
+import { LuUser, LuX } from "react-icons/lu";
 import OpcionesIngreso from "@/components/OpcionesIngreso";
 
 // "Entrar" de las paginas publicas: abre una ventana sin salir de
@@ -11,7 +11,7 @@ import OpcionesIngreso from "@/components/OpcionesIngreso";
 export default function BotonIngresar({ conSesion = false, className = "", conIcono = false }) {
   const ventana = useRef(null);
   const contenido = texto => conIcono
-    ? <><span className="flex h-7 w-14 items-center justify-center"><FiUser size={20} aria-hidden="true" /></span>{texto}</>
+    ? <><LuUser size={20} aria-hidden="true" />{texto}</>
     : texto;
 
   if (conSesion) {
@@ -35,7 +35,7 @@ export default function BotonIngresar({ conSesion = false, className = "", conIc
             </div>
             <button type="button" onClick={() => ventana.current?.close()} aria-label="Cerrar"
               className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
-              <FiX size={20} aria-hidden="true" />
+              <LuX size={20} aria-hidden="true" />
             </button>
           </div>
 

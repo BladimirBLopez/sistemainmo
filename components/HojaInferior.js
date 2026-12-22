@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Drawer } from "vaul";
-import { FiX } from "react-icons/fi";
+import { LuX } from "react-icons/lu";
 
 // Hoja que sube desde abajo (como en las apps del celular). Se cierra
 // deslizando hacia abajo, tocando afuera, con la X o con Escape.
@@ -24,10 +24,10 @@ export default function HojaInferior({ titulo, alCerrar, children, acciones, abi
       onAnimationEnd={o => { if (!o && !controlada) alCerrar(); }}
     >
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-[70] bg-brand-950/50" />
+        <Drawer.Overlay className="fixed inset-0 z-[70] bg-slate-900/40" />
         <Drawer.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-[70] mx-auto flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-3xl bg-slate-50 outline-none"
+          className="fixed inset-x-0 bottom-0 z-[70] mx-auto flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-3xl bg-white outline-none"
         >
           <div className="flex justify-center pt-2.5" aria-hidden="true">
             <span className="h-1.5 w-11 rounded-full bg-slate-300" />
@@ -38,9 +38,9 @@ export default function HojaInferior({ titulo, alCerrar, children, acciones, abi
               type="button"
               onClick={cerrar}
               aria-label="Cerrar"
-              className="rounded-full bg-slate-200/70 p-2 text-slate-700 transition hover:bg-slate-200"
+              className="rounded-full bg-slate-100 p-2 text-slate-600 transition hover:bg-slate-200"
             >
-              <FiX size={18} />
+              <LuX size={18} />
             </button>
           </header>
 
@@ -52,7 +52,7 @@ export default function HojaInferior({ titulo, alCerrar, children, acciones, abi
           </div>
 
           {acciones && (
-            <footer className="border-t border-slate-200 bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+            <footer className="border-t border-slate-100 bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
               {acciones}
             </footer>
           )}

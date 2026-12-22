@@ -7,6 +7,7 @@ import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import PestanasVentas from "@/components/admin/PestanasVentas";
+import { LuCalendarClock, LuTriangleAlert } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
@@ -189,8 +190,8 @@ export default async function CobranzaPage() {
 
         {!fallo && filas.length > 0 && (
           <Indicadores items={[
-            { titulo: "Vencido", valor: totalVencido.join(" + ") || "—", detalle: `${vencidas.length} ${vencidas.length === 1 ? "cuota" : "cuotas"}`, tono: vencidas.length ? "peligro" : "neutro" },
-            { titulo: "Vence en 7 días", valor: totalSemana.join(" + ") || "—", detalle: `${porVencer.length} ${porVencer.length === 1 ? "cuota" : "cuotas"}`, tono: "alerta" }
+            { icono: LuTriangleAlert, titulo: "Vencido", valor: totalVencido.join(" + ") || "—", detalle: `${vencidas.length} ${vencidas.length === 1 ? "cuota" : "cuotas"}`, tono: vencidas.length ? "peligro" : "neutro" },
+            { icono: LuCalendarClock, titulo: "Vence en 7 días", valor: totalSemana.join(" + ") || "—", detalle: `${porVencer.length} ${porVencer.length === 1 ? "cuota" : "cuotas"}`, tono: "alerta" }
           ]} />
         )}
 

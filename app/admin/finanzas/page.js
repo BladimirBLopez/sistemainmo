@@ -1,6 +1,6 @@
 import { dinero, fecha } from "@/lib/formato";
 import Link from "next/link";
-import { FiFilter } from "react-icons/fi";
+import { LuListFilter } from "react-icons/lu";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
@@ -370,7 +370,7 @@ export default async function FinanzasPage({ searchParams }) {
         {/* FILTROS */}
         <details className="card !p-4" open={Boolean(desde || hasta || moneda || tipo)}>
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-slate-700">
-            <FiFilter size={14} aria-hidden="true" />
+            <LuListFilter size={14} aria-hidden="true" />
             Filtrar por fecha, moneda o movimiento
             {[desde, hasta, moneda, tipo].filter(Boolean).length > 0 &&
               ` (${[desde, hasta, moneda, tipo].filter(Boolean).length})`}

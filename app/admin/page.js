@@ -2,7 +2,7 @@ import { dinero, fechaHora } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FiArrowRight, FiDollarSign } from "react-icons/fi";
+import { LuArrowRight, LuDollarSign, LuCalendarClock, LuHandCoins, LuHouse, LuListChecks, LuTarget, LuTriangleAlert, LuUserCheck, LuWallet } from "react-icons/lu";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
@@ -193,20 +193,20 @@ export default async function AdminPage() {
         <section className="space-y-3">
           <h2 className="section-title">Cobros</h2>
           <Indicadores items={[
-            { titulo: "Cobrado este mes", valor: montos(cobradoMes), tono: "ok", href: "/admin/finanzas" },
-            { titulo: "Por cobrar", valor: montos(porCobrar), tono: "marca", href: "/admin/ventas" },
-            { titulo: "Vencido", valor: montos(vencido), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
-            { titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
+            { icono: LuWallet, titulo: "Cobrado este mes", valor: montos(cobradoMes), tono: "ok", href: "/admin/finanzas" },
+            { icono: LuHandCoins, titulo: "Por cobrar", valor: montos(porCobrar), tono: "marca", href: "/admin/ventas" },
+            { icono: LuTriangleAlert, titulo: "Vencido", valor: montos(vencido), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
+            { icono: LuCalendarClock, titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
           ]} />
         </section>
 
         <section className="space-y-3">
           <h2 className="section-title">Operación</h2>
           <Indicadores items={[
-            { titulo: "Inmuebles", valor: c.propiedades, detalle: "Registrados", href: "/admin/propiedades" },
-            { titulo: "Clientes", valor: c.clientes, detalle: "Compraron o reservaron", href: "/admin/clientes?etiqueta=cliente" },
-            { titulo: "Interesados", valor: c.leads, detalle: `${c.leads_nuevos} nuevos`, tono: "ok", href: "/admin/leads" },
-            { titulo: "Actividades", valor: c.proximas, detalle: "Pendientes", tono: "alerta", href: "/admin/visitas" }
+            { icono: LuHouse, titulo: "Inmuebles", valor: c.propiedades, detalle: "Registrados", href: "/admin/propiedades" },
+            { icono: LuUserCheck, titulo: "Clientes", valor: c.clientes, detalle: "Compraron o reservaron", href: "/admin/clientes?etiqueta=cliente" },
+            { icono: LuTarget, titulo: "Interesados", valor: c.leads, detalle: `${c.leads_nuevos} nuevos`, tono: "ok", href: "/admin/leads" },
+            { icono: LuListChecks, titulo: "Actividades", valor: c.proximas, detalle: "Pendientes", tono: "alerta", href: "/admin/visitas" }
           ]} />
         </section>
 
@@ -223,7 +223,7 @@ export default async function AdminPage() {
               <h3 className="section-title">Interesados recientes</h3>
               <Link href="/admin/leads"
                 className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-                Ver todos <FiArrowRight />
+                Ver todos <LuArrowRight />
               </Link>
             </div>
             {leadsRecientes.length === 0 ? (
@@ -255,7 +255,7 @@ export default async function AdminPage() {
               <h3 className="section-title">Próximas actividades</h3>
               <Link href="/admin/visitas"
                 className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-                Ver agenda <FiArrowRight />
+                Ver agenda <LuArrowRight />
               </Link>
             </div>
             {proximas.length === 0 ? (
@@ -298,7 +298,7 @@ export default async function AdminPage() {
                       <p className="text-xs text-emerald-600">{v.cantidad} venta{v.cantidad !== 1 ? "s" : ""}</p>
                       <p className="mt-1 font-display text-xl font-bold text-emerald-700">{dinero(v.total, v.moneda)}</p>
                     </div>
-                    <FiDollarSign className="text-emerald-400" size={28} />
+                    <LuDollarSign className="text-emerald-400" size={28} />
                   </div>
                 ))}
               </div>

@@ -91,7 +91,7 @@ export default async function InversionistaPage({ params }) {
           ) : (
             <div className="mt-4 space-y-4">
               {inversiones.map(v => (
-                <article key={String(v.id)} className="rounded-xl border border-[#e2e6ec] p-4">
+                <article key={String(v.id)} className="rounded-xl border border-slate-200/80 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold text-slate-900">{v.proyecto}</p>
@@ -102,7 +102,7 @@ export default async function InversionistaPage({ params }) {
                     </div>
                     <span className={colores[v.estado] || "badge-neutral"}>{estados[v.estado] || v.estado}</span>
                   </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#e2e6ec] bg-[#e2e6ec] sm:grid-cols-4">
+                  <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200/80 bg-slate-200 sm:grid-cols-4">
                     {[["Aportado", v.aportado], ["Falta aportar", Math.max(0, Number(v.monto) - Number(v.aportado))],
                       ["Devuelto", v.devuelto], ["Ganancias pagadas", v.ganancias]].map(([k, x]) => (
                       <div key={k} className="bg-white p-3">

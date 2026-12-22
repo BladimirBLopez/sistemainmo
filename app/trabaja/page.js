@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { FiBriefcase, FiSend, FiUserCheck } from "react-icons/fi";
+import { LuBriefcase, LuSend, LuUserCheck } from "react-icons/lu";
 import BloqueSolicitud from "@/components/BloqueSolicitud";
 import PaginaPublica from "@/components/PaginaPublica";
 import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario";
@@ -13,9 +13,9 @@ export const metadata = {
 };
 
 const PASOS = [
-  { Icono: FiSend, titulo: "Postulas con Google", texto: "Entras con tu cuenta y nos dejas tu celular." },
-  { Icono: FiUserCheck, titulo: "Te aprobamos", texto: "Una charla corta con el equipo y te habilitamos." },
-  { Icono: FiBriefcase, titulo: "Empiezas", texto: "Entras con la misma cuenta y recibes clientes." }
+  { Icono: LuSend, titulo: "Postulas con Google", texto: "Entras con tu cuenta y nos dejas tu celular." },
+  { Icono: LuUserCheck, titulo: "Te aprobamos", texto: "Una charla corta con el equipo y te habilitamos." },
+  { Icono: LuBriefcase, titulo: "Empiezas", texto: "Entras con la misma cuenta y recibes clientes." }
 ];
 
 export default async function TrabajaPage({ searchParams }) {

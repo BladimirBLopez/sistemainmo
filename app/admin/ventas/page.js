@@ -9,6 +9,7 @@ import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import PestanasVentas from "@/components/admin/PestanasVentas";
 import BotonCancelarReserva from "@/components/admin/BotonCancelarReserva";
+import { LuCalendarClock, LuHandCoins, LuTriangleAlert } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
@@ -177,9 +178,9 @@ export default async function VentasPage({ searchParams }) {
         </section>
 
         <Indicadores items={[
-          { titulo: "Por cobrar", valor: montos(porCobrar, "por_cobrar") },
-          { titulo: "Vencido", valor: montos(vencido, "vencido"), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
-          { titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
+          { icono: LuHandCoins, titulo: "Por cobrar", valor: montos(porCobrar, "por_cobrar") },
+          { icono: LuTriangleAlert, titulo: "Vencido", valor: montos(vencido, "vencido"), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
+          { icono: LuCalendarClock, titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
         ]} />
 
         <form method="get" className="flex gap-2">

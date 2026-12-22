@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { FiTrash2, FiAlertTriangle } from "react-icons/fi";
+import { LuTrash2, LuTriangleAlert } from "react-icons/lu";
 
 const BOTON =
   "flex min-h-[48px] w-full items-center justify-center gap-2 " +
@@ -48,7 +48,7 @@ export default function BotonEliminarPropiedad({
         onClick={() => setConfirmar(true)}
         className={BOTON}
       >
-        <FiTrash2 size={17} /> Eliminar propiedad
+        <LuTrash2 size={17} /> Eliminar propiedad
       </button>
     );
   }
@@ -57,7 +57,7 @@ export default function BotonEliminarPropiedad({
     <div role="alertdialog" aria-label="Confirmar eliminación"
       className={CAJA}>
       <p className="flex items-start gap-2 text-sm text-red-800">
-        <FiAlertTriangle size={18} className="mt-0.5 shrink-0" />
+        <LuTriangleAlert size={18} className="mt-0.5 shrink-0" />
         <span>
           ¿Eliminar <b>{titulo || "esta propiedad"}</b> para siempre?
           Se borran sus fotos, operaciones y datos. No se puede deshacer.

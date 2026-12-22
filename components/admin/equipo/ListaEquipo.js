@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { FiChevronRight, FiShield } from "react-icons/fi";
+import { LuChevronRight, LuShield } from "react-icons/lu";
 import { Vacio } from "@/components/ui";
 import { fecha } from "@/lib/formato";
 import { mensajeAcceso } from "@/components/admin/avisoAcceso";
@@ -72,7 +72,7 @@ function Fila({ m, esYo, ocupado, cambiar }) {
         {!admin && (
           <Link href={`/admin/agentes/${m.id}`} aria-label={`Ver ficha de ${m.nombre}`}
             className="btn-ghost btn-sm">
-            Ficha <FiChevronRight size={14} aria-hidden="true" />
+            Ficha <LuChevronRight size={14} aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -114,7 +114,7 @@ export default function ListaEquipo({ miembros, miUsuarioId }) {
         {titulo} <span className="font-normal text-slate-400">{lista.length}</span>
       </h2>
       {lista.length === 0 ? vacio : (
-        <ul className="divide-y divide-[#eef1f5] overflow-hidden rounded-xl border border-[#e2e6ec] bg-white">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
           {lista.map(m => (
             <Fila key={m.clave} m={m} ocupado={ocupado} cambiar={cambiar}
               esYo={m.rol === "admin" && m.usuarioId === miUsuarioId} />
@@ -128,7 +128,7 @@ export default function ListaEquipo({ miembros, miUsuarioId }) {
     <div className="space-y-6">
       {grupo("Administradores", admins, null)}
       <p className="-mt-3 flex items-start gap-2 text-xs text-slate-500">
-        <FiShield className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
+        <LuShield className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
         Ven y cambian todo el sistema. Entran con Google y confirman con su huella o llave.
       </p>
 

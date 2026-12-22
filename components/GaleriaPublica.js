@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  FiChevronLeft, FiChevronRight, FiX, FiMaximize2
-} from "react-icons/fi";
+  LuChevronLeft, LuChevronRight, LuX, LuMaximize2
+} from "react-icons/lu";
 import { AMBIENTES } from "@/lib/ambientes-fotos";
 import { IconoAmbiente } from "@/lib/ambientes-iconos";
 
@@ -127,15 +127,15 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
           {Math.min(i + 1, lista.length)} / {lista.length}
         </span>
         <span className={`${CHIP} left-3 flex items-center gap-1`}>
-          <FiMaximize2 size={12} /> Toca para ampliar
+          <LuMaximize2 size={12} /> Toca para ampliar
         </span>
         <button type="button" aria-label="Foto anterior"
           onClick={() => mover(pista, -1)} className={`${FLECHA} left-3`}>
-          <FiChevronLeft size={22} />
+          <LuChevronLeft size={22} />
         </button>
         <button type="button" aria-label="Foto siguiente"
           onClick={() => mover(pista, 1)} className={`${FLECHA} right-3`}>
-          <FiChevronRight size={22} />
+          <LuChevronRight size={22} />
         </button>
       </div>
 
@@ -149,7 +149,7 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
             <button type="button" aria-label="Cerrar"
               onClick={() => setAbierta(null)}
               className={CERRAR}>
-              <FiX size={24} />
+              <LuX size={24} />
             </button>
           </div>
           <div className="relative flex-1">
@@ -166,12 +166,12 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
             <button type="button" aria-label="Foto anterior"
               onClick={() => mover(pistaGrande, -1)}
               className={`${FLECHA} left-3`}>
-              <FiChevronLeft size={22} />
+              <LuChevronLeft size={22} />
             </button>
             <button type="button" aria-label="Foto siguiente"
               onClick={() => mover(pistaGrande, 1)}
               className={`${FLECHA} right-3`}>
-              <FiChevronRight size={22} />
+              <LuChevronRight size={22} />
             </button>
           </div>
         </div>

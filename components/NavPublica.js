@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiHome, FiMap, FiPlusSquare } from "react-icons/fi";
+import { LuHouse, LuMap, LuSquarePlus } from "react-icons/lu";
 import BotonIngresar from "@/components/BotonIngresar";
 
 const ITEMS = [
-  { nombre: "Inicio", href: "/", Icono: FiHome },
-  { nombre: "Mapa", href: "/mapa", Icono: FiMap },
-  { nombre: "Publicar", href: "/publicar", Icono: FiPlusSquare }
+  { nombre: "Inicio", href: "/", Icono: LuHouse },
+  { nombre: "Mapa", href: "/mapa", Icono: LuMap },
+  { nombre: "Publicar", href: "/publicar", Icono: LuSquarePlus }
 ];
 
-const CLASE = "flex flex-col items-center gap-1 pb-2 pt-2 text-[11px]";
+const CLASE = "flex flex-col items-center gap-1 py-1 text-[10.5px]";
 
 // Barra inferior de la pagina publica en el celular (como en una app).
 // Deja su propio espacio al final para no tapar el contenido.
@@ -20,22 +20,20 @@ export default function NavPublica({ conSesion = false }) {
 
   return (
     <>
-      <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom))] lg:hidden" />
+      <div aria-hidden="true" className="h-[calc(5rem+env(safe-area-inset-bottom))] lg:hidden" />
       <nav aria-label="Barra inferior"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#e2e6ec] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden">
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-4 rounded-2xl bg-slate-900 py-2 shadow-lift print:hidden lg:hidden">
         {ITEMS.map(({ nombre, href, Icono }) => {
           const on = ruta === href;
           return (
             <Link key={href} href={href} aria-current={on ? "page" : undefined}
-              className={`${CLASE} ${on ? "font-semibold text-brand-900" : "font-medium text-slate-500"}`}>
-              <span className={`flex h-7 w-14 items-center justify-center rounded-full ${on ? "bg-brand-100" : ""}`}>
-                <Icono size={20} aria-hidden="true" />
-              </span>
+              className={`${CLASE} ${on ? "font-semibold text-white" : "font-medium text-slate-400"}`}>
+              <Icono size={20} aria-hidden="true" />
               {nombre}
             </Link>
           );
         })}
-        <BotonIngresar conSesion={conSesion} conIcono className={`${CLASE} font-medium text-slate-500`} />
+        <BotonIngresar conSesion={conSesion} conIcono className={`${CLASE} font-medium text-slate-400`} />
       </nav>
     </>
   );

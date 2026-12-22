@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect } from "react";
 import Link from "next/link";
-import { FiArrowLeft } from "react-icons/fi";
+import { LuArrowLeft } from "react-icons/lu";
 
 // Dentro del panel, el enlace "Volver" de cada pagina tambien le dice
 // al encabezado del celular a donde lleva su flecha. Asi hay una sola
@@ -25,7 +25,7 @@ export default function Volver({ href, texto, className = "" }) {
       href={href}
       className={`${marco ? "hidden lg:inline-flex" : "inline-flex"} items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-700 ${className}`}
     >
-      <FiArrowLeft size={15} aria-hidden="true" /> {texto}
+      <LuArrowLeft size={15} aria-hidden="true" /> {texto}
     </Link>
   );
 }

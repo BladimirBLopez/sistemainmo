@@ -2,7 +2,7 @@
 
 import { useContext, useEffect } from "react";
 import Link from "next/link";
-import { FiPlus } from "react-icons/fi";
+import { LuPlus } from "react-icons/lu";
 import { ContextoMarco } from "./Volver";
 
 // Boton "Nuevo" de una pantalla. Dentro del panel, en el celular no se
@@ -19,7 +19,7 @@ export default function AccionPrincipal({ href, texto }) {
 
   return (
     <Link href={href} className={`btn-primary ${marco ? "hidden lg:inline-flex" : ""}`}>
-      <FiPlus size={16} aria-hidden="true" /> {texto}
+      <LuPlus size={16} aria-hidden="true" /> {texto}
     </Link>
   );
 }

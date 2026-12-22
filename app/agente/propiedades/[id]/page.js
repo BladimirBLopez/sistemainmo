@@ -83,7 +83,7 @@ export default async function FichaPropiedadAgente({ params }) {
           </div>
 
           {caracteristicas.length > 0 && (
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] sm:grid-cols-5">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200/80 bg-slate-200 sm:grid-cols-5">
               {caracteristicas.map(([label, value]) => (
                 <div key={label} className="bg-white p-3">
                   <dt className="text-xs text-slate-500">{label}</dt>

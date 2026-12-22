@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { FiFileText, FiShare2, FiVideo } from "react-icons/fi";
+import { LuFileText, LuShare2, LuVideo } from "react-icons/lu";
 import PanelFicha from "./PanelFicha";
 import PanelRedes from "./PanelRedes";
 import PanelVideo from "./PanelVideo";
 
 const ACCIONES = [
-  { id: "pdf", etiqueta: "Ficha PDF", detalle: "Para clientes", Icono: FiFileText },
-  { id: "redes", etiqueta: "Redes", detalle: "Facebook · Instagram", Icono: FiShare2 },
-  { id: "video", etiqueta: "Video", detalle: "Reels · Estados", Icono: FiVideo }
+  { id: "pdf", etiqueta: "Ficha PDF", detalle: "Para clientes", Icono: LuFileText },
+  { id: "redes", etiqueta: "Redes", detalle: "Facebook · Instagram", Icono: LuShare2 },
+  { id: "video", etiqueta: "Video", detalle: "Reels · Estados", Icono: LuVideo }
 ];
 
 export default function AccionesMarketing({ propiedadId, modo = "admin" }) {

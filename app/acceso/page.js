@@ -15,9 +15,9 @@ import {
 
 import { createElement as h } from "react";
 import {
-  FiBriefcase, FiChevronRight, FiGrid, FiHome,
-  FiClock, FiPlusCircle, FiSearch, FiTrendingUp
-} from "react-icons/fi";
+  LuBriefcase, LuChevronRight, LuLayoutDashboard, LuHouse,
+  LuClock, LuCirclePlus, LuSearch, LuTrendingUp
+} from "react-icons/lu";
 
 import AccesoUsuario from "@/components/AccesoUsuario";
 import { mensajeErrorAcceso } from "@/lib/errores-acceso";
@@ -67,19 +67,19 @@ export default async function Page({ searchParams }) {
     agente: {
       nombre: "Espacio comercial",
       href: "/agente",
-      Icono: FiBriefcase,
+      Icono: LuBriefcase,
       texto: "Tus leads, clientes, visitas y propiedades."
     },
     cliente: {
       nombre: "Mi portal",
       href: "/cliente",
-      Icono: FiHome,
+      Icono: LuHouse,
       texto: "Tus compras, cuotas y propiedades publicadas."
     },
     inversionista: {
       nombre: "Mis inversiones",
       href: "/inversionista",
-      Icono: FiTrendingUp,
+      Icono: LuTrendingUp,
       texto: "Tus inversiones y movimientos."
     }
   };
@@ -126,7 +126,7 @@ export default async function Page({ searchParams }) {
   const espaciosDisponibles = [
     estadoMfa?.administrador && {
       href: administrador ? "/admin" : "/acceso/verificar",
-      Icono: FiGrid,
+      Icono: LuLayoutDashboard,
       nombre: "Panel administrativo",
       texto: administrador
         ? "Inventario, ventas, cobranza y equipo."
@@ -168,7 +168,7 @@ export default async function Page({ searchParams }) {
                 <span className="block font-semibold text-slate-900">{nombre}</span>
                 <span className="block text-xs text-slate-500">{texto}</span>
               </span>
-              <FiChevronRight className="text-slate-400" aria-hidden="true" />
+              <LuChevronRight className="text-slate-400" aria-hidden="true" />
             </a>
           ))}
         </section>
@@ -179,21 +179,21 @@ export default async function Page({ searchParams }) {
           {espaciosDisponibles.length ? "También puedes" : "¿Qué quieres hacer?"}
         </h2>
         <a href="/publicar" className={tarjeta}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-600">
-            <FiPlusCircle size={20} aria-hidden="true" />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+            <LuCirclePlus size={20} aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-slate-900">Publicar mi propiedad</span>
             <span className="block text-xs text-slate-500">La revisamos y la publicamos por ti.</span>
           </span>
-          <FiChevronRight className="text-slate-400" aria-hidden="true" />
+          <LuChevronRight className="text-slate-400" aria-hidden="true" />
         </a>
         {!perfiles.some(p => p.rol === "agente") && !estadoMfa?.administrador && (
           <a href="/trabaja" className={tarjeta}>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
               {postulacion === "pendiente"
-                ? <FiClock size={20} aria-hidden="true" />
-                : <FiBriefcase size={20} aria-hidden="true" />}
+                ? <LuClock size={20} aria-hidden="true" />
+                : <LuBriefcase size={20} aria-hidden="true" />}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold text-slate-900">
@@ -205,18 +205,18 @@ export default async function Page({ searchParams }) {
                   : "Únete como asesor inmobiliario."}
               </span>
             </span>
-            <FiChevronRight className="text-slate-400" aria-hidden="true" />
+            <LuChevronRight className="text-slate-400" aria-hidden="true" />
           </a>
         )}
         <a href="/" className={tarjeta}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-            <FiSearch size={20} aria-hidden="true" />
+            <LuSearch size={20} aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-slate-900">Buscar propiedades</span>
             <span className="block text-xs text-slate-500">Venta, alquiler y anticrético.</span>
           </span>
-          <FiChevronRight className="text-slate-400" aria-hidden="true" />
+          <LuChevronRight className="text-slate-400" aria-hidden="true" />
         </a>
       </section>
 

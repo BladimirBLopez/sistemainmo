@@ -5,9 +5,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  FiBriefcase, FiChevronUp, FiGrid, FiHome, FiLayers, FiList, FiMap,
-  FiMoreHorizontal, FiSearch, FiShoppingBag, FiSliders, FiSun, FiTruck
-} from "react-icons/fi";
+  LuBriefcase, LuChevronUp, LuLayoutDashboard, LuHouse, LuLayers, LuList, LuMap,
+  LuEllipsis, LuSearch, LuShoppingBag, LuSlidersHorizontal, LuSun, LuTruck
+} from "react-icons/lu";
 import TarjetaInmueble from "@/components/TarjetaInmueble";
 import BotonIngresar from "@/components/BotonIngresar";
 import Marca from "@/components/panel/Marca";
@@ -21,15 +21,15 @@ const MapaPublico = dynamic(() => import("./MapaPublico"), {
 const BARRA = 64;
 
 const FICHAS = [
-  { valor: "", etiqueta: "Todos", Icono: FiGrid },
-  { valor: "Casa", etiqueta: "Casas", Icono: FiHome },
-  { valor: "Departamento", etiqueta: "Departamentos", Icono: FiLayers },
-  { valor: "Oficina", etiqueta: "Oficinas", Icono: FiBriefcase },
-  { valor: "Terreno", etiqueta: "Terrenos", Icono: FiMap },
-  { valor: "Galpon", etiqueta: "Galpones", Icono: FiTruck },
-  { valor: "Local comercial", etiqueta: "Locales", Icono: FiShoppingBag },
-  { valor: "Quinta", etiqueta: "Quintas", Icono: FiSun },
-  { valor: "Otro", etiqueta: "Otros", Icono: FiMoreHorizontal }
+  { valor: "", etiqueta: "Todos", Icono: LuLayoutDashboard },
+  { valor: "Casa", etiqueta: "Casas", Icono: LuHouse },
+  { valor: "Departamento", etiqueta: "Departamentos", Icono: LuLayers },
+  { valor: "Oficina", etiqueta: "Oficinas", Icono: LuBriefcase },
+  { valor: "Terreno", etiqueta: "Terrenos", Icono: LuMap },
+  { valor: "Galpon", etiqueta: "Galpones", Icono: LuTruck },
+  { valor: "Local comercial", etiqueta: "Locales", Icono: LuShoppingBag },
+  { valor: "Quinta", etiqueta: "Quintas", Icono: LuSun },
+  { valor: "Otro", etiqueta: "Otros", Icono: LuEllipsis }
 ];
 
 const OPERACIONES = [
@@ -402,7 +402,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
             href={hrefLista}
             className="btn-primary btn-sm shrink-0 whitespace-nowrap"
           >
-            <FiList size={14} aria-hidden="true" /> Ver lista
+            <LuList size={14} aria-hidden="true" /> Ver lista
           </Link>
 
           <BotonIngresar conSesion={conSesion} className="btn-ghost btn-sm shrink-0 whitespace-nowrap" />
@@ -413,7 +413,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
           onSubmit={buscar}
           className="mx-4 mb-3 flex items-center gap-2 rounded-full border border-slate-300 bg-white py-1.5 pl-4 pr-1.5 shadow-soft"
         >
-          <FiSearch className="shrink-0 text-slate-500" size={18} aria-hidden="true" />
+          <LuSearch className="shrink-0 text-slate-500" size={18} aria-hidden="true" />
           <input
             key={q}
             name="q"
@@ -437,7 +437,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
                   : "border-slate-200 bg-white text-slate-700")
               }
             >
-              <FiSliders size={18} />
+              <LuSlidersHorizontal size={18} />
             </button>
             {menu === "filtros" && (
               <div className="fixed inset-x-3 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]">
@@ -661,7 +661,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
             <span className="h-1.5 w-12 rounded-full bg-slate-300" aria-hidden="true" />
             <span className="flex items-center gap-2 self-start px-6 text-sm font-bold text-brand-950">
               {textoTotal}
-              <FiChevronUp
+              <LuChevronUp
                 size={18}
                 aria-hidden="true"
                 className={"transition-transform " + (abierto ? "rotate-180" : "")}
@@ -754,9 +754,9 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
                   <button
                     type="button"
                     onClick={() => seleccionarTarjeta(String(propiedad.id))}
-                    className="mx-4 mb-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d6dce5] px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                    className="mx-4 mb-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
                   >
-                    <FiMap size={13} aria-hidden="true" /> Ver en el mapa
+                    <LuMap size={13} aria-hidden="true" /> Ver en el mapa
                   </button>
                 ) : (
                   <p className="mx-4 mb-4 text-xs text-slate-400">Sin ubicación en el mapa</p>

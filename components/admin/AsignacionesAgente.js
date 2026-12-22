@@ -134,7 +134,7 @@ export default function AsignacionesAgente({
               Todavía no tiene propiedades asignadas.
             </p>
           ) : propiedades.map(item => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e2e6ec] p-3">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200/80 p-3">
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">{item.titulo}</p>
                 <p className="text-xs text-slate-500">
@@ -214,7 +214,7 @@ export default function AsignacionesAgente({
               Todavía no tiene clientes asignados.
             </p>
           ) : clientes.map(item => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e2e6ec] p-3">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200/80 p-3">
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">{item.nombre_completo}</p>
                 <p className="text-xs text-slate-500">

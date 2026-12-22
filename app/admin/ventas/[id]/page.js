@@ -233,7 +233,7 @@ export default async function DetalleVentaPage({ params }) {
                       </p>
                     </div>
                     {g.notas && <p className="mt-2 text-xs text-slate-500">{g.notas}</p>}
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#eef1f5] pt-3 text-xs">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs">
                       {g.comprobante && (
                         <a href={g.comprobante} target="_blank" rel="noopener noreferrer"
                           className="font-semibold text-brand-700 hover:underline">

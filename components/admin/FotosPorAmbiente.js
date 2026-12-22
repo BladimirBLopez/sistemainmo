@@ -8,9 +8,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  FiArrowLeft, FiArrowRight, FiStar, FiTrash2, FiPlus, FiX,
-  FiCheckCircle, FiAlertCircle, FiShuffle
-} from "react-icons/fi";
+  LuArrowLeft, LuArrowRight, LuStar, LuTrash2, LuPlus, LuX,
+  LuCircleCheck, LuCircleAlert, LuShuffle
+} from "react-icons/lu";
 import { AMBIENTES, CLAVES_AMBIENTE, recomendados } from "@/lib/ambientes-fotos";
 import { IconoAmbiente } from "@/lib/ambientes-iconos";
 import { subirFotosPropiedad } from "@/lib/fotos/subir-desde-navegador";
@@ -144,7 +144,7 @@ export default function FotosPorAmbiente({
             onClick={() => cambiar(String(fotos[0].id), { ordenar: true },
               "Fotos ordenadas por ambiente")}
             className="inline-flex h-9 items-center gap-1 rounded-lg border border-brand-200 px-3 text-xs font-semibold text-brand-700 disabled:opacity-40">
-            <FiShuffle size={14} /> Ordenar por ambiente
+            <LuShuffle size={14} /> Ordenar por ambiente
           </button>
         )}
       </div>
@@ -152,8 +152,8 @@ export default function FotosPorAmbiente({
       <div className={"flex items-start gap-2 rounded-xl p-3 text-xs " +
         (completo ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800")}>
         {completo
-          ? <FiCheckCircle size={16} className="mt-0.5 shrink-0" />
-          : <FiAlertCircle size={16} className="mt-0.5 shrink-0" />}
+          ? <LuCircleCheck size={16} className="mt-0.5 shrink-0" />
+          : <LuCircleAlert size={16} className="mt-0.5 shrink-0" />}
         <span>
           {completo
             ? "Fotos completas. ¡Buen anuncio!"
@@ -210,7 +210,7 @@ export default function FotosPorAmbiente({
               <button type="button" onClick={() => elegir(clave)} disabled={!!ocupado}
                 aria-label={"Agregar fotos de " + nombre}
                 className="flex aspect-square items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-slate-500 disabled:opacity-40">
-                <FiPlus size={22} />
+                <LuPlus size={22} />
               </button>
             </div>
 
@@ -240,27 +240,27 @@ export default function FotosPorAmbiente({
                     <button type="button" aria-label="Mover antes"
                       disabled={enUso || fotoAbierta.es_portada || i <= 0 || lista[i - 1]?.es_portada || desordenado}
                       onClick={() => cambiar(abierta, { mover: "arriba" })} className={BTN}>
-                      <FiArrowLeft size={16} />
+                      <LuArrowLeft size={16} />
                     </button>
                     <button type="button" aria-label="Mover después"
                       disabled={enUso || fotoAbierta.es_portada || i >= lista.length - 1 || desordenado}
                       onClick={() => cambiar(abierta, { mover: "abajo" })} className={BTN}>
-                      <FiArrowRight size={16} />
+                      <LuArrowRight size={16} />
                     </button>
                     {!fotoAbierta.es_portada && (
                       <button type="button" aria-label="Elegir portada" disabled={enUso}
                         onClick={() => portada(abierta)} className={BTN}>
-                        <FiStar size={16} />
+                        <LuStar size={16} />
                       </button>
                     )}
                     {modo === "admin" && (
                       <button type="button" aria-label="Eliminar foto" disabled={enUso}
                         onClick={() => setBorrar(true)} className={BTN + " text-red-500"}>
-                        <FiTrash2 size={16} />
+                        <LuTrash2 size={16} />
                       </button>
                     )}
                     <button type="button" aria-label="Cerrar" onClick={() => setAbierta("")} className={BTN}>
-                      <FiX size={16} />
+                      <LuX size={16} />
                     </button>
                   </div>
                 )}

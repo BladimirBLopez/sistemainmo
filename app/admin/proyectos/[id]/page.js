@@ -126,7 +126,7 @@ export default async function ProyectoPage({ params }) {
               Nadie invierte en este proyecto todavía. Las inversiones se registran en la ficha de cada inversionista.
             </p>
           ) : (
-            <ul className="divide-y divide-[#eef1f5]">
+            <ul className="divide-y divide-slate-100">
               {inversiones.map(v => {
                 const pct = Math.min(100, Math.round(Number(v.aportado) / Number(v.monto) * 100) || 0);
                 return (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Image from "next/image";
-import { FiCheck, FiPlus, FiStar, FiX } from "react-icons/fi";
+import { LuCheck, LuPlus, LuStar, LuX } from "react-icons/lu";
 import { AMBIENTES, recomendados } from "@/lib/ambientes-fotos";
 import { IconoAmbiente } from "@/lib/ambientes-iconos";
 
@@ -53,7 +53,7 @@ export default function FotosNuevas({ tipo, archivos, setArchivos, miniaturas,
           {AMBIENTES.filter(([k]) => claves.includes(k)).map(([k, nombre]) => (
             <span key={k} className={"flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold " +
               (marcados.has(k) ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500")}>
-              {marcados.has(k) ? <FiCheck size={12} /> : <IconoAmbiente clave={k} size={12} />}{nombre}
+              {marcados.has(k) ? <LuCheck size={12} /> : <IconoAmbiente clave={k} size={12} />}{nombre}
             </span>
           ))}
         </div>
@@ -61,7 +61,7 @@ export default function FotosNuevas({ tipo, archivos, setArchivos, miniaturas,
 
       <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center">
         <span className="flex items-center gap-2 text-sm font-semibold text-brand-600">
-          <FiPlus size={18} /> Agregar fotos
+          <LuPlus size={18} /> Agregar fotos
         </span>
         <span className="text-xs text-slate-500">JPG, PNG o WebP. Opcional.</span>
         <input id="fotos" type="file" multiple className="sr-only"
@@ -81,7 +81,7 @@ export default function FotosNuevas({ tipo, archivos, setArchivos, miniaturas,
               )}
               <button type="button" onClick={() => quitar(i)} aria-label="Quitar foto"
                 className="absolute right-2 top-2 rounded-full bg-black/60 p-2 text-white">
-                <FiX size={14} />
+                <LuX size={14} />
               </button>
             </div>
             <div className="space-y-2 p-2">
@@ -95,7 +95,7 @@ export default function FotosNuevas({ tipo, archivos, setArchivos, miniaturas,
               <button type="button" onClick={() => setPortada(i)} aria-pressed={portada === i}
                 className={"flex w-full items-center justify-center gap-1 rounded-lg p-2 text-xs font-semibold " +
                   (portada === i ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600")}>
-                <FiStar size={12} /> {portada === i ? "Portada" : "Usar de portada"}
+                <LuStar size={12} /> {portada === i ? "Portada" : "Usar de portada"}
               </button>
             </div>
           </div>

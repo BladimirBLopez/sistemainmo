@@ -70,7 +70,7 @@ export default function MovimientosInversion({ inversionId, moneda, movimientos,
   return (
     <div className="space-y-3">
       {movimientos.length > 0 && (
-        <ul className="divide-y divide-[#eef1f5] text-sm">
+        <ul className="divide-y divide-slate-100 text-sm">
           {movimientos.map(m => (
             <li key={m.id} className={`flex items-center justify-between gap-3 py-2 ${m.estado === "anulado" ? "text-slate-400" : ""}`}>
               <div className="min-w-0">

@@ -15,10 +15,10 @@ import {
   OPERACIONES, CAMPOS_POR_TIPO, TIPOS, RANGOS_COLUMNAS
 } from "@/lib/tipos-propiedad";
 import {
-  FiArrowLeft, FiArrowRight, FiSave, FiCheck, FiHome, FiLayers, FiMap,
-  FiShoppingBag, FiBriefcase, FiTruck, FiSun, FiMoreHorizontal,
-  FiTag, FiKey, FiRepeat, FiEye
-} from "react-icons/fi";
+  LuArrowLeft, LuArrowRight, LuSave, LuCheck, LuHouse, LuLayers, LuMap,
+  LuShoppingBag, LuBriefcase, LuTruck, LuSun, LuEllipsis,
+  LuTag, LuKey, LuRepeat, LuEye
+} from "react-icons/lu";
 
 const BASE = [
   { id: "inmueble", nombre: "Inmueble" },
@@ -100,11 +100,11 @@ function inicial(p) {
 }
 
 const ICONOS = {
-  "Casa": FiHome, "Departamento": FiLayers, "Terreno": FiMap,
-  "Local comercial": FiShoppingBag, "Oficina": FiBriefcase,
-  "Galpon": FiTruck, "Quinta": FiSun, "Otro": FiMoreHorizontal
+  "Casa": LuHouse, "Departamento": LuLayers, "Terreno": LuMap,
+  "Local comercial": LuShoppingBag, "Oficina": LuBriefcase,
+  "Galpon": LuTruck, "Quinta": LuSun, "Otro": LuEllipsis
 };
-const ICON_OP = { venta: FiTag, alquiler: FiKey, anticretico: FiRepeat };
+const ICON_OP = { venta: LuTag, alquiler: LuKey, anticretico: LuRepeat };
 
 const dinero = n => {
   const x = Number(normalizarNumero(n));
@@ -112,7 +112,7 @@ const dinero = n => {
 };
 
 function PreviewAnuncio({ titulo, tipo, ops, principal, activas, foto, ubicacion, vistas }) {
-  const Ic = ICONOS[tipo] || FiHome;
+  const Ic = ICONOS[tipo] || LuHouse;
   const pr = ops[principal];
   const otras = activas.filter(o => o.value !== principal);
 
@@ -156,7 +156,7 @@ function PreviewAnuncio({ titulo, tipo, ops, principal, activas, foto, ubicacion
         )}
 
         <div className="flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
-          <FiEye size={14} />
+          <LuEye size={14} />
           {vistas
             ? <span><b className="text-slate-800">{vistas.total}</b> personas lo vieron · {vistas.hoy} hoy</span>
             : <span>Las vistas aparecerán al publicar</span>}
@@ -568,7 +568,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
                 toast.info("Revisa los datos que completó la IA ✨");
               }}
               className="btn btn-primary min-h-[48px] w-full">
-              Revisar y continuar <FiArrowRight size={17} />
+              Revisar y continuar <LuArrowRight size={17} />
             </button>
           ) : (
             <button type="button" onClick={() => setInicio(false)}
@@ -609,7 +609,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
                     hecho ? "bg-brand-600 text-white"
                     : actual ? "bg-brand-50 text-brand-700 ring-2 ring-brand-600"
                     : "bg-slate-100 text-slate-400"}`}>
-                  {hecho ? <FiCheck size={14} /> : i + 1}
+                  {hecho ? <LuCheck size={14} /> : i + 1}
                 </button>
                 {i < pasos.length - 1 && (
                   <span className={`mx-1.5 h-0.5 flex-1 rounded ${hecho ? "bg-brand-600" : "bg-slate-200"}`} />
@@ -636,7 +636,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
             <input type="hidden" name="tipo" value={tipo} readOnly />
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {TIPOS.map(t => {
-                const I = ICONOS[t] || FiMoreHorizontal;
+                const I = ICONOS[t] || LuEllipsis;
                 const on = tipo === t;
                 return (
                   <button key={t} type="button" aria-pressed={on}
@@ -687,7 +687,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
                   <span className="flex items-center gap-2.5 text-sm font-bold text-slate-800">
                     <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                       e.on ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}>
-                      {(() => { const I = ICON_OP[o.value] || FiTag; return <I size={16} />; })()}
+                      {(() => { const I = ICON_OP[o.value] || LuTag; return <I size={16} />; })()}
                     </span>
                     {o.label}
                   </span>
@@ -851,7 +851,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
               {activas.map(o => (
                 <li key={o.value} className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-slate-700">
-                    <FiCheck size={14} className="text-brand-600" />
+                    <LuCheck size={14} className="text-brand-600" />
                     {o.label}{o.value === principal && activas.length > 1 ? " (principal)" : ""}
                   </span>
                   <span className="font-semibold text-slate-900">
@@ -882,19 +882,19 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
           ) : (
             <button type="button" onClick={() => irA(paso - 1)}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700">
-              <FiArrowLeft size={17} /> Atrás
+              <LuArrowLeft size={17} /> Atrás
             </button>
           )}
 
           {ultimo ? (
             <button key="guardar" type="submit" disabled={guardando}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
-              <FiSave size={17} />{textoGuardar}
+              <LuSave size={17} />{textoGuardar}
             </button>
           ) : (
             <button key="siguiente" type="button" onClick={(e) => { e.preventDefault(); siguiente(); }}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white">
-              Siguiente <FiArrowRight size={17} />
+              Siguiente <LuArrowRight size={17} />
             </button>
           )}
         </div>

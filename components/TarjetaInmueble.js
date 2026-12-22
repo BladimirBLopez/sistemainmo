@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FiHome, FiMapPin } from "react-icons/fi";
+import { LuHouse, LuMapPin } from "react-icons/lu";
 import { cantidad, numero, precioPublico } from "@/lib/formato";
 
 const OPERACION = { venta: "Venta", alquiler: "Alquiler", anticretico: "Anticrético" };
@@ -22,7 +22,7 @@ export default function TarjetaInmueble({ p, pie = null, destacada = false }) {
   return (
     <article id={`inmueble-${p.id}`}
       className={`overflow-hidden rounded-xl border bg-white transition-colors ${
-        destacada ? "border-brand-700 ring-1 ring-brand-700" : "border-[#e2e6ec] hover:border-brand-300"
+        destacada ? "border-brand-700 ring-1 ring-brand-700" : "border-slate-200/80 hover:border-brand-300"
       }`}>
       <Link href={`/propiedad/${p.id}`} className="group block">
         <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
@@ -32,7 +32,7 @@ export default function TarjetaInmueble({ p, pie = null, destacada = false }) {
               className="object-cover transition duration-500 group-hover:scale-[1.03]" />
           ) : (
             <div className="flex h-full items-center justify-center text-slate-300">
-              <FiHome size={36} aria-hidden="true" />
+              <LuHouse size={36} aria-hidden="true" />
             </div>
           )}
           <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2 py-0.5 text-xs font-semibold text-brand-950">
@@ -47,7 +47,7 @@ export default function TarjetaInmueble({ p, pie = null, destacada = false }) {
           </p>
           <h3 className="line-clamp-1 font-medium text-slate-800 group-hover:underline">{p.titulo}</h3>
           <p className="flex items-center gap-1.5 text-sm text-slate-500">
-            <FiMapPin className="shrink-0" size={14} aria-hidden="true" />
+            <LuMapPin className="shrink-0" size={14} aria-hidden="true" />
             <span className="truncate">{ubicacion || p.tipo}</span>
           </p>
           {datos.length > 0 && (

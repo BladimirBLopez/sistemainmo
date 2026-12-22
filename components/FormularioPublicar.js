@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FiCheckCircle, FiImage, FiX } from "react-icons/fi";
+import { LuCircleCheck, LuImage, LuX } from "react-icons/lu";
 import { TIPOS } from "@/lib/tipos-propiedad";
 import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 import { normalizarNumero } from "@/lib/normalizar-numero";
@@ -140,7 +140,7 @@ export default function FormularioPublicar({ nombre, email }) {
   if (estado === "listo") {
     return (
       <section className="card space-y-3 text-center">
-        <FiCheckCircle className="mx-auto text-emerald-500" size={44} aria-hidden="true" />
+        <LuCircleCheck className="mx-auto text-emerald-500" size={44} aria-hidden="true" />
         <h2 className="font-display text-xl font-bold text-slate-900">¡Recibimos tu propiedad!</h2>
         <p className="text-sm text-slate-600">
           Un asesor te contactará para verificarla. Puedes seguir su estado en tu portal.
@@ -262,13 +262,13 @@ export default function FormularioPublicar({ nombre, email }) {
               <img src={f.url} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
               <button type="button" onClick={() => quitarFoto(i)} aria-label={`Quitar foto ${i + 1}`}
                 className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white">
-                <FiX size={12} />
+                <LuX size={12} />
               </button>
             </div>
           ))}
           {fotos.length < MAX_FOTOS && (
             <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 text-slate-400 hover:border-brand-400 hover:text-brand-600">
-              <FiImage size={20} aria-hidden="true" />
+              <LuImage size={20} aria-hidden="true" />
               <span className="text-[10px] font-semibold">Agregar</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={agregarFotos} className="sr-only" />
             </label>

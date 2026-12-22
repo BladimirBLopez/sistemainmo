@@ -18,7 +18,7 @@ export default function ListaAccesosClientes({ personas }) {
       <p className="text-xs text-slate-500">
         Cada persona entra con el Gmail de su ficha. Si aún no entró, puedes avisarle por WhatsApp.
       </p>
-      <ul className="divide-y divide-[#eef1f5] overflow-hidden rounded-xl border border-[#e2e6ec] bg-white">
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         {personas.map(p => {
           const estado = p.email ? estadoAcceso(p) : { texto: "Falta su correo", clase: "badge-bad" };
           return (

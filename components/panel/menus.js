@@ -1,8 +1,8 @@
 import {
-  FiGrid, FiHome, FiUsers, FiUserCheck, FiTarget, FiCalendar, FiFileText,
-  FiCreditCard, FiBarChart2, FiBriefcase, FiShoppingBag, FiDollarSign,
-  FiTruck, FiTrendingUp, FiPieChart
-} from "react-icons/fi";
+  LuLayoutDashboard, LuHouse, LuUsers, LuUserCheck, LuTarget, LuCalendar, LuFileText,
+  LuCreditCard, LuChartColumn, LuBriefcase, LuShoppingBag, LuDollarSign,
+  LuTruck, LuTrendingUp, LuChartPie
+} from "react-icons/lu";
 
 // Menus de los paneles. Un solo lugar para el menu lateral (computadora),
 // la barra inferior y la hoja "Mas" (celular), y el boton "Nuevo".
@@ -20,68 +20,68 @@ export const MENUS = {
     secciones: [
       {
         titulo: null,
-        items: [{ nombre: "Inicio", Icono: FiGrid, href: "/admin" }]
+        items: [{ nombre: "Inicio", Icono: LuLayoutDashboard, href: "/admin" }]
       },
       {
         titulo: "Comercial",
-        color: "bg-sky-100 text-sky-700",
+        color: "bg-sky-50 text-sky-600",
         items: [
-          { nombre: "Interesados", Icono: FiTarget, href: "/admin/leads" },
-          { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
-          { nombre: "Contactos", Icono: FiUsers, href: "/admin/clientes" }
+          { nombre: "Interesados", Icono: LuTarget, href: "/admin/leads" },
+          { nombre: "Visitas", Icono: LuCalendar, href: "/admin/visitas" },
+          { nombre: "Contactos", Icono: LuUsers, href: "/admin/clientes" }
         ]
       },
       {
         titulo: "Inventario",
-        color: "bg-emerald-100 text-emerald-700",
+        color: "bg-emerald-50 text-emerald-600",
         items: [
-          { nombre: "Inmuebles", Icono: FiHome, href: "/admin/propiedades" },
-          { nombre: "Proyectos", Icono: FiBriefcase, href: "/admin/proyectos" }
+          { nombre: "Inmuebles", Icono: LuHouse, href: "/admin/propiedades" },
+          { nombre: "Proyectos", Icono: LuBriefcase, href: "/admin/proyectos" }
         ]
       },
       {
         titulo: "Ventas y cobros",
-        color: "bg-amber-100 text-amber-700",
+        color: "bg-amber-50 text-amber-600",
         items: [
-          { nombre: "Ventas", Icono: FiShoppingBag, href: "/admin/ventas" },
-          { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" },
-          { nombre: "Contratos", Icono: FiFileText, href: "/admin/contratos" }
+          { nombre: "Ventas", Icono: LuShoppingBag, href: "/admin/ventas" },
+          { nombre: "Cobranza", Icono: LuCreditCard, href: "/admin/cobranza" },
+          { nombre: "Contratos", Icono: LuFileText, href: "/admin/contratos" }
         ]
       },
       {
         titulo: "Finanzas",
-        color: "bg-violet-100 text-violet-700",
+        color: "bg-violet-50 text-violet-600",
         items: [
-          { nombre: "Finanzas", Icono: FiDollarSign, href: "/admin/finanzas" },
-          { nombre: "Inversionistas", Icono: FiTrendingUp, href: "/admin/inversionistas" },
-          { nombre: "Reportes", Icono: FiPieChart, href: "/admin/reportes" }
+          { nombre: "Finanzas", Icono: LuDollarSign, href: "/admin/finanzas" },
+          { nombre: "Inversionistas", Icono: LuTrendingUp, href: "/admin/inversionistas" },
+          { nombre: "Reportes", Icono: LuChartPie, href: "/admin/reportes" }
         ]
       },
       {
         titulo: "Obras",
-        color: "bg-orange-100 text-orange-700",
+        color: "bg-orange-50 text-orange-600",
         items: [
-          { nombre: "Gastos de obra", Icono: FiDollarSign, href: "/admin/gastos" },
-          { nombre: "Proveedores", Icono: FiTruck, href: "/admin/proveedores" }
+          { nombre: "Gastos de obra", Icono: LuDollarSign, href: "/admin/gastos" },
+          { nombre: "Proveedores", Icono: LuTruck, href: "/admin/proveedores" }
         ]
       },
       {
         titulo: "Equipo y promoción",
-        color: "bg-rose-100 text-rose-700",
+        color: "bg-rose-50 text-rose-600",
         items: [
-          { nombre: "Equipo", Icono: FiUserCheck, href: "/admin/equipo" },
-          { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" },
-          { nombre: "Marketing", Icono: FiBarChart2, href: "/admin/marketing" }
+          { nombre: "Equipo", Icono: LuUserCheck, href: "/admin/equipo" },
+          { nombre: "Comisiones", Icono: LuDollarSign, href: "/admin/comisiones" },
+          { nombre: "Marketing", Icono: LuChartColumn, href: "/admin/marketing" }
         ]
       }
     ],
     pestanas: ["/admin", "/admin/leads", "/admin/propiedades", "/admin/ventas"],
     crear: [
-      { nombre: "Nuevo interesado", href: "/admin/leads/nuevo", Icono: FiTarget },
-      { nombre: "Nuevo contacto", href: "/admin/clientes/nuevo", Icono: FiUsers },
-      { nombre: "Nuevo inmueble", href: "/admin/propiedades/nueva", Icono: FiHome },
-      { nombre: "Nueva reserva", href: "/admin/ventas/reservar", Icono: FiCalendar },
-      { nombre: "Nueva venta", href: "/admin/ventas/vender", Icono: FiShoppingBag }
+      { nombre: "Nuevo interesado", href: "/admin/leads/nuevo", Icono: LuTarget },
+      { nombre: "Nuevo contacto", href: "/admin/clientes/nuevo", Icono: LuUsers },
+      { nombre: "Nuevo inmueble", href: "/admin/propiedades/nueva", Icono: LuHouse },
+      { nombre: "Nueva reserva", href: "/admin/ventas/reservar", Icono: LuCalendar },
+      { nombre: "Nueva venta", href: "/admin/ventas/vender", Icono: LuShoppingBag }
     ],
     alias: { "/admin/equipo": ["/admin/agentes"] }
   },
@@ -93,18 +93,18 @@ export const MENUS = {
       {
         titulo: null,
         items: [
-          { nombre: "Inicio", Icono: FiGrid, href: "/agente" },
-          { nombre: "Interesados", Icono: FiTarget, href: "/agente/leads" },
-          { nombre: "Agenda", Icono: FiCalendar, href: "/agente/visitas" },
-          { nombre: "Inmuebles", Icono: FiHome, href: "/agente/propiedades" },
-          { nombre: "Contactos", Icono: FiUsers, href: "/agente/clientes", color: "bg-sky-100 text-sky-700" },
-          { nombre: "Mis comisiones", Icono: FiDollarSign, href: "/agente/comisiones", color: "bg-emerald-100 text-emerald-700" }
+          { nombre: "Inicio", Icono: LuLayoutDashboard, href: "/agente" },
+          { nombre: "Interesados", Icono: LuTarget, href: "/agente/leads" },
+          { nombre: "Agenda", Icono: LuCalendar, href: "/agente/visitas" },
+          { nombre: "Inmuebles", Icono: LuHouse, href: "/agente/propiedades" },
+          { nombre: "Contactos", Icono: LuUsers, href: "/agente/clientes", color: "bg-sky-50 text-sky-600" },
+          { nombre: "Mis comisiones", Icono: LuDollarSign, href: "/agente/comisiones", color: "bg-emerald-50 text-emerald-600" }
         ]
       }
     ],
     pestanas: ["/agente", "/agente/leads", "/agente/visitas", "/agente/propiedades"],
     crear: [
-      { nombre: "Nuevo interesado", href: "/agente/leads/nuevo", Icono: FiTarget }
+      { nombre: "Nuevo interesado", href: "/agente/leads/nuevo", Icono: LuTarget }
     ],
     alias: {}
   }

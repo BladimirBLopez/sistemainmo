@@ -11,7 +11,7 @@ export default function ExplorarCiudades({ departamentos }) {
         {departamentos.map(({ departamento, n }) => (
           <li key={departamento}>
             <Link href={`/?departamento=${encodeURIComponent(departamento)}#inmuebles`}
-              className="block rounded-xl border border-[#e2e6ec] bg-white px-4 py-3 transition-colors hover:border-brand-300">
+              className="block rounded-xl border border-slate-200/80 bg-white px-4 py-3 transition-colors hover:border-brand-300">
               <span className="block font-semibold text-brand-950">{departamento}</span>
               <span className="text-xs text-slate-500">{cantidad(n, "inmueble", "inmuebles")}</span>
             </Link>

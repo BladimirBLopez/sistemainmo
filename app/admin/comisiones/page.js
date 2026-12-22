@@ -55,7 +55,7 @@ export default async function ComisionesPage() {
                       : <span className="text-emerald-700">Todo pagado</span>}
                   </p>
                 </summary>
-                <div className="border-t border-[#eef1f5] px-4">
+                <div className="border-t border-slate-100 px-4">
                   <ListaComisiones filas={a.ventas} admin />
                 </div>
               </details>

@@ -63,7 +63,7 @@ export default async function ProyectoPage({ params }) {
 
           <div className="space-y-4">
             <div>
-              <p className="text-sm font-medium text-gold-700">{ESTADOS_OBRA[p.estado] || "Proyecto"}</p>
+              <p className="text-sm font-semibold text-brand-600">{ESTADOS_OBRA[p.estado] || "Proyecto"}</p>
               <h1 className="mt-1 font-display text-3xl font-semibold leading-tight text-brand-950">{p.nombre}</h1>
               {lugar && <p className="mt-1 text-slate-600">{lugar}</p>}
             </div>
@@ -80,7 +80,7 @@ export default async function ProyectoPage({ params }) {
               </div>
             )}
 
-            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec]">
+            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-slate-200/80 bg-slate-200">
               {datos.map(([k, v]) => (
                 <div key={k} className="bg-white px-3 py-2.5">
                   <dt className="text-xs text-slate-500">{k}</dt>
@@ -104,7 +104,7 @@ export default async function ProyectoPage({ params }) {
           <h2 className="section-title">Unidades</h2>
           <p className="mt-1 text-sm text-slate-500">La disponibilidad se actualiza sola con cada reserva y venta.</p>
 
-          <ul className="mt-4 divide-y divide-[#eef1f5] overflow-hidden rounded-xl border border-[#e2e6ec] bg-white">
+          <ul className="mt-4 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
             {p.unidades.map(u => {
               const [estado, clase] = ESTADOS_UNIDAD[u.estado] || [u.estado, "badge-neutral"];
               const detalle = [
@@ -149,7 +149,7 @@ export default async function ProyectoPage({ params }) {
               {p.etapas.map((e, i) => (
                 <li key={i} className="flex items-center gap-3">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                    e.estado === "terminada" ? "bg-gold-500 text-brand-950" : "border border-[#d6dce5] bg-white text-slate-500"}`}>
+                    e.estado === "terminada" ? "bg-gold-500 text-brand-950" : "border border-slate-200 bg-white text-slate-500"}`}>
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1 text-sm text-slate-700">{e.nombre}</span>

@@ -1,4 +1,4 @@
-import { FiCheckCircle, FiClock } from "react-icons/fi";
+import { LuCircleCheck, LuClock } from "react-icons/lu";
 import FormularioSolicitud from "@/components/FormularioSolicitud";
 import { obtenerAccesoComercial } from "@/lib/autorizacion-usuario";
 import { misSolicitudes } from "@/lib/solicitudes";
@@ -40,7 +40,7 @@ export default async function BloqueSolicitud({ tipo, token, usuario, error }) {
   if (acceso?.perfiles?.some(p => p.rol === cfg.rol)) {
     return (
       <section className="card space-y-3 text-center">
-        <FiCheckCircle className="mx-auto text-emerald-600" size={40} aria-hidden="true" />
+        <LuCircleCheck className="mx-auto text-emerald-600" size={40} aria-hidden="true" />
         <h2 className="font-display text-xl font-semibold text-brand-950">Ya tienes acceso</h2>
         <p className="text-sm text-slate-600">Tu cuenta {usuario.email} ya está habilitada.</p>
         <a href={cfg.espacio} className="btn-primary inline-flex justify-center px-8 py-3">
@@ -55,7 +55,7 @@ export default async function BloqueSolicitud({ tipo, token, usuario, error }) {
   if (ultima?.estado === "pendiente") {
     return (
       <section className="card space-y-3 text-center">
-        <FiClock className="mx-auto text-gold-600" size={40} aria-hidden="true" />
+        <LuClock className="mx-auto text-gold-600" size={40} aria-hidden="true" />
         <h2 className="font-display text-xl font-semibold text-brand-950">Tu solicitud está en revisión</h2>
         <p className="mx-auto max-w-[46ch] text-sm text-slate-600">
           La enviaste el {ultima.fecha.split("-").reverse().join("/")}. Te escribiremos por WhatsApp.

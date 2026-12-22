@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiUser } from "react-icons/fi";
+import { LuUser } from "react-icons/lu";
 import BotonSalir from "@/components/BotonSalir";
 import Marca from "./Marca";
 
@@ -7,19 +7,19 @@ import Marca from "./Marca";
 // sin menu. Mismo azul y logo que el panel.
 export default function MarcoPortal({ etiqueta, children }) {
   return (
-    <div className="marco-portal min-h-dvh bg-[#f4f6f8]">
-      <header className="sticky top-0 z-30 bg-brand-950 pt-[env(safe-area-inset-top)] text-white print:hidden">
+    <div className="marco-portal min-h-dvh bg-white">
+      <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur print:hidden">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-2 sm:px-4 md:px-6">
           <Link href="/" className="min-w-0 px-2">
-            <Marca etiqueta={etiqueta} oscuro />
+            <Marca etiqueta={etiqueta} />
           </Link>
           <div className="flex shrink-0 items-center gap-1">
             <Link href="/acceso?seleccionar=1" aria-label="Mi cuenta"
-              className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand-100 transition hover:bg-white/10 hover:text-white">
-              <FiUser size={18} aria-hidden="true" />
+              className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+              <LuUser size={18} aria-hidden="true" />
               <span className="hidden sm:inline">Mi cuenta</span>
             </Link>
-            <BotonSalir compacto sobreOscuro />
+            <BotonSalir compacto />
           </div>
         </div>
       </header>

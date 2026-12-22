@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { FiBell } from "react-icons/fi";
+import { LuBell } from "react-icons/lu";
 import { hace } from "@/lib/formato";
 
 
@@ -65,7 +65,7 @@ export default function Campanita({ tipo = "agente", className = "" }) {
         aria-expanded={abierto}
         className={`relative rounded-full p-2 transition hover:bg-slate-100 ${className}`}
       >
-        <FiBell size={20} />
+        <LuBell size={20} />
         {noLeidas > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
             {noLeidas > 9 ? "9+" : noLeidas}

@@ -10,7 +10,7 @@ export default function PaginaPublica({ conSesion, etiqueta, titulo, texto, paso
 
       <main className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-6">
         <section>
-          <p className="text-sm font-medium text-gold-700">{etiqueta}</p>
+          <p className="text-sm font-semibold text-brand-600">{etiqueta}</p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-brand-950">{titulo}</h1>
           <p className="mt-2 max-w-[60ch] text-slate-600">{texto}</p>
         </section>

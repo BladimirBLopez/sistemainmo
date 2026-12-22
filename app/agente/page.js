@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import { Encabezado, Indicadores, Seccion, Vacio } from "@/components/ui";
 import { fechaHora } from "@/lib/formato";
+import { LuCalendarClock, LuHouse, LuTarget, LuUsers } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
 
@@ -69,10 +70,10 @@ export default async function PanelAgentePage() {
         />
 
         <Indicadores items={[
-          { titulo: "Interesados", valor: resumen.leads, detalle: `${resumen.leads_nuevos} nuevos`, tono: resumen.leads_nuevos ? "ok" : "marca", href: "/agente/leads" },
-          { titulo: "Visitas por hacer", valor: resumen.visitas_pendientes, tono: resumen.visitas_pendientes ? "alerta" : "neutro", href: "/agente/visitas" },
-          { titulo: "Inmuebles", valor: resumen.propiedades, detalle: "Asignados", href: "/agente/propiedades" },
-          { titulo: "Contactos", valor: resumen.clientes, detalle: "Tus personas", href: "/agente/clientes" }
+          { icono: LuTarget, titulo: "Interesados", valor: resumen.leads, detalle: `${resumen.leads_nuevos} nuevos`, tono: resumen.leads_nuevos ? "ok" : "marca", href: "/agente/leads" },
+          { icono: LuCalendarClock, titulo: "Visitas por hacer", valor: resumen.visitas_pendientes, tono: resumen.visitas_pendientes ? "alerta" : "neutro", href: "/agente/visitas" },
+          { icono: LuHouse, titulo: "Inmuebles", valor: resumen.propiedades, detalle: "Asignados", href: "/agente/propiedades" },
+          { icono: LuUsers, titulo: "Contactos", valor: resumen.clientes, detalle: "Tus personas", href: "/agente/clientes" }
         ]} />
 
         <Seccion
@@ -85,7 +86,7 @@ export default async function PanelAgentePage() {
               texto="Agenda una llamada o visita desde la ficha de un interesado."
             />
           ) : (
-            <ul className="-my-1 divide-y divide-[#eef1f5]">
+            <ul className="-my-1 divide-y divide-slate-100">
               {pendientes.map(a => {
                 const vencida = new Date(a.programado_en) < new Date();
                 return (

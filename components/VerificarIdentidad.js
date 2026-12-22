@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FiLock } from "react-icons/fi";
+import { LuLock } from "react-icons/lu";
 import { ejecutarMfa } from "@/lib/mfa-cliente";
 import BotonSalir from "@/components/BotonSalir";
 
@@ -49,7 +49,7 @@ export default function VerificarIdentidad({ nombre, tieneFactor, pidePassword, 
 
       <form onSubmit={confirmar} className="card mt-4 space-y-5 !p-6">
         <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-          <FiLock size={20} aria-hidden="true" />
+          <LuLock size={20} aria-hidden="true" />
         </span>
 
         <div>

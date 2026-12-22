@@ -9,7 +9,7 @@ export default function PestanasFicha({ pestanas, paneles, inicial }) {
     <div>
       <div
         role="tablist"
-        className="mb-4 flex gap-5 overflow-x-auto border-b border-[#e2e6ec]"
+        className="mb-4 flex gap-5 overflow-x-auto border-b border-slate-200/80"
       >
         {pestanas.map(([clave, texto]) => (
           <button
@@ -20,7 +20,7 @@ export default function PestanasFicha({ pestanas, paneles, inicial }) {
             onClick={() => setActiva(clave)}
             className={`-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold transition-colors ${
               activa === clave
-                ? "border-gold-500 text-brand-950"
+                ? "border-brand-600 text-brand-700"
                 : "border-transparent text-slate-500 hover:text-brand-800"
             }`}
           >

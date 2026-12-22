@@ -2,7 +2,7 @@
 import { dinero, fecha, diaBolivia } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
-import { FiPlus, FiTrash2, FiSearch } from "react-icons/fi";
+import { LuPlus, LuTrash2, LuSearch } from "react-icons/lu";
 import { toast } from "sonner";
 
 const categorias = ["materiales","mano_de_obra","subcontrato","equipo","permisos","otros"];
@@ -110,7 +110,7 @@ export default function GastosPage() {
           descripcion="Materiales, mano de obra y servicios de cada proyecto."
         >
           <button className="btn-primary" onClick={() => setModal(true)}>
-            <FiPlus size={16} aria-hidden="true" /> Registrar
+            <LuPlus size={16} aria-hidden="true" /> Registrar
           </button>
         </Encabezado>
 
@@ -120,7 +120,7 @@ export default function GastosPage() {
         ]} />
 
         <div className="relative">
-          <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
+          <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
           <input className="input !pl-10" placeholder="Buscar por concepto, proyecto o proveedor" aria-label="Buscar gastos" value={filtro} onChange={e => setFiltro(e.target.value)} />
         </div>
 
@@ -146,7 +146,7 @@ export default function GastosPage() {
                   <div className="flex shrink-0 flex-col items-end gap-2">
                     <span className="num font-semibold text-slate-900">{dinero(g.monto, g.moneda)}</span>
                     <button className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar gasto" onClick={() => eliminar(g.id)}>
-                      <FiTrash2 size={15} />
+                      <LuTrash2 size={15} />
                     </button>
                   </div>
                 </div>
@@ -177,7 +177,7 @@ export default function GastosPage() {
                     <td className="whitespace-nowrap text-right font-semibold num">{dinero(g.monto, g.moneda)}</td>
                     <td>
                       <button className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600" aria-label="Eliminar gasto" onClick={() => eliminar(g.id)}>
-                        <FiTrash2 size={15} />
+                        <LuTrash2 size={15} />
                       </button>
                     </td>
                   </tr>

@@ -11,7 +11,7 @@ export default function TarjetaProyecto({ p, compacta = false }) {
 
   return (
     <Link href={`/proyecto/${p.id}`}
-      className={`group block overflow-hidden rounded-xl border border-[#e2e6ec] bg-white ${compacta ? "w-72 shrink-0" : ""}`}>
+      className={`group block overflow-hidden rounded-xl border border-slate-200/80 bg-white ${compacta ? "w-72 shrink-0" : ""}`}>
       <div className="relative aspect-[16/10] bg-brand-50">
         {p.foto && (
           <Image src={p.foto} alt={p.nombre} fill sizes="(max-width: 768px) 80vw, 320px"
@@ -40,7 +40,7 @@ export default function TarjetaProyecto({ p, compacta = false }) {
           </div>
         )}
 
-        <p className="flex items-baseline justify-between gap-2 border-t border-[#eef1f5] pt-2.5 text-sm">
+        <p className="flex items-baseline justify-between gap-2 border-t border-slate-100 pt-2.5 text-sm">
           <span className="text-slate-600">
             {p.disponibles > 0
               ? `${p.disponibles} ${p.disponibles === 1 ? "unidad disponible" : "unidades disponibles"}`

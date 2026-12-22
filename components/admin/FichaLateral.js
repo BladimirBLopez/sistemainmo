@@ -6,7 +6,7 @@ import { IconoAmbiente } from "@/lib/ambientes-iconos";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiX, FiMapPin } from "react-icons/fi";
+import { LuX, LuMapPin } from "react-icons/lu";
 import { LuBedDouble, LuBath, LuCar, LuRuler, LuBuilding2 } from "react-icons/lu";
 import AccionesMarketing from "./AccionesMarketing";
 import BotonEliminarPropiedad from "./BotonEliminarPropiedad";
@@ -162,7 +162,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
             onClick={alCerrar}
             aria-label="Cerrar ficha lateral"
             className="rounded-lg bg-slate-100 p-2">
-            <FiX size={24} />
+            <LuX size={24} />
           </button>
         </div>
 
@@ -207,7 +207,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </p>
               <h3 className="text-lg font-semibold text-slate-900">{propiedad.titulo}</h3>
               <p className="flex items-center gap-1.5 text-sm text-slate-500">
-                <FiMapPin size={14} className="shrink-0" aria-hidden="true" />
+                <LuMapPin size={14} className="shrink-0" aria-hidden="true" />
                 {[propiedad.tipo && propiedad.tipo[0].toUpperCase() + propiedad.tipo.slice(1),
                   [propiedad.zona, propiedad.ciudad].filter(Boolean).join(", ")]
                   .filter(Boolean).join(" · ")}
@@ -226,7 +226,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
             </div>
 
             {caracteristicas.length > 0 && (
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200/80 bg-slate-200 sm:grid-cols-4">
                 {caracteristicas.map(([nombre, valor, unidad, Icono]) => (
                   <div key={nombre} className="bg-white p-3">
                     <dt className="flex items-center gap-1.5 text-xs text-slate-500">
@@ -273,14 +273,14 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
             )}
 
             {modo === "admin" && (
-              <section className="space-y-2 border-t border-[#eef1f5] pt-5">
+              <section className="space-y-2 border-t border-slate-100 pt-5">
                 <h4 className="text-sm font-semibold text-slate-800">Material para compartir</h4>
                 <AccionesMarketing propiedadId={String(id)} modo={modo} />
               </section>
             )}
 
             {modo === "admin" && (
-              <div className="border-t border-[#eef1f5] pt-5">
+              <div className="border-t border-slate-100 pt-5">
                 <BotonEliminarPropiedad
                   propiedadId={String(id)}
                   titulo={propiedad.titulo}

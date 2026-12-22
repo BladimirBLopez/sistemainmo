@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiZap, FiCheck, FiAlertCircle, FiMic, FiTrash2 } from "react-icons/fi";
+import { LuZap, LuCheck, LuCircleAlert, LuMic, LuTrash2 } from "react-icons/lu";
 
 const NOMBRES = {
   dormitorios: "Dormitorios",
@@ -30,12 +30,12 @@ const SIN_SELECCION = {
 };
 
 const CAJA =
-  "animate-entrada rounded-2xl border border-gold-200 " +
-  "bg-gradient-to-br from-gold-50 to-white p-4";
+  "animate-entrada rounded-2xl border border-brand-200 " +
+  "bg-gradient-to-br from-brand-50 to-white p-4";
 
 const ICONO =
   "flex h-8 w-8 items-center justify-center " +
-  "rounded-full bg-gold-100 text-gold-700";
+  "rounded-full bg-brand-100 text-brand-700";
 
 const reloj = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
@@ -321,7 +321,7 @@ export default function CargaAsistidaIA({ alAplicar }) {
     <div className={CAJA}>
       <p className="flex items-center gap-2 text-sm font-bold text-slate-900">
         <span className={ICONO}>
-          <FiZap size={16} />
+          <LuZap size={16} />
         </span>
         Carga rápida con IA
       </p>
@@ -365,17 +365,17 @@ export default function CargaAsistidaIA({ alAplicar }) {
       )}
 
       {audioUrl ? (
-        <div className="mt-3 space-y-2 rounded-xl border border-gold-200 bg-white p-3">
+        <div className="mt-3 space-y-2 rounded-xl border border-brand-200 bg-white p-3">
           <audio src={audioUrl} controls className="w-full" />
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={borrarAudio} disabled={!!cargando}
               aria-label="Descartar audio"
               className="btn-ghost min-h-[48px] px-4 text-red-600">
-              <FiTrash2 size={17} />
+              <LuTrash2 size={17} />
             </button>
             <button type="button" onClick={reintentarAudio} disabled={!!cargando}
-              className="btn btn-gold min-h-[48px] w-full disabled:opacity-60">
-              <FiZap size={17} />
+              className="btn-primary min-h-[48px] w-full disabled:opacity-60">
+              <LuZap size={17} />
               {cargando === "audio" ? "Escuchando…" : "Reintentar con este audio"}
             </button>
           </div>
@@ -399,23 +399,23 @@ export default function CargaAsistidaIA({ alAplicar }) {
               (grabando ? "scale-105 bg-red-600 text-white" : "btn-ghost")
             }
           >
-            <FiMic size={18} />
+            <LuMic size={18} />
             {grabando ? "Suelta para enviar" : "Mantén para grabar"}
           </button>
           <button
             type="button"
             onClick={analizarTexto}
             disabled={!!cargando || grabando}
-            className="btn btn-gold min-h-[48px] w-full disabled:opacity-60"
+            className="btn-primary min-h-[48px] w-full disabled:opacity-60"
           >
-            <FiZap size={17} />
+            <LuZap size={17} />
             {cargando === "texto" ? "Analizando…" : "Autocompletar con IA"}
           </button>
         </div>
       )}
 
       {cargando === "audio" && !audioUrl && (
-        <p role="status" className="mt-3 text-sm font-semibold text-gold-700">
+        <p role="status" className="mt-3 text-sm font-semibold text-brand-700">
           Escuchando tu audio y completando datos…
         </p>
       )}
@@ -440,14 +440,14 @@ export default function CargaAsistidaIA({ alAplicar }) {
               {res.ok.map(t => (
                 <span key={t}
                   className="badge-ok inline-flex items-center gap-1">
-                  <FiCheck size={12} />{t}
+                  <LuCheck size={12} />{t}
                 </span>
               ))}
             </div>
           )}
           {res.faltan.length > 0 && (
             <p className="flex items-start gap-1.5 text-amber-700">
-              <FiAlertCircle size={14} className="mt-0.5 shrink-0" />
+              <LuCircleAlert size={14} className="mt-0.5 shrink-0" />
               No encontré: {res.faltan.join(", ")}. Complétalo a mano.
             </p>
           )}

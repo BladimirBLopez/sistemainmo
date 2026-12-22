@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiMap, FiSearch, FiSliders } from "react-icons/fi";
+import { LuMap, LuSearch, LuSlidersHorizontal } from "react-icons/lu";
 import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 
 export const OPERACIONES_BUSQUEDA = [
@@ -35,7 +35,7 @@ export function enlaceBusqueda(base, filtros, cambios = {}) {
 export default function BuscadorInmuebles({ filtros }) {
   return (
     <form action="/#inmuebles" method="get" role="search"
-      className="rounded-2xl bg-white p-3 text-slate-800 shadow-lift sm:p-4">
+      className="rounded-3xl border border-slate-200/80 bg-white p-3 text-slate-800 shadow-lift sm:p-4">
       <fieldset>
         <legend className="sr-only">Qué quieres hacer</legend>
         <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-grid sm:grid-cols-[repeat(4,auto)]">
@@ -68,16 +68,16 @@ export default function BuscadorInmuebles({ filtros }) {
         </label>
         <label className="relative block">
           <span className="sr-only">Zona, barrio o palabra clave</span>
-          <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
+          <LuSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
           <input name="q" type="search" defaultValue={filtros.q || ""} maxLength={100}
             placeholder="Zona, barrio o palabra clave" className="input !pl-9" />
         </label>
-        <button type="submit" className="btn-gold min-h-[2.75rem] px-6">Buscar</button>
+        <button type="submit" className="btn-primary min-h-[2.75rem] px-6">Buscar</button>
       </div>
 
       <details className="group mt-2" open={Boolean(filtros.max || filtros.dormitorios)}>
         <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 py-1.5 text-sm font-medium text-slate-600 hover:text-brand-800">
-          <FiSliders size={14} aria-hidden="true" /> Precio y dormitorios
+          <LuSlidersHorizontal size={14} aria-hidden="true" /> Precio y dormitorios
         </summary>
         <div className="mt-1 grid grid-cols-3 gap-2">
           <label className="block text-xs font-medium text-slate-500">
@@ -104,7 +104,7 @@ export default function BuscadorInmuebles({ filtros }) {
 
       <Link href={enlaceBusqueda("/mapa", filtros)}
         className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
-        <FiMap size={15} aria-hidden="true" /> Buscar en el mapa
+        <LuMap size={15} aria-hidden="true" /> Buscar en el mapa
       </Link>
     </form>
   );

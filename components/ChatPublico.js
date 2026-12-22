@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FiMessageCircle, FiX, FiSend, FiMapPin } from "react-icons/fi";
+import { LuMessageCircle, LuX, LuSend, LuMapPin } from "react-icons/lu";
 import { dinero, precioPublico } from "@/lib/formato";
 import { enlaceWhatsappEmpresa } from "@/lib/empresa";
 
@@ -178,10 +178,10 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
           aria-label="Abrir chat"
           className={
             "fixed right-5 z-50 flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-lift transition hover:bg-slate-800 " +
-            (modoMapa ? "bottom-28 lg:bottom-6" : sobreBarra ? "bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-5" : "bottom-5")
+            (modoMapa ? "bottom-28 lg:bottom-6" : sobreBarra ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-5" : "bottom-5")
           }
         >
-          <FiMessageCircle size={20} />
+          <LuMessageCircle size={20} />
           <span className={modoMapa ? "hidden lg:inline" : ""}>
             ¿Te ayudamos?
           </span>
@@ -196,7 +196,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
               <p className="text-[11px] leading-tight text-white/70">{pensando ? "escribiendo..." : "en línea"}</p>
             </div>
             <button onClick={() => setAbierto(false)} aria-label="Cerrar chat" className="rounded-lg p-1.5 hover:bg-white/10">
-              <FiX size={20} />
+              <LuX size={20} />
             </button>
           </header>
 
@@ -222,8 +222,8 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
                           </div>
                           <div className="space-y-1 p-3">
                             <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
-                            <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
-                            <p className="text-base font-bold text-gold-700">{precioPublico(p.precio, p.moneda)}</p>
+                            <p className="flex items-center gap-1 truncate text-xs text-slate-500"><LuMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
+                            <p className="text-base font-bold text-brand-700">{precioPublico(p.precio, p.moneda)}</p>
                             <div className="mt-1 flex gap-2">
                               <button type="button" disabled={pensando} onClick={() => enviarLibre(null, { texto: `Me interesa: ${p.titulo}`.slice(0, 400), id: p.id })} className="flex-1 rounded-full bg-[#00a884] px-3 py-2 text-center text-xs font-semibold text-white disabled:opacity-50">{String(elegida) === String(p.id) ? "Elegida ✓" : "Me interesa"}</button>
                               <Link href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-full border border-brand-700 px-3 py-2 text-center text-xs font-semibold text-brand-700">Ver detalles</Link>
@@ -241,7 +241,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
                 <form onSubmit={enviarLibre} className="flex items-center gap-2 bg-[#f0f2f5] p-2">
                   <input type="text" name="web" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trampa} onChange={e => setTrampa(e.target.value)} style={{ position: "absolute", left: "-9999px", height: 0, width: 0, opacity: 0 }} />
                   <input className="min-w-0 flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm" maxLength={400} value={texto} onChange={e => setTexto(e.target.value)} placeholder={pideTel ? "Tu número de WhatsApp" : pideNombre ? "Tu nombre" : "Escribe un mensaje"} aria-label="Tu mensaje" />
-                  <button disabled={pensando} aria-label="Enviar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white disabled:opacity-50"><FiSend /></button>
+                  <button disabled={pensando} aria-label="Enviar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white disabled:opacity-50"><LuSend /></button>
                 </form>
               </div>
             )}
@@ -265,7 +265,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
               <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">¿En qué zona o ciudad?</p>
               <form onSubmit={e => { e.preventDefault(); setF({ ...f, zona: zonaTxt.trim() }); setPaso("moneda"); }} className="flex gap-2">
                 <input className="input" maxLength={80} value={zonaTxt} onChange={e => setZonaTxt(e.target.value)} placeholder="Ej. Zona Sur" aria-label="Zona" />
-                <button className="btn-primary px-4" aria-label="Continuar"><FiSend /></button>
+                <button className="btn-primary px-4" aria-label="Continuar"><LuSend /></button>
               </form>
               <button className={boton} onClick={() => { setF({ ...f, zona: "" }); setPaso("moneda"); }}>Cualquier zona</button>
             </>)}
@@ -303,8 +303,8 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
-                      <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
-                      <p className="text-sm font-bold text-gold-700">{precioPublico(p.precio, p.moneda)}</p>
+                      <p className="flex items-center gap-1 truncate text-xs text-slate-500"><LuMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
+                      <p className="text-sm font-bold text-brand-700">{precioPublico(p.precio, p.moneda)}</p>
                     </div>
                   </Link>
                 ))}
