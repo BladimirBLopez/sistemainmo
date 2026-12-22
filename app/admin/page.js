@@ -33,9 +33,8 @@ export default async function AdminPage() {
     sql`
       SELECT
         (SELECT COUNT(*)::int FROM public.propiedades) AS propiedades,
-        (SELECT COUNT(*)::int FROM public.clientes) AS clientes,
-        (SELECT COUNT(*)::int FROM public.agentes
-          WHERE estado = 'activo') AS agentes,
+        (SELECT COUNT(*)::int FROM public.clientes c
+         WHERE 'cliente' = ANY(public.etiquetas_contacto(c.id))) AS clientes,
         (SELECT COUNT(*)::int FROM public.leads) AS leads,
         (SELECT COUNT(*)::int FROM public.leads
           WHERE estado = 'nuevo') AS leads_nuevos,
@@ -197,7 +196,7 @@ export default async function AdminPage() {
             ["/admin/ventas/vender", "Nueva venta"],
             ["/admin/ventas/reservar", "Nueva reserva"],
             ["/admin/propiedades/nueva", "Nuevo inmueble"],
-            ["/admin/clientes/nuevo", "Nuevo cliente"],
+            ["/admin/clientes/nuevo", "Nuevo contacto"],
             ["/admin/leads/nuevo", "Nuevo interesado"]
           ].map(([href, texto]) => (
             <Link key={href} href={href} className="btn-ghost btn-sm shrink-0 whitespace-nowrap">
@@ -220,7 +219,7 @@ export default async function AdminPage() {
           <h2 className="section-title">Operación</h2>
           <Indicadores items={[
             { titulo: "Inmuebles", valor: c.propiedades, detalle: "Registrados", href: "/admin/propiedades" },
-            { titulo: "Clientes", valor: c.clientes, detalle: `${c.agentes} ${c.agentes === 1 ? "asesor activo" : "asesores activos"}`, href: "/admin/clientes" },
+            { titulo: "Clientes", valor: c.clientes, detalle: "Compraron o reservaron", href: "/admin/clientes?etiqueta=cliente" },
             { titulo: "Interesados", valor: c.leads, detalle: `${c.leads_nuevos} nuevos`, tono: "ok", href: "/admin/leads" },
             { titulo: "Actividades", valor: c.proximas, detalle: "Pendientes", tono: "alerta", href: "/admin/visitas" }
           ]} />

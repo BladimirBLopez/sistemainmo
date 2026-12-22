@@ -8,7 +8,6 @@ import {
   AvatarAgente,
   linkWhatsapp
 } from "@/components/leads/UiLead";
-import BotonConvertirCliente from "@/components/leads/BotonConvertirCliente";
 import PanelActividadesLead from "@/components/leads/PanelActividadesLead";
 import MatchingPropiedadesLead from "@/components/leads/MatchingPropiedadesLead";
 import PestanasFicha from "@/components/leads/PestanasFicha";
@@ -187,42 +186,21 @@ export default function FichaLead({
             <dl className="space-y-3">
               <Dato titulo="Teléfono">{lead.telefono}</Dato>
               <Dato titulo="Correo">{lead.email}</Dato>
+              {lead.propiedad_titulo && (
+                <Dato titulo="Inmueble consultado">
+                  {propiedadId ? (
+                    <Link href={`${base}/propiedades/${propiedadId}`} className="text-brand-600 hover:underline">
+                      {lead.propiedad_titulo}
+                    </Link>
+                  ) : lead.propiedad_titulo}
+                </Dato>
+              )}
             </dl>
-          </section>
-
-          <section className="card">
-            <h3 className="section-title mb-4">Vínculos</h3>
-            <dl className="space-y-3">
-              <Dato titulo="Cliente">
-                {lead.cliente_nombre && clienteId ? (
-                  <Link
-                    href={`${base}/clientes/${clienteId}`}
-                    className="text-brand-600 hover:underline"
-                  >
-                    {lead.cliente_nombre}
-                  </Link>
-                ) : (
-                  lead.cliente_nombre
-                )}
-              </Dato>
-              <Dato titulo="Propiedad">
-                {lead.propiedad_titulo && propiedadId ? (
-                  <Link
-                    href={`${base}/propiedades/${propiedadId}`}
-                    className="text-brand-600 hover:underline"
-                  >
-                    {lead.propiedad_titulo}
-                  </Link>
-                ) : (
-                  lead.propiedad_titulo
-                )}
-              </Dato>
-            </dl>
-            {!lead.cliente_nombre && !lead.propiedad_titulo && (
-              <p className="text-sm text-slate-500">Sin vínculos todavía.</p>
-            )}
-            {esAdmin && !lead.cliente_id && (
-              <BotonConvertirCliente leadId={id} clienteId={null} />
+            {clienteId && (
+              <Link href={`${base}/clientes/${clienteId}`}
+                className="mt-4 inline-flex text-sm font-medium text-brand-700 hover:underline">
+                Ver ficha de {lead.cliente_nombre || "la persona"} y sus otras consultas
+              </Link>
             )}
           </section>
 

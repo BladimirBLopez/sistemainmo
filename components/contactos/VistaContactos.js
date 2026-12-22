@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
+import EtiquetasContacto from "@/components/contactos/EtiquetasContacto";
+import { FILTROS_CONTACTO } from "@/lib/contactos-opciones";
+
+// Lista de contactos (admin y asesor). base: "/admin" o "/agente".
+export default function VistaContactos({ base, contactos, resumen, q, etiqueta, puedeCrear = false }) {
+  const filtro = (valor, n) => `${base}/clientes?${new URLSearchParams({ ...(q ? { q } : {}), ...(valor ? { etiqueta: valor } : {}) })}`;
+
+  return (
+    <div className="space-y-6">
+      <Encabezado
+        titulo={base === "/admin" ? "Contactos" : "Mis contactos"}
+        descripcion="Una ficha por persona. Se crea sola cuando alguien consulta, compra o publica su inmueble."
+        accion={puedeCrear ? { href: `${base}/clientes/nuevo`, texto: "Nuevo" } : null}
+      />
+
+      <Indicadores items={[
+        { titulo: "Interesados", valor: resumen.interesados, detalle: "Con una consulta abierta", href: filtro("interesado") },
+        { titulo: "Clientes", valor: resumen.clientes, detalle: "Compraron o reservaron", tono: "ok", href: filtro("cliente") },
+        { titulo: "Propietarios", valor: resumen.propietarios, detalle: "Con inmueble registrado", href: filtro("propietario") },
+        { titulo: "Total", valor: resumen.total, tono: "neutro", href: filtro("") }
+      ]} />
+
+      <Filtros
+        accion={`${base}/clientes`}
+        busqueda={q}
+        placeholder="Nombre, celular, correo o documento"
+        activos={etiqueta ? 1 : 0}
+        limpiar={`${base}/clientes`}
+      >
+        <select name="etiqueta" defaultValue={etiqueta} className="input" aria-label="Qué es">
+          {FILTROS_CONTACTO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+        </select>
+      </Filtros>
+
+      {contactos.length === 0 ? (
+        <Vacio
+          titulo={q || etiqueta ? "Nada coincide con la búsqueda." : "Aún no hay contactos."}
+          texto="Se crean solos con cada consulta de la web, el chat o WhatsApp."
+        />
+      ) : (
+        <ul className="divide-y divide-[#eef1f5] overflow-hidden rounded-xl border border-[#e2e6ec] bg-white">
+          {contactos.map(c => (
+            <li key={c.id}>
+              <Link href={`${base}/clientes/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-slate-50">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">
+                    {c.nombre}
+                    {c.estado !== "activo" && <span className="ml-2 text-xs font-normal text-slate-400">(inactivo)</span>}
+                  </p>
+                  <p className="truncate text-xs text-slate-500">
+                    {[c.telefono, c.email, c.ciudad].filter(Boolean).join(" · ")}
+                  </p>
+                  {c.asesor && base === "/admin" && <p className="text-xs text-slate-400">Asesor: {c.asesor}</p>}
+                </div>
+                <EtiquetasContacto etiquetas={c.etiquetas} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

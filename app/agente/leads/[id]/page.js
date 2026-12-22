@@ -27,13 +27,9 @@ export default async function FichaLeadAgente({ params }) {
       p.titulo AS propiedad_titulo,
       p.id AS propiedad_visible_id
     FROM public.leads l
+    -- Es su consulta: ve el contacto (agente_ve_contacto).
     LEFT JOIN public.clientes c
       ON c.id = l.cliente_id
-      AND EXISTS (
-        SELECT 1 FROM public.agente_clientes ac
-        WHERE ac.agente_id = ${agente.id}
-          AND ac.cliente_id = c.id
-      )
     LEFT JOIN public.propiedades p
       ON p.id = l.propiedad_id
       AND EXISTS (

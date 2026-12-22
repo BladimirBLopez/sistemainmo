@@ -5,6 +5,7 @@ import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import FormularioCliente from "@/components/admin/FormularioCliente";
+import { Volver } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export default async function EditarClientePage({ params }) {
   if (!/^[1-9]\d{0,18}$/.test(id)) notFound();
 
   const [cliente] = await sql`
-    SELECT id, nombre_completo, telefono, telefono_secundario, email, tipo_documento, numero_documento, roles, departamento, ciudad, zona, direccion, notas, estado, creado_en, actualizado_en
+    SELECT id, nombre_completo, telefono, telefono_secundario, email, tipo_documento, numero_documento, departamento, ciudad, zona, direccion, notas, estado, creado_en, actualizado_en
     FROM public.clientes
     WHERE id = ${id}
     LIMIT 1
@@ -31,9 +32,8 @@ export default async function EditarClientePage({ params }) {
   return (
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-5">
-        <h1 className="page-title">
-          Editar cliente
-        </h1>
+        <Volver href={`/admin/clientes/${id}`} texto="Volver a la ficha" />
+        <h1 className="page-title">Editar contacto</h1>
         <FormularioCliente cliente={cliente} />
       </div>
     </PanelShell>

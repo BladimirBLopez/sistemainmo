@@ -29,8 +29,8 @@ export default async function PanelAgentePage() {
     SELECT
       (SELECT COUNT(*)::int FROM public.agente_propiedades
        WHERE agente_id = ${sesion.id}) AS propiedades,
-      (SELECT COUNT(*)::int FROM public.agente_clientes
-       WHERE agente_id = ${sesion.id}) AS clientes,
+      (SELECT COUNT(*)::int FROM public.clientes c
+       WHERE public.agente_ve_contacto(${sesion.id}::bigint, c.id)) AS clientes,
       (SELECT COUNT(*)::int FROM public.leads
        WHERE agente_id = ${sesion.id}) AS leads,
       (SELECT COUNT(*)::int FROM public.leads
@@ -73,7 +73,7 @@ export default async function PanelAgentePage() {
           { titulo: "Interesados", valor: resumen.leads, detalle: `${resumen.leads_nuevos} nuevos`, tono: resumen.leads_nuevos ? "ok" : "marca", href: "/agente/leads" },
           { titulo: "Visitas por hacer", valor: resumen.visitas_pendientes, tono: resumen.visitas_pendientes ? "alerta" : "neutro", href: "/agente/visitas" },
           { titulo: "Inmuebles", valor: resumen.propiedades, detalle: "Asignados", href: "/agente/propiedades" },
-          { titulo: "Clientes", valor: resumen.clientes, detalle: "Asignados", href: "/agente/clientes" }
+          { titulo: "Contactos", valor: resumen.clientes, detalle: "Tus personas", href: "/agente/clientes" }
         ]} />
 
         <Seccion

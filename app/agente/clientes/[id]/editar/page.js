@@ -18,15 +18,10 @@ export default async function EditarClienteAgente({ params }) {
   if (!/^[1-9]\d{0,18}$/.test(id)) notFound();
 
   const [cliente] = await sql`
-    SELECT c.id, c.nombre_completo, c.telefono, c.telefono_secundario, c.email, c.tipo_documento, c.numero_documento, c.roles, c.departamento, c.ciudad, c.zona, c.direccion, c.notas, c.estado, c.creado_en, c.actualizado_en
+    SELECT c.id, c.nombre_completo, c.telefono, c.telefono_secundario, c.email, c.tipo_documento, c.numero_documento, c.departamento, c.ciudad, c.zona, c.direccion, c.notas, c.estado, c.creado_en, c.actualizado_en
     FROM public.clientes c
     WHERE c.id = ${id}
-      AND EXISTS (
-        SELECT 1
-        FROM public.agente_clientes ac
-        WHERE ac.agente_id = ${agente.id}
-          AND ac.cliente_id = c.id
-      )
+      AND public.agente_ve_contacto(${agente.id}::bigint, c.id)
     LIMIT 1
   `;
 

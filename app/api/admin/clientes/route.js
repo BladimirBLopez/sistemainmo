@@ -113,7 +113,7 @@ export async function POST(request) {
       INSERT INTO public.clientes (
         nombre_completo, telefono, telefono_secundario,
         email, tipo_documento, numero_documento,
-        roles, departamento, ciudad, zona,
+        departamento, ciudad, zona,
         direccion, notas, estado
       )
       VALUES (
@@ -123,7 +123,6 @@ export async function POST(request) {
         ${p.email},
         ${p.tipo_documento},
         ${p.numero_documento},
-        ${p.roles},
         ${p.departamento},
         ${p.ciudad},
         ${p.zona},

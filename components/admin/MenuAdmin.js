@@ -21,7 +21,7 @@ export const secciones = [
     items: [
       { nombre: "Interesados", Icono: FiTarget, href: "/admin/leads" },
       { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
-      { nombre: "Clientes", Icono: FiUsers, href: "/admin/clientes" }
+      { nombre: "Contactos", Icono: FiUsers, href: "/admin/clientes" }
     ]
   },
   {

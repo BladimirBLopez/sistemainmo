@@ -21,7 +21,7 @@ const enlaces = [
   { nombre: "Interesados", href: "/agente/leads", Icono: FiTarget },
   { nombre: "Agenda", href: "/agente/visitas", Icono: FiCalendar },
   { nombre: "Inmuebles", href: "/agente/propiedades", Icono: FiHome },
-  { nombre: "Clientes", href: "/agente/clientes", Icono: FiUsers },
+  { nombre: "Contactos", href: "/agente/clientes", Icono: FiUsers },
   { nombre: "Mis comisiones", href: "/agente/comisiones", Icono: FiDollarSign }
 ];
 

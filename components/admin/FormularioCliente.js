@@ -4,16 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-const rolesDisponibles = [
-  ["propietario", "Propietario"],
-  ["comprador", "Comprador"],
-  ["arrendatario", "Arrendatario"],
-  ["buscador", "Buscador de inmuebles"],
-  ["vendedor", "Vendedor"],
-  ["contratista", "Contratista"],
-  ["proveedor", "Proveedor"],
-  ["otro", "Otro"]
-];
 
 const clases =
   "input";
@@ -34,7 +24,6 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
       const formulario = new FormData(evento.currentTarget);
       const datos = Object.fromEntries(formulario.entries());
 
-      datos.roles = formulario.getAll("roles");
       datos.estado = formulario.get("estado") || "activo";
       if (duplicadoAvisado) datos.confirmar_duplicado = true;
 
@@ -59,14 +48,14 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
         throw new Error(resultado.error || "No se pudo guardar");
       }
 
-      toast.success(cliente ? "Cambios guardados" : "Cliente registrado");
+      toast.success(cliente ? "Cambios guardados" : "Contacto registrado");
       router.push(`${modo === "agente" ? "/agente/clientes" : "/admin/clientes"}/${resultado.id}`);
       router.refresh();
     } catch (fallo) {
       toast.error(
         fallo instanceof Error
           ? fallo.message
-          : "No se pudo guardar el cliente"
+          : "No se pudo guardar el contacto"
       );
       setGuardando(false);
     }
@@ -75,7 +64,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
   return (
     <form onSubmit={guardar} className="space-y-6">
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <section className="card">
         <h3 className="mb-4 text-lg font-bold text-slate-900">
           Información personal
         </h3>
@@ -166,38 +155,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="mb-2 text-lg font-bold text-slate-900">
-          Clasificación del cliente
-        </h3>
-        <p className="mb-4 text-sm text-slate-500">
-          Una persona puede tener varias funciones dentro de la inmobiliaria.
-        </p>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {rolesDisponibles.map(([valor, etiqueta]) => (
-            <label
-              key={valor}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-medium"
-            >
-              <input
-                type="checkbox"
-                name="roles"
-                value={valor}
-                defaultChecked={
-                  cliente
-                    ? cliente.roles.includes(valor)
-                    : valor === "comprador"
-                }
-                className="h-4 w-4 rounded border-slate-300 text-brand-600"
-              />
-              {etiqueta}
-            </label>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <section className="card">
         <h3 className="mb-4 text-lg font-bold text-slate-900">
           Ubicación y contacto
         </h3>
@@ -224,7 +182,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <section className="card">
         <h3 className="mb-4 text-lg font-bold text-slate-900">
           Seguimiento interno
         </h3>

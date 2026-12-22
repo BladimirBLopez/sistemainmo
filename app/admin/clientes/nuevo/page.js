@@ -19,9 +19,9 @@ export default async function NuevoClientePage() {
     <PanelShell>
       <div className="mx-auto max-w-4xl space-y-5">
         <Encabezado
-          titulo="Nuevo cliente"
-          descripcion="Con su Gmail podrá ver sus compras en Mi portal."
-          volver={{ href: "/admin/clientes", texto: "Clientes" }}
+          titulo="Nuevo contacto"
+          descripcion="Si escribe su Gmail, al comprar podrá ver sus pagos en Mi portal."
+          volver={{ href: "/admin/clientes", texto: "Contactos" }}
         />
 
         <FormularioCliente />
