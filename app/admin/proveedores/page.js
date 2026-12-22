@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Encabezado, Vacio } from "@/components/ui";
 import { LuPlus, LuPencil, LuPhone, LuMail, LuSearch } from "react-icons/lu";
 import { toast } from "sonner";
+import HojaInferior from "@/components/HojaInferior";
 
 const tipos = ["proveedor", "contratista", "ambos"];
 const tipoLabel = { proveedor: "Proveedor", contratista: "Contratista", ambos: "Ambos" };
@@ -26,25 +27,27 @@ function Modal({ prov, onClose, onSaved }) {
     onSaved();
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/60 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="w-full max-w-md animate-entrada rounded-2xl border border-slate-200/60 bg-white p-6 shadow-lift" onClick={e => e.stopPropagation()}>
-        <h3 className="font-display text-lg font-bold text-slate-900">{prov ? "Editar" : "Nuevo"} proveedor</h3>
-        <div className="mt-5 space-y-3">
-          <div><label className="label">Nombre *</label><input className="input" placeholder="Nombre del proveedor" value={f.nombre} onChange={e => set("nombre", e.target.value)} /></div>
-          <div><label className="label">Tipo</label><select className="input" value={f.tipo} onChange={e => set("tipo", e.target.value)}>{tipos.map(t => <option key={t} value={t}>{tipoLabel[t]}</option>)}</select></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">Teléfono</label><input className="input" placeholder="70012345" value={f.telefono || ""} onChange={e => set("telefono", e.target.value)} /></div>
-            <div><label className="label">Email</label><input className="input" placeholder="correo@email.com" value={f.email || ""} onChange={e => set("email", e.target.value)} /></div>
-          </div>
-          <div><label className="label">NIT</label><input className="input" placeholder="Número de NIT" value={f.nit || ""} onChange={e => set("nit", e.target.value)} /></div>
-          <div><label className="label">Notas</label><textarea className="input" placeholder="Notas adicionales..." rows={2} value={f.notas || ""} onChange={e => set("notas", e.target.value)} /></div>
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
+    <HojaInferior
+      titulo={prov ? "Editar proveedor" : "Nuevo proveedor"}
+      alCerrar={onClose}
+      acciones={
+        <div className="flex justify-end gap-3">
           <button className="btn-ghost" onClick={onClose}>Cancelar</button>
           <button className="btn-primary" disabled={busy} onClick={guardar}>{busy ? "Guardando..." : "Guardar"}</button>
         </div>
+      }
+    >
+      <div className="space-y-3">
+        <div><label className="label">Nombre *</label><input className="input" placeholder="Nombre del proveedor" value={f.nombre} onChange={e => set("nombre", e.target.value)} /></div>
+        <div><label className="label">Tipo</label><select className="input" value={f.tipo} onChange={e => set("tipo", e.target.value)}>{tipos.map(t => <option key={t} value={t}>{tipoLabel[t]}</option>)}</select></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><label className="label">Teléfono</label><input className="input" placeholder="70012345" value={f.telefono || ""} onChange={e => set("telefono", e.target.value)} /></div>
+          <div><label className="label">Email</label><input className="input" placeholder="correo@email.com" value={f.email || ""} onChange={e => set("email", e.target.value)} /></div>
+        </div>
+        <div><label className="label">NIT</label><input className="input" placeholder="Número de NIT" value={f.nit || ""} onChange={e => set("nit", e.target.value)} /></div>
+        <div><label className="label">Notas</label><textarea className="input" placeholder="Notas adicionales..." rows={2} value={f.notas || ""} onChange={e => set("notas", e.target.value)} /></div>
       </div>
-    </div>
+    </HojaInferior>
   );
 }
 

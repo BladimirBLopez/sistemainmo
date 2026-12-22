@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import { LuPlus, LuTrash2, LuSearch } from "react-icons/lu";
 import { toast } from "sonner";
+import HojaInferior from "@/components/HojaInferior";
 
 const categorias = ["materiales","mano_de_obra","subcontrato","equipo","permisos","otros"];
 const catLabel = c => ({ materiales:"Materiales", mano_de_obra:"Mano de obra", subcontrato:"Subcontrato", equipo:"Equipo", permisos:"Permisos", otros:"Otros" }[c] || c);
@@ -38,29 +39,31 @@ function Modal({ proyectos, proveedores, etapas, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/60 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto animate-entrada rounded-2xl border border-slate-200/60 bg-white p-6 shadow-lift" onClick={e => e.stopPropagation()}>
-        <h3 className="font-display text-lg font-bold text-slate-900">Registrar gasto</h3>
-        <div className="mt-5 space-y-3">
-          <div><label className="label">Proyecto *</label><select className="input" value={f.proyecto_id} onChange={e => { set("proyecto_id", e.target.value); set("etapa_id", ""); }}><option value="">Seleccionar proyecto</option>{proyectos.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></div>
-          {etapasFilt.length > 0 && <div><label className="label">Etapa</label><select className="input" value={f.etapa_id} onChange={e => set("etapa_id", e.target.value)}><option value="">Sin etapa</option>{etapasFilt.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></div>}
-          <div><label className="label">Proveedor</label><select className="input" value={f.proveedor_id} onChange={e => set("proveedor_id", e.target.value)}><option value="">Sin proveedor</option>{proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">Fecha *</label><input className="input" type="date" value={f.fecha} onChange={e => set("fecha", e.target.value)} /></div>
-            <div><label className="label">Categoría *</label><select className="input" value={f.categoria} onChange={e => set("categoria", e.target.value)}>{categorias.map(c => <option key={c} value={c}>{catLabel(c)}</option>)}</select></div>
-          </div>
-          <div><label className="label">Concepto *</label><input className="input" placeholder="Descripción del gasto" value={f.concepto} onChange={e => set("concepto", e.target.value)} /></div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-2"><label className="label">Monto *</label><input className="input num" type="number" step="0.01" placeholder="0.00" value={f.monto} onChange={e => set("monto", e.target.value)} /></div>
-            <div><label className="label">Moneda</label><select className="input" value={f.moneda} onChange={e => set("moneda", e.target.value)}><option value="BOB">Bs</option><option value="USD">$us</option></select></div>
-          </div>
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
+    <HojaInferior
+      titulo="Registrar gasto"
+      alCerrar={onClose}
+      acciones={
+        <div className="flex justify-end gap-3">
           <button className="btn-ghost" onClick={onClose}>Cancelar</button>
           <button className="btn-primary" disabled={busy} onClick={guardar}>{busy ? "Guardando..." : "Guardar"}</button>
         </div>
+      }
+    >
+      <div className="space-y-3">
+        <div><label className="label">Proyecto *</label><select className="input" value={f.proyecto_id} onChange={e => { set("proyecto_id", e.target.value); set("etapa_id", ""); }}><option value="">Seleccionar proyecto</option>{proyectos.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></div>
+        {etapasFilt.length > 0 && <div><label className="label">Etapa</label><select className="input" value={f.etapa_id} onChange={e => set("etapa_id", e.target.value)}><option value="">Sin etapa</option>{etapasFilt.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></div>}
+        <div><label className="label">Proveedor</label><select className="input" value={f.proveedor_id} onChange={e => set("proveedor_id", e.target.value)}><option value="">Sin proveedor</option>{proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><label className="label">Fecha *</label><input className="input" type="date" value={f.fecha} onChange={e => set("fecha", e.target.value)} /></div>
+          <div><label className="label">Categoría *</label><select className="input" value={f.categoria} onChange={e => set("categoria", e.target.value)}>{categorias.map(c => <option key={c} value={c}>{catLabel(c)}</option>)}</select></div>
+        </div>
+        <div><label className="label">Concepto *</label><input className="input" placeholder="Descripción del gasto" value={f.concepto} onChange={e => set("concepto", e.target.value)} /></div>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="col-span-2"><label className="label">Monto *</label><input className="input num" type="number" step="0.01" placeholder="0.00" value={f.monto} onChange={e => set("monto", e.target.value)} /></div>
+          <div><label className="label">Moneda</label><select className="input" value={f.moneda} onChange={e => set("moneda", e.target.value)}><option value="BOB">Bs</option><option value="USD">$us</option></select></div>
+        </div>
       </div>
-    </div>
+    </HojaInferior>
   );
 }
 

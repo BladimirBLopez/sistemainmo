@@ -38,7 +38,7 @@ export function AvatarAgente({ nombre }) {
   if (!nombre) return <span className="badge-warn">Sin asesor</span>;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-slate-600">
-      <Avatar nombre={nombre} tam="sm" className="!h-5 !w-5 !text-[9px]" />
+      <Avatar nombre={nombre} tam="xs" />
       {nombre}
     </span>
   );

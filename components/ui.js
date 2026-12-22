@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 import { LuInbox, LuListFilter, LuPlus, LuSearch } from "react-icons/lu";
 import Volver from "@/components/panel/Volver";
 import AccionPrincipal from "@/components/panel/AccionPrincipal";
@@ -44,8 +45,9 @@ const FICHA_TONO = {
   neutro: "bg-slate-100 text-slate-500"
 };
 
-// Indicadores en fichas grises: 2 por fila en el celular y hasta 4
-// en pantallas grandes.
+// Indicadores como las tarjetas de shadcn/ui: titulo arriba, icono a
+// la derecha y la cifra grande. 2 por fila en el celular, hasta 4 en
+// pantallas grandes.
 // tono: marca | ok | alerta | peligro | neutro (color de la cifra).
 // icono: opcional, un icono de react-icons/lu.
 export function Indicadores({ items }) {
@@ -57,19 +59,25 @@ export function Indicadores({ items }) {
     <div className={`grid grid-cols-2 gap-3 ${columnas}`}>
       {lista.map(({ titulo, valor, detalle, tono = "marca", href, icono: Icono }, i) => {
         const ultimo = impar && i === lista.length - 1;
-        const clase = `rounded-2xl bg-slate-50 p-3.5 sm:p-4 ${ultimo ? "col-span-2 lg:col-span-1" : ""} ${href ? "transition-colors hover:bg-slate-100" : ""}`;
+        const clase = cn(
+          "rounded-xl border border-slate-200 bg-white p-4 shadow-sm",
+          ultimo && "col-span-2 lg:col-span-1",
+          href && "transition hover:border-slate-300 hover:shadow"
+        );
         const contenido = (
           <>
-            {Icono && (
-              <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${FICHA_TONO[tono] || FICHA_TONO.marca}`}>
-                <Icono size={18} aria-hidden="true" />
-              </span>
-            )}
-            <p className={`num break-words font-display text-[1.375rem] font-semibold leading-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-[13px] font-medium leading-snug text-slate-600">{titulo}</p>
+              {Icono && (
+                <span className={`-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${FICHA_TONO[tono] || FICHA_TONO.marca}`}>
+                  <Icono size={16} aria-hidden="true" />
+                </span>
+              )}
+            </div>
+            <p className={`num mt-2 break-words text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
               {valor}
             </p>
-            <p className="mt-0.5 text-xs font-medium text-slate-500">{titulo}</p>
-            {detalle && <p className="text-xs text-slate-400">{detalle}</p>}
+            {detalle && <p className="mt-1 text-xs text-slate-500">{detalle}</p>}
           </>
         );
 
@@ -152,20 +160,20 @@ export function Vacio({ titulo, texto, accion }) {
   );
 }
 
-// Pestanas para moverse entre pantallas de un mismo modulo, como
-// botones redondeados que se deslizan de lado en el celular.
+// Pestanas para moverse entre pantallas de un mismo modulo, como las
+// Tabs de shadcn/ui (selector gris, la elegida en blanco). En el
+// celular se deslizan de lado.
 // items: [[clave, texto, href]]. Con alCambiar (en un componente de
 // cliente) cambian una vista de la misma pantalla en vez de navegar.
 export function Pestanas({ items, activa, alCambiar }) {
-  const clase = clave => `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-    activa === clave
-      ? "border-brand-950 bg-brand-950 text-white"
-      : "border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-800"
-  }`;
+  const clase = clave => cn(
+    "whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
+    activa === clave ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"
+  );
 
   return (
     <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" aria-label="Secciones">
-      <div className="flex w-max gap-2">
+      <div className="inline-flex w-max gap-1 rounded-lg bg-slate-100 p-1">
         {items.map(([clave, texto, href]) => alCambiar ? (
           <button key={clave} type="button" onClick={() => alCambiar(clave)}
             aria-pressed={activa === clave} className={clase(clave)}>
@@ -194,7 +202,7 @@ const COLORES_AVATAR = [
   "bg-rose-100 text-rose-700",
   "bg-violet-100 text-violet-700"
 ];
-const TAM_AVATAR = { sm: "h-7 w-7 text-[11px]", md: "h-10 w-10 text-sm", lg: "h-12 w-12 text-base" };
+const TAM_AVATAR = { xs: "h-5 w-5 text-[9px]", sm: "h-7 w-7 text-[11px]", md: "h-10 w-10 text-sm", lg: "h-12 w-12 text-base" };
 
 export function iniciales(nombre = "") {
   return String(nombre).trim().split(/\s+/).filter(Boolean).slice(0, 2)
@@ -206,7 +214,7 @@ export function Avatar({ nombre, tam = "md", className = "" }) {
   for (const c of String(nombre || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return (
     <span aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${TAM_AVATAR[tam] || TAM_AVATAR.md} ${COLORES_AVATAR[h % COLORES_AVATAR.length]} ${className}`}>
+      className={cn("flex shrink-0 items-center justify-center rounded-full font-semibold", TAM_AVATAR[tam] || TAM_AVATAR.md, COLORES_AVATAR[h % COLORES_AVATAR.length], className)}>
       {iniciales(nombre)}
     </span>
   );

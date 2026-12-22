@@ -1,14 +1,12 @@
-import { Archivo } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Toaster } from "sonner";
 import RegistrarApp from "@/components/RegistrarApp";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
-// Una sola familia con anchos: normal para leer, semicondensada
-// para titulos y cifras (ver .font-display en globals.css).
-const archivo = Archivo({
+// Geist: la letra de Vercel, pensada para interfaces (SaaS).
+const geist = Geist({
   subsets: ["latin"],
-  axes: ["wdth"],
   variable: "--font-sans",
   display: "swap"
 });
@@ -35,7 +33,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es">
-      <body className={`${archivo.variable} font-sans`}>
+      <body className={`${geist.variable} font-sans`}>
         {children}
         <Toaster position="top-right" richColors closeButton />
         <RegistrarApp />
