@@ -6,6 +6,7 @@ import { sql } from "@/lib/db";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import FormularioVenta from "@/components/admin/FormularioVenta";
 import { diaBolivia } from "@/lib/formato";
+import { Encabezado } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -61,12 +62,11 @@ export default async function VenderPage() {
   return (
     <>
       <div className="mx-auto max-w-4xl space-y-5">
-        <div>
-          <h1 className="page-title">Registrar venta</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Elige una reserva activa o una propiedad disponible. Revisa el plan de cobro antes de guardar.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Registrar venta"
+          descripcion="Elige una reserva activa o una propiedad disponible. Revisa el plan de cobro antes de guardar."
+          volver={{ href: "/admin/ventas", texto: "Ventas" }}
+        />
 
         {fallo ? (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">

@@ -266,9 +266,9 @@ export default function FormularioLead({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="barra-guardar">
         <button disabled={guardando} type="submit"
-          className="btn-primary disabled:opacity-50">
+          className="btn-primary">
           {guardando ? "Guardando..." : edicion ? "Guardar cambios" : "Registrar prospecto"}
         </button>
 

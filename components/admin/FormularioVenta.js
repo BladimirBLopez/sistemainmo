@@ -277,11 +277,11 @@ export default function FormularioVenta({
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={guardando} className="btn-primary btn-lg">
+      <div className="barra-guardar">
+        <button type="submit" disabled={guardando} className="btn-primary">
           {guardando ? "Guardando..." : "Registrar venta"}
         </button>
-        <button type="button" onClick={() => router.back()} className="btn-ghost btn-lg">
+        <button type="button" onClick={() => router.back()} className="btn-ghost">
           Cancelar
         </button>
       </div>

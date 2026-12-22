@@ -3,7 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Volver } from "@/components/ui";
+import { Encabezado } from "@/components/ui";
 import FormularioAgente from "@/components/admin/FormularioAgente";
 
 export const dynamic = "force-dynamic";
@@ -31,16 +31,11 @@ export default async function EditarAgentePage({ params }) {
   return (
     <>
       <div className="mx-auto max-w-4xl space-y-5">
-        <Volver href={`/admin/agentes/${id}`} texto="Volver al asesor" />
-
-        <div>
-          <h1 className="page-title">
-            Editar asesor
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Modifica sus datos, contraseña o estado de acceso.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Editar asesor"
+          descripcion="Modifica sus datos, contraseña o estado de acceso."
+          volver={{ href: `/admin/agentes/${id}`, texto: "Volver al asesor" }}
+        />
 
         <FormularioAgente
           agente={{

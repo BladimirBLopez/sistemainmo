@@ -214,11 +214,11 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="barra-guardar">
         <button
           type="submit"
           disabled={guardando}
-          className="btn-primary px-6 py-3"
+          className="btn-primary"
         >
           {guardando ? "Guardando..." : cliente ? "Guardar cambios" : "Registrar cliente"}
         </button>
@@ -226,7 +226,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
         <button
           type="button"
           onClick={() => router.back()}
-          className="btn-ghost px-6 py-3"
+          className="btn-ghost"
         >
           Cancelar
         </button>

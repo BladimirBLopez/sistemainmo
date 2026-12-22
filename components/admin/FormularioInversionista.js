@@ -80,11 +80,11 @@ export default function FormularioInversionista() {
         </div>
       </section>
       {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
-      <div className="flex items-center gap-3">
+      <div className="barra-guardar">
         <button type="submit" disabled={guardando} className="btn-primary">
           {guardando ? "Guardando..." : "Guardar inversionista"}
         </button>
-        <Link href="/admin/inversionistas" className="text-sm font-semibold text-slate-600">Cancelar</Link>
+        <Link href="/admin/inversionistas" className="btn-ghost">Cancelar</Link>
       </div>
     </form>
   );

@@ -869,7 +869,7 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
         </section>
       </fieldset>
 
-      <footer hidden={inicio} className="sticky bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+      <footer hidden={inicio} className="sticky bottom-[var(--alto-barra,0px)] z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
         {error && (
           <p role="alert" className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
         )}

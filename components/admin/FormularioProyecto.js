@@ -168,13 +168,13 @@ export default function FormularioProyecto({ proyecto = null }) {
 
       {error && <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
-      <div className="flex flex-wrap justify-end gap-3">
-        <button type="button" disabled={guardando} className="btn-ghost px-5 py-3"
+      <div className="barra-guardar">
+        <button type="submit" disabled={guardando} className="btn-primary">
+          {guardando ? "Guardando..." : editando ? "Guardar cambios" : "Registrar proyecto"}
+        </button>
+        <button type="button" disabled={guardando} className="btn-ghost"
           onClick={() => router.push(editando ? `/admin/proyectos/${proyecto.id}` : "/admin/proyectos")}>
           Cancelar
-        </button>
-        <button type="submit" disabled={guardando} className="btn-primary px-6 py-3">
-          {guardando ? "Guardando..." : editando ? "Guardar cambios" : "Registrar proyecto"}
         </button>
       </div>
     </form>

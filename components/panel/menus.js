@@ -9,6 +9,7 @@ import {
 //  - secciones: todo el menu, agrupado.
 //  - pestanas: hasta 4 accesos de la barra inferior (la 5.a es "Mas").
 //  - crear: atajos del boton "+" / "Nuevo".
+//  - color: tono del icono en la hoja "Mas" (por seccion o por item).
 //  - alias: rutas que pertenecen a otro item (la ficha de un asesor
 //    se abre desde Equipo).
 
@@ -23,6 +24,7 @@ export const MENUS = {
       },
       {
         titulo: "Comercial",
+        color: "bg-sky-100 text-sky-700",
         items: [
           { nombre: "Interesados", Icono: FiTarget, href: "/admin/leads" },
           { nombre: "Visitas", Icono: FiCalendar, href: "/admin/visitas" },
@@ -31,6 +33,7 @@ export const MENUS = {
       },
       {
         titulo: "Inventario",
+        color: "bg-emerald-100 text-emerald-700",
         items: [
           { nombre: "Inmuebles", Icono: FiHome, href: "/admin/propiedades" },
           { nombre: "Proyectos", Icono: FiBriefcase, href: "/admin/proyectos" }
@@ -38,6 +41,7 @@ export const MENUS = {
       },
       {
         titulo: "Ventas y cobros",
+        color: "bg-amber-100 text-amber-700",
         items: [
           { nombre: "Ventas", Icono: FiShoppingBag, href: "/admin/ventas" },
           { nombre: "Cobranza", Icono: FiCreditCard, href: "/admin/cobranza" },
@@ -46,6 +50,7 @@ export const MENUS = {
       },
       {
         titulo: "Finanzas",
+        color: "bg-violet-100 text-violet-700",
         items: [
           { nombre: "Finanzas", Icono: FiDollarSign, href: "/admin/finanzas" },
           { nombre: "Inversionistas", Icono: FiTrendingUp, href: "/admin/inversionistas" },
@@ -54,6 +59,7 @@ export const MENUS = {
       },
       {
         titulo: "Obras",
+        color: "bg-orange-100 text-orange-700",
         items: [
           { nombre: "Gastos de obra", Icono: FiDollarSign, href: "/admin/gastos" },
           { nombre: "Proveedores", Icono: FiTruck, href: "/admin/proveedores" }
@@ -61,6 +67,7 @@ export const MENUS = {
       },
       {
         titulo: "Equipo y promoción",
+        color: "bg-rose-100 text-rose-700",
         items: [
           { nombre: "Equipo", Icono: FiUserCheck, href: "/admin/equipo" },
           { nombre: "Comisiones", Icono: FiDollarSign, href: "/admin/comisiones" },
@@ -90,8 +97,8 @@ export const MENUS = {
           { nombre: "Interesados", Icono: FiTarget, href: "/agente/leads" },
           { nombre: "Agenda", Icono: FiCalendar, href: "/agente/visitas" },
           { nombre: "Inmuebles", Icono: FiHome, href: "/agente/propiedades" },
-          { nombre: "Contactos", Icono: FiUsers, href: "/agente/clientes" },
-          { nombre: "Mis comisiones", Icono: FiDollarSign, href: "/agente/comisiones" }
+          { nombre: "Contactos", Icono: FiUsers, href: "/agente/clientes", color: "bg-sky-100 text-sky-700" },
+          { nombre: "Mis comisiones", Icono: FiDollarSign, href: "/agente/comisiones", color: "bg-emerald-100 text-emerald-700" }
         ]
       }
     ],

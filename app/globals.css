@@ -125,6 +125,27 @@
     @apply rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400;
   }
 
+  /* ── Panel como app ── */
+  /* Alto de la barra inferior del celular (0 en computadora). */
+  .marco-panel { --alto-barra: calc(4rem + 1px + env(safe-area-inset-bottom)); }
+  @media (min-width: 1024px) { .marco-panel { --alto-barra: 0px; } }
+
+  /* Titulo de pantalla del panel: en el celular sigue el azul del
+     encabezado. Fuera del panel (portales) queda como siempre. */
+  .marco-panel .encabezado {
+    @apply -mx-4 -mt-4 rounded-b-3xl bg-brand-950 px-4 pb-6 pt-3 md:-mx-6 md:px-6 lg:m-0 lg:rounded-none lg:bg-transparent lg:p-0;
+  }
+  .marco-panel .encabezado .page-title { @apply text-white lg:text-brand-950; }
+  .marco-panel .encabezado .page-sub { @apply text-brand-200 lg:text-slate-500; }
+
+  /* Botones Guardar / Cancelar de un formulario: fijos abajo en el
+     celular (sobre la barra inferior), en linea en computadora. */
+  .barra-guardar {
+    @apply sticky z-20 -mx-4 flex flex-row-reverse gap-3 border-t border-[#e2e6ec] bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:static lg:mx-0 lg:justify-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none;
+    bottom: var(--alto-barra, 0px);
+  }
+  .barra-guardar > * { @apply min-h-[3rem] flex-1 lg:min-h-0 lg:flex-none; }
+
   /* ── Tablas ── */
   .tabla-wrap {
     @apply overflow-x-auto rounded-xl border border-[#e2e6ec] bg-white;

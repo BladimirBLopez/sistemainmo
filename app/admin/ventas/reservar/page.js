@@ -4,6 +4,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import FormularioReserva from "@/components/admin/FormularioReserva";
+import { Encabezado } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -44,12 +45,11 @@ export default async function ReservarPage() {
   return (
     <>
       <div className="mx-auto max-w-4xl space-y-5">
-        <div>
-          <h1 className="page-title">Reservar propiedad</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Registra el anticipo y la fecha de vencimiento. La propiedad queda reservada.
-          </p>
-        </div>
+        <Encabezado
+          titulo="Reservar propiedad"
+          descripcion="Registra el anticipo y la fecha de vencimiento. La propiedad queda reservada."
+          volver={{ href: "/admin/ventas?vista=reservas", texto: "Reservas" }}
+        />
 
         {fallo ? (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">

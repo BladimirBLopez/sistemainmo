@@ -210,22 +210,22 @@ export default function FormularioCampana({ campana = null }) {
         </div>
       )}
 
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="barra-guardar">
+        <button
+          type="submit"
+          disabled={guardando}
+          className="btn-primary"
+        >
+          {guardando ? "Guardando..." : editando ? "Guardar cambios" : "Registrar campaña"}
+        </button>
+
         <button
           type="button"
           disabled={guardando}
           onClick={() => router.push(editando ? `/admin/marketing/${campana.id}` : "/admin/marketing")}
-          className="btn-ghost px-5 py-3"
+          className="btn-ghost"
         >
           Cancelar
-        </button>
-
-        <button
-          type="submit"
-          disabled={guardando}
-          className="btn-primary px-6 py-3"
-        >
-          {guardando ? "Guardando..." : editando ? "Guardar cambios" : "Registrar campaña"}
         </button>
       </div>
     </form>

@@ -190,7 +190,8 @@ export default function AgendaVisitas({
         { titulo: "Canceladas", valor: canceladas, tono: "neutro" }
       ]} />
 
-      <section className="card">
+      {/* En el celular el calendario no entra: basta el listado de abajo. */}
+      <section className="card hidden md:block">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-bold text-slate-900">

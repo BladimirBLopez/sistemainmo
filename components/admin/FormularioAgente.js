@@ -143,11 +143,11 @@ export default function FormularioAgente({ agente = null }) {
         </p>
       )}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="barra-guardar">
         <button
           type="submit"
           disabled={guardando}
-          className="btn-primary px-6 py-3"
+          className="btn-primary"
         >
           {guardando ? "Guardando..." : agente ? "Guardar cambios" : "Registrar asesor"}
         </button>
@@ -155,7 +155,7 @@ export default function FormularioAgente({ agente = null }) {
         <button
           type="button"
           onClick={() => router.back()}
-          className="btn-ghost px-6 py-3"
+          className="btn-ghost"
         >
           Cancelar
         </button>

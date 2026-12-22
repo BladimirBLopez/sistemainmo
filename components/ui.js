@@ -7,9 +7,10 @@ import AccionPrincipal from "@/components/panel/AccionPrincipal";
 // para verse iguales (titulo, indicadores, filtros, vacio).
 
 // Titulo de la pantalla con su accion principal a la derecha.
+// En el celular va sobre una banda azul que continua el encabezado.
 export function Encabezado({ titulo, descripcion, accion, volver, children }) {
   return (
-    <header>
+    <header className="encabezado">
       {volver && <Volver href={volver.href} texto={volver.texto} className="mb-2" />}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -35,21 +36,36 @@ const TEXTO_TONO = {
   neutro: "text-slate-500"
 };
 
+// Punto de color junto al titulo de cada indicador.
+const PUNTO_TONO = {
+  marca: "bg-brand-500",
+  ok: "bg-emerald-500",
+  alerta: "bg-amber-500",
+  peligro: "bg-red-500",
+  neutro: "bg-slate-300"
+};
+
 // Indicadores como el cajetin de un plano: una sola hoja dividida
 // por filetes. 2 por fila en el celular, 4 en pantallas grandes.
 // tono: marca | ok | alerta | peligro | neutro (color de la cifra).
 export function Indicadores({ items }) {
   const lista = items.filter(Boolean);
   const impar = lista.length % 2 === 1;
+  // En computadora, tantas columnas como indicadores (hasta 4): sin
+  // celdas vacias.
+  const columnas = ["lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4"][Math.min(lista.length, 4) - 1] ?? "lg:grid-cols-4";
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] lg:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] ${columnas}`}>
       {lista.map(({ titulo, valor, detalle, tono = "marca", href }, i) => {
         const ultimo = impar && i === lista.length - 1;
         const clase = `bg-white px-4 py-3.5 ${ultimo ? "col-span-2 lg:col-span-1" : ""} ${href ? "transition-colors hover:bg-brand-50/60" : ""}`;
         const contenido = (
           <>
-            <p className="text-xs font-medium text-slate-500">{titulo}</p>
+            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${PUNTO_TONO[tono] || PUNTO_TONO.marca}`} aria-hidden="true" />
+              {titulo}
+            </p>
             <p className={`num mt-1 break-words font-display text-[1.375rem] font-semibold leading-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
               {valor}
             </p>
@@ -133,21 +149,22 @@ export function Vacio({ titulo, texto, accion }) {
   );
 }
 
-// Pestanas para moverse entre pantallas de un mismo modulo.
+// Pestanas para moverse entre pantallas de un mismo modulo, como
+// botones redondeados que se deslizan de lado en el celular.
 // items: [[clave, texto, href]]
 export function Pestanas({ items, activa }) {
   return (
-    <nav className="-mx-4 overflow-x-auto px-4" aria-label="Secciones">
-      <div className="flex gap-5 border-b border-[#e2e6ec]">
+    <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" aria-label="Secciones">
+      <div className="flex w-max gap-2">
         {items.map(([clave, texto, href]) => (
           <Link
             key={clave}
             href={href}
             aria-current={activa === clave ? "page" : undefined}
-            className={`-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold transition-colors ${
+            className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
               activa === clave
-                ? "border-gold-500 text-brand-950"
-                : "border-transparent text-slate-500 hover:text-brand-800"
+                ? "border-brand-950 bg-brand-950 text-white"
+                : "border-[#dde2e9] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-800"
             }`}
           >
             {texto}

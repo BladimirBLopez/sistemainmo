@@ -4,7 +4,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import FormularioCliente from "@/components/admin/FormularioCliente";
-import { Volver } from "@/components/ui";
+import { Encabezado } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +31,7 @@ export default async function EditarClientePage({ params }) {
   return (
     <>
       <div className="mx-auto max-w-4xl space-y-5">
-        <Volver href={`/admin/clientes/${id}`} texto="Volver a la ficha" />
-        <h1 className="page-title">Editar contacto</h1>
+        <Encabezado titulo="Editar contacto" volver={{ href: `/admin/clientes/${id}`, texto: "Volver a la ficha" }} />
         <FormularioCliente cliente={cliente} />
       </div>
     </>
