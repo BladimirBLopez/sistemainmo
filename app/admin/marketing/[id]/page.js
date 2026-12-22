@@ -220,21 +220,21 @@ export default async function CampanaPage({ params }) {
 
             <article className="card">
               <p className="text-sm text-slate-500">Presupuesto planificado</p>
-              <p className="mt-3 text-2xl font-black text-slate-900">
+              <p className="mt-3 text-2xl font-display font-semibold text-slate-900">
                 {dinero(presupuesto, campana.moneda)}
               </p>
             </article>
 
             <article className="card">
               <p className="text-sm text-slate-500">Gastos ejecutados</p>
-              <p className="mt-3 text-2xl font-black text-brand-700">
+              <p className="mt-3 text-2xl font-display font-semibold text-brand-700">
                 {dinero(gastoCampana, campana.moneda)}
               </p>
             </article>
 
             <article className="card">
               <p className="text-sm text-slate-500">Saldo disponible</p>
-              <p className={`mt-3 text-2xl font-black ${
+              <p className={`mt-3 text-2xl font-display font-semibold ${
                 saldo < 0 ? "text-red-600" : "text-emerald-700"
               }`}>
                 {dinero(saldo, campana.moneda)}
@@ -243,7 +243,7 @@ export default async function CampanaPage({ params }) {
 
             <article className="card">
               <p className="text-sm text-slate-500">Ejecución presupuestaria</p>
-              <p className="mt-3 text-2xl font-black text-slate-900">
+              <p className="mt-3 text-2xl font-display font-semibold text-slate-900">
                 {porcentaje === null
                   ? "Sin presupuesto"
                   : numero(porcentaje, 1) + "%"}
@@ -309,7 +309,7 @@ export default async function CampanaPage({ params }) {
                 <p className="text-xs text-slate-500">
                   Total {fila.moneda}
                 </p>
-                <p className="mt-1 text-xl font-black text-slate-900">
+                <p className="mt-1 text-xl font-display font-semibold text-slate-900">
                   {dinero(fila.total, fila.moneda)}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
@@ -408,7 +408,7 @@ export default async function CampanaPage({ params }) {
               ].map(([nombre, valor]) => (
                 <div key={nombre} className="rounded-xl bg-slate-50 p-3">
                   <p className="text-xs text-slate-500">{nombre}</p>
-                  <p className="mt-2 text-xl font-black text-slate-900">
+                  <p className="mt-2 text-xl font-display font-semibold text-slate-900">
                     {numero(valor, 0)}
                   </p>
                 </div>

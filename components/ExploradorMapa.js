@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 import TarjetaInmueble from "@/components/TarjetaInmueble";
 import BotonIngresar from "@/components/BotonIngresar";
+import Marca from "@/components/panel/Marca";
 import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 
 const MapaPublico = dynamic(() => import("./MapaPublico"), {
@@ -381,7 +382,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
 
   return (
     <div className="flex h-screen flex-col bg-white" style={{ height: "100dvh" }}>
-      <header className="relative z-40 border-b border-slate-200 bg-white shadow-soft">
+      <header className="relative z-40 border-b border-slate-200 bg-white pt-[env(safe-area-inset-top)] shadow-soft">
         {menu && (
           <button
             type="button"
@@ -393,23 +394,18 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
         )}
 
         <div className="flex items-center gap-2 px-4 py-3 lg:px-8">
-          <Link href="/" className="mr-auto font-display text-lg font-semibold text-brand-950 sm:text-xl">
-            <span className="block font-display">
-              BOLIVIA MARKET
-            </span>
-            <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
-              Constructora y bienes raíces
-            </span>
+          <Link href="/" className="mr-auto min-w-0">
+            <Marca etiqueta="Constructora y bienes raíces" />
           </Link>
 
           <Link
             href={hrefLista}
-            className="btn-primary btn-sm"
+            className="btn-primary btn-sm shrink-0 whitespace-nowrap"
           >
             <FiList size={14} aria-hidden="true" /> Ver lista
           </Link>
 
-          <BotonIngresar conSesion={conSesion} className="btn-ghost btn-sm" />
+          <BotonIngresar conSesion={conSesion} className="btn-ghost btn-sm shrink-0 whitespace-nowrap" />
         </div>
 
         <form

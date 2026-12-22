@@ -151,7 +151,7 @@ export default async function PropiedadPublica({ params }) {
             </span>
           </div>
 
-          <h1 className="mt-5 text-3xl font-black text-slate-900 md:text-4xl">
+          <h1 className="mt-5 font-display text-3xl font-semibold leading-tight text-brand-950 md:text-4xl">
             {propiedad.titulo}
           </h1>
 
@@ -159,7 +159,7 @@ export default async function PropiedadPublica({ params }) {
             {ubicacion || "Ubicación no registrada"}
           </p>
 
-          <p className="mt-5 text-3xl font-black text-brand-700">
+          <p className="num mt-5 font-display text-3xl font-semibold text-brand-700">
             {precioPublico(propiedad.precio, propiedad.moneda)}
           </p>
         </section>

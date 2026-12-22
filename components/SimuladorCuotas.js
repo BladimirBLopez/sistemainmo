@@ -115,7 +115,7 @@ export default function SimuladorCuotas({ precio, moneda, propiedadId, titulo })
           <hr className="border-brand-200" />
           <div className="flex justify-between">
             <span className="font-bold text-slate-900">Cuota mensual</span>
-            <span className="text-xl font-black text-brand-700">
+            <span className="text-xl font-display font-semibold text-brand-700">
               {mon} {formatoNum(resultado.cuota)}
             </span>
           </div>

@@ -217,7 +217,7 @@ function crearFicha(p) {
   ubicacion.textContent = [p.zona, p.ciudad].filter(Boolean).join(", ");
 
   const precio = document.createElement("p");
-  precio.className = "mt-2 text-lg font-extrabold text-slate-900";
+  precio.className = "mt-2 text-lg font-display font-semibold text-slate-900";
   precio.textContent = textoPrecio(p);
 
   const enlace = document.createElement("p");

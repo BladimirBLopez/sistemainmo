@@ -1,4 +1,5 @@
 import CabeceraPublica from "@/components/CabeceraPublica";
+import NavPublica from "@/components/NavPublica";
 import PiePagina from "@/components/PiePagina";
 
 // Marco de las paginas de Privacidad y Terminos.
@@ -19,6 +20,7 @@ export default function PaginaLegal({ titulo, actualizado, secciones }) {
         </div>
       </main>
       <PiePagina />
+      <NavPublica />
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function BarraContacto() {
         <button type="button" onClick={abrir("datos")} className={btnA}>Me interesa</button>
         <button type="button" onClick={abrir("libre")} className={btnB}>Preguntar al asistente</button>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-slate-200 bg-white p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-slate-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
         <button type="button" onClick={abrir("datos")} className={btnA}>Me interesa</button>
         <button type="button" onClick={abrir("libre")} className={btnB}>Preguntar al asistente</button>
       </div>

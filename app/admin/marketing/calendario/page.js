@@ -174,7 +174,7 @@ export default async function CalendarioPage({ searchParams }) {
             <p className="text-sm text-slate-500">
               Contenidos del mes
             </p>
-            <p className="mt-3 text-3xl font-black text-slate-900">
+            <p className="mt-3 text-3xl font-display font-semibold text-slate-900">
               {contenidosMes.length}
             </p>
           </article>
@@ -183,7 +183,7 @@ export default async function CalendarioPage({ searchParams }) {
             <p className="text-sm text-slate-500">
               Programados
             </p>
-            <p className="mt-3 text-3xl font-black text-brand-700">
+            <p className="mt-3 text-3xl font-display font-semibold text-brand-700">
               {programados}
             </p>
           </article>
@@ -192,7 +192,7 @@ export default async function CalendarioPage({ searchParams }) {
             <p className="text-sm text-slate-500">
               Publicados
             </p>
-            <p className="mt-3 text-3xl font-black text-emerald-700">
+            <p className="mt-3 text-3xl font-display font-semibold text-emerald-700">
               {publicados}
             </p>
           </article>

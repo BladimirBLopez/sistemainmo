@@ -2,22 +2,26 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { FiX } from "react-icons/fi";
+import { FiUser, FiX } from "react-icons/fi";
 import OpcionesIngreso from "@/components/OpcionesIngreso";
 
 // "Entrar" de las paginas publicas: abre una ventana sin salir de
 // la pagina (como los portales grandes). Con sesion: "Mi cuenta".
-export default function BotonIngresar({ conSesion = false, className = "" }) {
+// conIcono: con el icono de persona encima (barra inferior del celular).
+export default function BotonIngresar({ conSesion = false, className = "", conIcono = false }) {
   const ventana = useRef(null);
+  const contenido = texto => conIcono
+    ? <><span className="flex h-7 w-14 items-center justify-center"><FiUser size={20} aria-hidden="true" /></span>{texto}</>
+    : texto;
 
   if (conSesion) {
-    return <Link href="/acceso?seleccionar=1" className={className}>Mi cuenta</Link>;
+    return <Link href="/acceso?seleccionar=1" className={className}>{contenido("Mi cuenta")}</Link>;
   }
 
   return (
     <>
       <button type="button" onClick={() => ventana.current?.showModal()} className={className}>
-        Entrar
+        {contenido("Entrar")}
       </button>
 
       <dialog ref={ventana} aria-labelledby="titulo-ingreso"

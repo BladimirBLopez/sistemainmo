@@ -19,7 +19,8 @@ const utmGuardados = () => {
 };
 const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 
-export default function ChatPublico({ propiedadId = null, proyectoId = null, titulo = "", ocultarLanzador = false, modoMapa = false }) {
+// sobreBarra: la pagina tiene barra inferior en el celular; el boton va encima.
+export default function ChatPublico({ propiedadId = null, proyectoId = null, titulo = "", ocultarLanzador = false, modoMapa = false, sobreBarra = false }) {
   const [abierto, setAbierto] = useState(false);
   const [paso, setPaso] = useState("libre");
   const [f, setF] = useState({ operacion: "", tipo: "", zona: "", moneda: "USD", max: "" });
@@ -177,7 +178,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
           aria-label="Abrir chat"
           className={
             "fixed right-5 z-50 flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-lift transition hover:bg-slate-800 " +
-            (modoMapa ? "bottom-28 lg:bottom-6" : "bottom-5")
+            (modoMapa ? "bottom-28 lg:bottom-6" : sobreBarra ? "bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-5" : "bottom-5")
           }
         >
           <FiMessageCircle size={20} />

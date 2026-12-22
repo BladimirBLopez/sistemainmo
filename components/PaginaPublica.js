@@ -1,4 +1,5 @@
 import CabeceraPublica from "@/components/CabeceraPublica";
+import NavPublica from "@/components/NavPublica";
 
 // Marco comun de las paginas publicas de solicitud:
 // /publicar y /trabaja.
@@ -30,6 +31,7 @@ export default function PaginaPublica({ conSesion, etiqueta, titulo, texto, paso
 
         {children}
       </main>
+      <NavPublica conSesion={conSesion} />
     </div>
   );
 }

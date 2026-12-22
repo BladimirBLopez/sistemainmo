@@ -188,7 +188,7 @@ export default async function GastosMarketingPage({ searchParams }) {
                   <p className="text-sm text-slate-500">
                     {m === "BOB" ? "Bolivianos" : "Dólares"}
                   </p>
-                  <p className="mt-1 text-xl font-black text-slate-900">
+                  <p className="mt-1 text-xl font-display font-semibold text-slate-900">
                     {dinero(montoMoneda(m), m)}
                   </p>
                 </div>

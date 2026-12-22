@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { FiHome, FiMap } from "react-icons/fi";
 import ChatPublico from "@/components/ChatPublico";
-import BotonIngresar from "@/components/BotonIngresar";
+import CabeceraPublica from "@/components/CabeceraPublica";
 import TarjetaInmueble from "@/components/TarjetaInmueble";
 import TarjetaProyecto from "@/components/TarjetaProyecto";
 import BuscadorInmuebles, {
@@ -15,6 +15,7 @@ import PasosCompra from "@/components/inicio/PasosCompra";
 import ExplorarCiudades from "@/components/inicio/ExplorarCiudades";
 import PreguntasFrecuentes from "@/components/inicio/PreguntasFrecuentes";
 import PiePagina from "@/components/PiePagina";
+import NavPublica from "@/components/NavPublica";
 import { enlaceWhatsappEmpresa } from "@/lib/empresa";
 import { listarProyectosPublicos } from "@/lib/proyectos-publicos";
 import { numero } from "@/lib/formato";
@@ -66,20 +67,10 @@ export default async function Inicio({ searchParams }) {
 
   return (
     <div className="min-h-screen bg-[#f4f6f8]">
-      <header className="bg-brand-950 text-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3.5">
-          <Link href="/" className="mr-auto leading-tight">
-            <span className="block font-display text-lg font-semibold">BOLIVIA MARKET</span>
-            <span className="block text-[11px] text-brand-200">Constructora y bienes raíces</span>
-          </Link>
-          <Link href="/publicar" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-brand-100 hover:bg-white/10 sm:inline-block">
-            Publicar mi inmueble
-          </Link>
-          <BotonIngresar conSesion={Boolean(usuario)}
-            className="rounded-lg border border-white/25 px-3 py-2 text-sm font-medium hover:bg-white/10" />
-        </div>
+      <CabeceraPublica conSesion={Boolean(usuario)} />
 
-        <section className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pb-12 sm:pt-10">
+      <header className="bg-brand-950 text-white">
+        <section className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:pb-12 sm:pt-8">
           <h1 className="max-w-[18ch] font-display text-[2rem] font-semibold leading-[1.08] tracking-tight [font-stretch:87.5%] sm:text-5xl">
             Tu próximo hogar en Bolivia, de quienes lo construyen
           </h1>
@@ -191,8 +182,9 @@ export default async function Inicio({ searchParams }) {
       </main>
 
       <PiePagina conSesion={Boolean(usuario)} />
+      <NavPublica conSesion={Boolean(usuario)} />
 
-      <ChatPublico />
+      <ChatPublico sobreBarra />
     </div>
   );
 }

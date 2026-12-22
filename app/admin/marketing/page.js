@@ -205,7 +205,7 @@ export default async function MarketingPage() {
             ].map(([nombre, valor]) => (
               <div key={nombre} className="rounded-xl bg-slate-50 p-4">
                 <p className="text-xs text-slate-500">{nombre}</p>
-                <p className="mt-2 text-xl font-black text-slate-900">
+                <p className="mt-2 text-xl font-display font-semibold text-slate-900">
                   {numero(valor, 0)}
                 </p>
               </div>
