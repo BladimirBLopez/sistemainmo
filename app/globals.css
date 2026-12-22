@@ -132,11 +132,11 @@
 
   /* Titulo de pantalla del panel: en el celular sigue el azul del
      encabezado. Fuera del panel (portales) queda como siempre. */
-  .marco-panel .encabezado {
+  .marco-panel .encabezado, .marco-portal .encabezado {
     @apply -mx-4 -mt-4 rounded-b-3xl bg-brand-950 px-4 pb-6 pt-3 md:-mx-6 md:px-6 lg:m-0 lg:rounded-none lg:bg-transparent lg:p-0;
   }
-  .marco-panel .encabezado .page-title { @apply text-white lg:text-brand-950; }
-  .marco-panel .encabezado .page-sub { @apply text-brand-200 lg:text-slate-500; }
+  .marco-panel .encabezado .page-title, .marco-portal .encabezado .page-title { @apply text-white lg:text-brand-950; }
+  .marco-panel .encabezado .page-sub, .marco-portal .encabezado .page-sub { @apply text-brand-200 lg:text-slate-500; }
 
   /* Botones Guardar / Cancelar de un formulario: fijos abajo en el
      celular (sobre la barra inferior), en linea en computadora. */

@@ -151,22 +151,25 @@ export function Vacio({ titulo, texto, accion }) {
 
 // Pestanas para moverse entre pantallas de un mismo modulo, como
 // botones redondeados que se deslizan de lado en el celular.
-// items: [[clave, texto, href]]
-export function Pestanas({ items, activa }) {
+// items: [[clave, texto, href]]. Con alCambiar (en un componente de
+// cliente) cambian una vista de la misma pantalla en vez de navegar.
+export function Pestanas({ items, activa, alCambiar }) {
+  const clase = clave => `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+    activa === clave
+      ? "border-brand-950 bg-brand-950 text-white"
+      : "border-[#dde2e9] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-800"
+  }`;
+
   return (
     <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" aria-label="Secciones">
       <div className="flex w-max gap-2">
-        {items.map(([clave, texto, href]) => (
-          <Link
-            key={clave}
-            href={href}
-            aria-current={activa === clave ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-              activa === clave
-                ? "border-brand-950 bg-brand-950 text-white"
-                : "border-[#dde2e9] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-800"
-            }`}
-          >
+        {items.map(([clave, texto, href]) => alCambiar ? (
+          <button key={clave} type="button" onClick={() => alCambiar(clave)}
+            aria-pressed={activa === clave} className={clase(clave)}>
+            {texto}
+          </button>
+        ) : (
+          <Link key={clave} href={href} aria-current={activa === clave ? "page" : undefined} className={clase(clave)}>
             {texto}
           </Link>
         ))}
