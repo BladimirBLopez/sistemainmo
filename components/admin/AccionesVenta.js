@@ -24,7 +24,9 @@ async function enviar(url, metodo, cuerpo, fallo) {
   return resultado;
 }
 
-export function RegistrarPago({ ventaId, cuotaId, saldo }) {
+// destacado: la proxima cuota a cobrar (boton principal); las
+// demas muestran un boton discreto.
+export function RegistrarPago({ ventaId, cuotaId, saldo, destacado = true }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -56,7 +58,7 @@ export function RegistrarPago({ ventaId, cuotaId, saldo }) {
   if (!abierto) {
     return (
       <button type="button" onClick={() => setAbierto(true)}
-        className="btn-primary mt-1 px-4 py-2 text-sm">
+        className={`${destacado ? "btn-primary" : "btn-ghost"} btn-sm`}>
         Registrar pago
       </button>
     );
@@ -123,7 +125,7 @@ function Anular({ url, texto, exito, error }) {
   if (!abierto) {
     return (
       <button type="button" onClick={() => setAbierto(true)}
-        className="btn-ghost mt-2 px-3 py-1.5 text-xs">
+        className="text-xs font-semibold text-red-700 hover:underline">
         {texto}
       </button>
     );
@@ -136,7 +138,7 @@ function Anular({ url, texto, exito, error }) {
         onChange={e => setMotivo(e.target.value)} className="input" />
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={anular} disabled={enviando}
-          className="btn-primary px-4 py-2 text-sm">
+          className="btn-danger px-4 py-2 text-sm">
           {enviando ? "Anulando..." : "Confirmar anulación"}
         </button>
         <button type="button" onClick={() => setAbierto(false)}

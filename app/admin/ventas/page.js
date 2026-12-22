@@ -149,7 +149,7 @@ export default async function VentasPage({ searchParams }) {
     ) : null;
   const vencidasTxt = f =>
     f.vencidas > 0 ? (
-      <span className="badge-bad">{f.vencidas} cuota(s) vencida(s)</span>
+      <span className="badge-bad">{f.vencidas} {Number(f.vencidas) === 1 ? "cuota vencida" : "cuotas vencidas"}</span>
     ) : null;
   const barra = f => (
     <div className="flex items-center gap-2">

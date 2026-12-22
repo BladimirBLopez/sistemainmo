@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LuPlus as Plus, LuX as X, LuStickyNote as StickyNote, LuPhone as Phone, LuMessageCircle as MessageCircle, LuMail as Mail, LuUsers as Users, LuMapPin as MapPin, LuClipboardCheck as ClipboardCheck, LuRefreshCw as RefreshCw, LuEllipsis as MoreHorizontal, LuCheck as Check, LuRotateCcw as RotateCcw, LuBan as Ban } from "react-icons/lu";
+import { LuX as X, LuStickyNote as StickyNote, LuPhone as Phone, LuMessageCircle as MessageCircle, LuMail as Mail, LuUsers as Users, LuMapPin as MapPin, LuClipboardCheck as ClipboardCheck, LuRefreshCw as RefreshCw, LuEllipsis as MoreHorizontal, LuCheck as Check, LuRotateCcw as RotateCcw, LuBan as Ban } from "react-icons/lu";
 import AvisoCambios from "@/components/AvisoCambios";
 import { AlertaSeguimiento } from "@/components/leads/UiLead";
 
@@ -209,20 +209,15 @@ export default function PanelActividadesLead({
       return new Date(a.programado_en) - new Date(b.programado_en);
     });
   const otras = actividades.filter(a => a.estado !== "pendiente");
-  const lista = [...pendientes, ...otras];
   const proxima = pendientes[0] || null;
+  // La proxima accion se muestra arriba, no se repite en el historial.
+  const lista = [...pendientes.slice(1), ...otras];
 
   return (
     <div className="space-y-4">
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-lg font-bold text-slate-900">Actividad comercial</h3>
-          <button type="button" onClick={() => abrir("nota")}
-            className="btn-primary btn-sm">
-            <Plus size={16} /> Actividad
-          </button>
-        </div>
+      <section className="card">
+        <h3 className="section-title">Registrar</h3>
 
         <div className="mt-3 flex flex-wrap gap-2">
           {RAPIDOS.map(t => {
@@ -242,7 +237,7 @@ export default function PanelActividadesLead({
 
       {proxima && (
         <section className="rounded-2xl border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50 p-4 shadow-soft">
-          <p className="text-xs font-bold uppercase text-amber-700">Próxima acción</p>
+          <p className="text-xs font-semibold text-amber-800">Próxima acción</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <Icono tipo={proxima.tipo} />
@@ -264,10 +259,12 @@ export default function PanelActividadesLead({
         </section>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
+      <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-bold text-slate-900">Historial comercial</h3>
-          <span className="text-sm text-slate-500">{actividades.length} actividades</span>
+          <h3 className="section-title">Historial</h3>
+          <span className="text-sm text-slate-500">
+            {lista.length} {lista.length === 1 ? "actividad" : "actividades"}
+          </span>
         </div>
 
         {errorActualizacion && (
@@ -278,7 +275,7 @@ export default function PanelActividadesLead({
 
         {lista.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">
-            Todavía no hay actividades. Toca “+ Actividad” para registrar la primera.
+            {proxima ? "Aún no hay actividades anteriores." : "Todavía no hay actividades. Registra la primera arriba."}
           </p>
         ) : (
           <ol className="mt-4 space-y-3">
@@ -328,7 +325,7 @@ export default function PanelActividadesLead({
                             a.creado_por_tipo === "admin"
                               ? "Administrador"
                               : a.creado_por_tipo === "agente"
-                                ? a.agente_nombre || "Agente"
+                                ? a.agente_nombre || "Asesor"
                                 : "Sistema"
                           }
                         </p>

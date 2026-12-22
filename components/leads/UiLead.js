@@ -1,3 +1,4 @@
+import { dinero } from "@/lib/formato";
 const ESTADOS = {
   nuevo: ["Nuevo", "bg-blue-50 text-blue-700 ring-blue-200"],
   contactado: ["Contactado", "bg-sky-50 text-sky-700 ring-sky-200"],
@@ -107,4 +108,18 @@ export function franjaLead(estado, prioridad) {
     pausado: "border-l-slate-300"
   };
   return m[estado] || "border-l-slate-300";
+}
+
+const OPERACION_BUSCA = { venta: "Comprar", alquiler: "Alquilar", anticretico: "Anticrético" };
+
+// "Comprar · Departamento · Equipetrol, Santa Cruz · hasta $us 150.000"
+export function resumenBusqueda(l) {
+  const zona = l.zona && String(l.zona).toLowerCase() !== "cualquiera" ? l.zona : null;
+  const lugar = [zona, l.ciudad || l.departamento].filter(Boolean).join(", ");
+  const tipo = l.tipo_inmueble ? l.tipo_inmueble[0].toUpperCase() + l.tipo_inmueble.slice(1) : null;
+  const m = v => dinero(v, l.moneda);
+  const pres = l.presupuesto_min != null && l.presupuesto_max != null ? `${m(l.presupuesto_min)} a ${m(l.presupuesto_max)}`
+    : l.presupuesto_max != null ? `hasta ${m(l.presupuesto_max)}`
+    : l.presupuesto_min != null ? `desde ${m(l.presupuesto_min)}` : null;
+  return [OPERACION_BUSCA[l.tipo_operacion] || null, tipo, lugar, pres].filter(Boolean).join(" · ");
 }

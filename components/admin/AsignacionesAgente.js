@@ -123,9 +123,9 @@ export default function AsignacionesAgente({
         </p>
       )}
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="text-lg font-bold text-slate-900">
-          Propiedades asignadas ({propiedades.length})
+      <section className="card">
+        <h3 className="section-title">
+          Inmuebles asignados ({propiedades.length})
         </h3>
 
         <div className="mt-4 space-y-3">
@@ -134,18 +134,18 @@ export default function AsignacionesAgente({
               Todavía no tiene propiedades asignadas.
             </p>
           ) : propiedades.map(item => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e2e6ec] p-3">
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">{item.titulo}</p>
                 <p className="text-xs text-slate-500">
-                  {[item.tipo, item.ciudad, item.zona].filter(Boolean).join(" · ")}
+                  {[item.tipo && item.tipo[0].toUpperCase() + item.tipo.slice(1), [item.zona, item.ciudad].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <button
                 type="button"
                 disabled={Boolean(accion)}
                 onClick={() => cambiar("propiedad", item, "quitar")}
-                className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50"
+                className="text-xs font-semibold text-red-700 hover:underline disabled:opacity-50"
               >
                 Quitar
               </button>
@@ -170,7 +170,7 @@ export default function AsignacionesAgente({
           <button
             type="submit"
             disabled={cargandoBusqueda === "propiedad"}
-            className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="btn-primary disabled:opacity-50"
           >
             {cargandoBusqueda === "propiedad" ? "Buscando..." : "Buscar"}
           </button>
@@ -178,7 +178,7 @@ export default function AsignacionesAgente({
 
         {resultadosPropiedades.length > 0 && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-semibold uppercase text-slate-500">
+            <p className="text-xs font-semibold text-slate-500">
               Resultados disponibles
             </p>
             {resultadosPropiedades.map(item => (
@@ -186,7 +186,7 @@ export default function AsignacionesAgente({
                 <div>
                   <p className="font-semibold text-slate-800">{item.titulo}</p>
                   <p className="text-xs text-slate-500">
-                    {[item.tipo, item.ciudad, item.zona].filter(Boolean).join(" · ")}
+                    {[item.tipo && item.tipo[0].toUpperCase() + item.tipo.slice(1), [item.zona, item.ciudad].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <button
@@ -203,9 +203,9 @@ export default function AsignacionesAgente({
         )}
       </section>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h3 className="text-lg font-bold text-slate-900">
-          Clientes asignados ({clientes.length})
+      <section className="card">
+        <h3 className="section-title">
+          Contactos asignados ({clientes.length})
         </h3>
 
         <div className="mt-4 space-y-3">
@@ -214,7 +214,7 @@ export default function AsignacionesAgente({
               Todavía no tiene clientes asignados.
             </p>
           ) : clientes.map(item => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e2e6ec] p-3">
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">{item.nombre_completo}</p>
                 <p className="text-xs text-slate-500">
@@ -225,7 +225,7 @@ export default function AsignacionesAgente({
                 type="button"
                 disabled={Boolean(accion)}
                 onClick={() => cambiar("cliente", item, "quitar")}
-                className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50"
+                className="text-xs font-semibold text-red-700 hover:underline disabled:opacity-50"
               >
                 Quitar
               </button>
@@ -250,7 +250,7 @@ export default function AsignacionesAgente({
           <button
             type="submit"
             disabled={cargandoBusqueda === "cliente"}
-            className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="btn-primary disabled:opacity-50"
           >
             {cargandoBusqueda === "cliente" ? "Buscando..." : "Buscar"}
           </button>
@@ -258,7 +258,7 @@ export default function AsignacionesAgente({
 
         {resultadosClientes.length > 0 && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-semibold uppercase text-slate-500">
+            <p className="text-xs font-semibold text-slate-500">
               Resultados disponibles
             </p>
             {resultadosClientes.map(item => (

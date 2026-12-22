@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Indicadores } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -140,7 +141,7 @@ export default function AgendaVisitas({
       >
         <label className="flex-1 min-w-36">
           <span className="label">
-            MES
+            Mes
           </span>
           <input
             type="month"
@@ -152,7 +153,7 @@ export default function AgendaVisitas({
 
         <label className="flex-1 min-w-36">
           <span className="label">
-            ESTADO
+            Estado
           </span>
           <select
             name="estado"
@@ -160,8 +161,8 @@ export default function AgendaVisitas({
             className="input"
           >
             <option value="">Todos</option>
-            <option value="pendiente">Pendientes</option>
-            <option value="completada">Completadas</option>
+            <option value="pendiente">Por hacer</option>
+            <option value="completada">Hechas</option>
             <option value="cancelada">Canceladas</option>
           </select>
         </label>
@@ -169,7 +170,7 @@ export default function AgendaVisitas({
         {esAdmin && (
           <label className="flex-1 min-w-40">
             <span className="label">
-              AGENTE
+              Asesor
             </span>
             <select
               name="agente"
@@ -201,21 +202,12 @@ export default function AgendaVisitas({
         </Link>
       </form>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          ["Total de visitas", visitas.length, "bg-brand-50"],
-          ["Pendientes", pendientes, "bg-amber-50"],
-          ["Completadas", completadas, "bg-green-50"],
-          ["Canceladas", canceladas, "bg-slate-100"]
-        ].map(([nombre, cantidad, fondo]) => (
-          <div key={nombre} className="card">
-            <p className="kpi-label">{nombre}</p>
-            <p className="kpi-valor mt-2">
-              {cantidad}
-            </p>
-          </div>
-        ))}
-      </div>
+      <Indicadores items={[
+        { titulo: "Visitas del mes", valor: visitas.length },
+        { titulo: "Por hacer", valor: pendientes, tono: pendientes ? "alerta" : "neutro" },
+        { titulo: "Hechas", valor: completadas, tono: "ok" },
+        { titulo: "Canceladas", valor: canceladas, tono: "neutro" }
+      ]} />
 
       <section className="card">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -228,7 +220,7 @@ export default function AgendaVisitas({
             </p>
           </div>
           <span className="badge-brand">
-            {visitas.length} visitas
+            {visitas.length} {visitas.length === 1 ? "visita" : "visitas"}
           </span>
         </div>
 
@@ -319,7 +311,7 @@ export default function AgendaVisitas({
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase text-brand-600">
+                    <p className="text-xs font-semibold text-brand-700">
                       {fechaHora(v.programado_en)}
                     </p>
                     <h3 className="mt-1 font-bold text-slate-900">
@@ -338,7 +330,7 @@ export default function AgendaVisitas({
                     )}
                     {esAdmin && (
                       <p className="mt-1 text-xs text-slate-500">
-                        Agente: {v.agente_nombre || "Sin asignar"}
+                        Asesor: {v.agente_nombre || "Sin asesor"}
                       </p>
                     )}
                     {v.descripcion && (

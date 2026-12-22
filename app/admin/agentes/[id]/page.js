@@ -5,7 +5,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import { Volver } from "@/components/ui";
+import { Indicadores, Volver } from "@/components/ui";
 import AsignacionesAgente from "@/components/admin/AsignacionesAgente";
 
 export const dynamic = "force-dynamic";
@@ -46,75 +46,59 @@ export default async function DetalleAgentePage({ params }) {
     ORDER BY ac.asignado_en DESC
   `;
 
+  const [carga] = await sql`
+    SELECT
+      (SELECT count(*)::int FROM public.leads
+       WHERE agente_id = ${id} AND estado NOT IN ('ganado', 'perdido')) AS interesados,
+      (SELECT count(*)::int FROM public.ventas
+       WHERE agente_id = ${id} AND estado IN ('activa', 'completada')) AS ventas
+  `;
+
+  const activo = agente.estado === "activo";
+
   return (
     <PanelShell>
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Volver href="/admin/equipo" texto="Equipo" />
+      <div className="mx-auto max-w-5xl space-y-6">
+        <Volver href="/admin/equipo" texto="Equipo" />
 
-          <Link
-            href={`/admin/agentes/${id}/editar`}
-            className="btn-primary px-5 py-3"
-          >
-            Editar asesor
-          </Link>
-        </div>
-
-        <section className="card">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="page-title">
-                {agente.nombre_completo}
-              </h1>
-              <p className="mt-2 text-sm text-slate-500">{agente.email}</p>
+        <section className="card space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="page-title">{agente.nombre_completo}</h1>
               <p className="mt-1 text-sm text-slate-500">
-                {agente.telefono || "Sin teléfono registrado"}
+                Asesor · {[agente.email, agente.telefono].filter(Boolean).join(" · ")}
               </p>
             </div>
-
-            <span className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              agente.estado === "activo"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-slate-100 text-slate-600"
-            }`}>
-              {agente.estado}
-            </span>
+            <span className={activo ? "badge-ok" : "badge-neutral"}>{activo ? "Activo" : "Sin acceso"}</span>
           </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="text-sm text-slate-500">Propiedades asignadas</p>
-              <p className="mt-1 text-2xl font-bold">{propiedades.length}</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="text-sm text-slate-500">Clientes asignados</p>
-              <p className="mt-1 text-2xl font-bold">{clientes.length}</p>
-            </div>
-          </div>
+          <Link href={`/admin/agentes/${id}/editar`} className="btn-ghost btn-sm">Editar datos</Link>
         </section>
 
-        <section>
-          <div className="mb-4">
-            <h3 className="text-xl font-bold text-slate-900">
-              Administración de asignaciones
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              Selecciona las propiedades y clientes a los que tendrá acceso este asesor.
-            </p>
-          </div>
+        <Indicadores items={[
+          { titulo: "Interesados en curso", valor: carga.interesados, href: `/admin/leads?agente_id=${id}` },
+          { titulo: "Ventas", valor: carga.ventas },
+          { titulo: "Inmuebles asignados", valor: propiedades.length },
+          { titulo: "Contactos asignados", valor: clientes.length }
+        ]} />
 
-          <AsignacionesAgente
-            agenteId={String(agente.id)}
-            propiedadesIniciales={propiedades.map(p => ({
-              ...p,
-              id: String(p.id)
-            }))}
-            clientesIniciales={clientes.map(c => ({
-              ...c,
-              id: String(c.id)
-            }))}
-          />
-        </section>
+        <div>
+          <h2 className="section-title">Qué puede ver</h2>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Los inmuebles y contactos que le asignes. Los de sus interesados los ve solo, sin asignarlos.
+          </p>
+        </div>
+
+        <AsignacionesAgente
+          agenteId={String(agente.id)}
+          propiedadesIniciales={propiedades.map(p => ({
+            ...p,
+            id: String(p.id)
+          }))}
+          clientesIniciales={clientes.map(c => ({
+            ...c,
+            id: String(c.id)
+          }))}
+        />
       </div>
     </PanelShell>
   );

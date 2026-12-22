@@ -6,7 +6,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import { Volver } from "@/components/ui";
+import { Indicadores, Volver } from "@/components/ui";
 import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
 import CrearContrato from "@/components/admin/CrearContrato";
 import BotonComprobante from "@/components/admin/BotonComprobante";
@@ -54,7 +54,8 @@ export default async function DetalleVentaPage({ params }) {
   try {
     [[venta], cuotas, pagos] = await Promise.all([
       sql`
-        SELECT v.id::text AS id, p.titulo, c.nombre_completo AS cliente,
+        SELECT v.id::text AS id, p.titulo, c.nombre_completo AS cliente, c.id::text AS cliente_id,
+               v.propiedad_id::text AS propiedad_id,
                a.nombre_completo AS agente, v.modalidad, v.moneda, v.estado,
                v.precio_total::text AS precio, v.fecha_venta::text AS fecha_venta,
                v.comision_porcentaje::text AS comision, v.notas,
@@ -120,8 +121,13 @@ export default async function DetalleVentaPage({ params }) {
             <section className="card space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="page-title">{venta.titulo}</h2>
-                  <p className="page-sub">{venta.cliente}</p>
+                  <h1 className="page-title">{venta.titulo}</h1>
+                  <p className="page-sub">
+                    Comprador:{" "}
+                    <Link href={`/admin/clientes/${venta.cliente_id}`} className="font-medium text-brand-700 hover:underline">
+                      {venta.cliente}
+                    </Link>
+                  </p>
                 </div>
                 {estadoBadge(venta.estado)}
               </div>
@@ -134,37 +140,25 @@ export default async function DetalleVentaPage({ params }) {
                 <p className="mt-1 text-xs text-slate-500">{pct}% cobrado</p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="kpi-label">Precio</p>
-                  <p className="num mt-1 font-display text-xl font-bold text-slate-900">
-                    {dinero(venta.precio, venta.moneda)}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-emerald-50 p-4">
-                  <p className="kpi-label">Pagado</p>
-                  <p className="num mt-1 font-display text-xl font-bold text-emerald-700">
-                    {dinero(venta.pagado, venta.moneda)}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-brand-50 p-4">
-                  <p className="kpi-label">Saldo</p>
-                  <p className="num mt-1 font-display text-xl font-bold text-brand-800">
-                    {dinero(Number(venta.precio) - Number(venta.pagado), venta.moneda)}
-                  </p>
-                </div>
-              </div>
+              <Indicadores items={[
+                { titulo: "Precio", valor: dinero(venta.precio, venta.moneda) },
+                { titulo: "Pagado", valor: dinero(venta.pagado, venta.moneda), tono: "ok" },
+                { titulo: "Saldo", valor: dinero(Number(venta.precio) - Number(venta.pagado), venta.moneda) }
+              ]} />
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
                 {dato("Modalidad", modalidades[venta.modalidad] || venta.modalidad)}
                 {dato("Fecha de venta", fecha(venta.fecha_venta))}
-                {dato("Agente", venta.agente || "—")}
+                {dato("Asesor", venta.agente || "Sin asesor")}
                 {dato("Comisión", venta.comision ? `${venta.comision}%` : "—")}
               </dl>
 
               {venta.notas && <p className="text-sm text-slate-700">{venta.notas}</p>}
-              {venta.estado !== "anulada" && <AnularVenta id={venta.id} />}
-              {venta.estado === "activa" && <CrearContrato ventaId={venta.id} />}
+              {venta.estado === "activa" && (
+                <div className="flex flex-wrap gap-2">
+                  <CrearContrato ventaId={venta.id} />
+                </div>
+              )}
               {venta.motivo_anulacion && (
                 <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
                   Motivo de anulación: {venta.motivo_anulacion}
@@ -175,7 +169,8 @@ export default async function DetalleVentaPage({ params }) {
             <section className="card">
               <h3 className="section-title mb-4">Cuotas</h3>
               <div className="space-y-3">
-                {cuotas.map(q => {
+                {cuotas.map((q, i) => {
+                  const primeraPendiente = cuotas.findIndex(x => Number(x.monto) - Number(x.pagado) > 0) === i;
                   const saldo = Number(q.monto) - Number(q.pagado);
                   const vencida = saldo > 0 && q.vence_en < hoy;
                   const parcial = saldo > 0 && !vencida && Number(q.pagado) > 0;
@@ -201,14 +196,14 @@ export default async function DetalleVentaPage({ params }) {
                           </p>
                           <div className="mt-1">
                             {saldo <= 0 && <span className="badge-ok">Pagada</span>}
-                            {vencida && <span className="badge-bad">Vencida hace {dias} d</span>}
+                            {vencida && <span className="badge-bad">Vencida hace {dias} {dias === 1 ? "día" : "días"}</span>}
                             {parcial && <span className="badge-warn">Parcial</span>}
                           </div>
                         </div>
                       </div>
                       {saldo > 0 && venta.estado === "activa" && (
                         <div className="mt-3">
-                          <RegistrarPago ventaId={venta.id} cuotaId={q.id} saldo={saldo} />
+                          <RegistrarPago ventaId={venta.id} cuotaId={q.id} saldo={saldo} destacado={primeraPendiente} />
                         </div>
                       )}
                     </div>
@@ -239,7 +234,7 @@ export default async function DetalleVentaPage({ params }) {
                       </p>
                     </div>
                     {g.notas && <p className="mt-2 text-xs text-slate-500">{g.notas}</p>}
-                    <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#eef1f5] pt-3 text-xs">
                       {g.comprobante && (
                         <a href={g.comprobante} target="_blank" rel="noopener noreferrer"
                           className="font-semibold text-brand-700 hover:underline">
@@ -249,7 +244,7 @@ export default async function DetalleVentaPage({ params }) {
                       {g.estado === "registrado" && (
                         <Link href={`/admin/ventas/${venta.id}/recibo/${g.id}`}
                           className="font-semibold text-brand-700 hover:underline">
-                          Recibo
+                          Ver recibo
                         </Link>
                       )}
                       {g.estado === "registrado" && !g.comprobante && venta.estado !== "anulada" && (
@@ -267,6 +262,15 @@ export default async function DetalleVentaPage({ params }) {
                 {pagos.length === 0 && <div className="vacio">Sin pagos registrados.</div>}
               </div>
             </section>
+
+            {venta.estado !== "anulada" && (
+              <section className="card">
+                <p className="text-sm text-slate-600">
+                  Si la venta se cayó, anúlala: el inmueble vuelve a estar disponible y las cuotas dejan de cobrarse.
+                </p>
+                <AnularVenta id={venta.id} />
+              </section>
+            )}
           </>
         )}
       </div>

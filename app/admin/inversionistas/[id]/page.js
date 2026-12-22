@@ -5,7 +5,8 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import { Volver } from "@/components/ui";
+import { Seccion, Volver } from "@/components/ui";
+import MovimientosInversion from "@/components/admin/MovimientosInversion";
 import NuevaInversion from "@/components/admin/NuevaInversion";
 
 export const dynamic = "force-dynamic";
@@ -43,9 +44,17 @@ export default async function InversionistaPage({ params }) {
     ORDER BY v.creado_en DESC
   `;
 
-  const proyectos = await sql`
-    SELECT id::text AS id, nombre FROM public.proyectos ORDER BY nombre
-  `;
+  const [proyectos, movimientos] = await Promise.all([
+    sql`SELECT id::text AS id, nombre FROM public.proyectos ORDER BY nombre`,
+    sql`
+      SELECT m.id::text AS id, m.inversion_id::text AS inversion_id, m.tipo,
+        m.monto::text AS monto, m.fecha::text AS fecha, m.metodo, m.notas, m.estado
+      FROM public.inversion_movimientos m
+      JOIN public.inversiones v ON v.id = m.inversion_id
+      WHERE v.inversionista_id = ${id}::bigint
+      ORDER BY m.fecha DESC, m.id DESC
+    `
+  ]);
 
   const datos = [
     ["Documento", inv.documento || "—"],
@@ -58,58 +67,64 @@ export default async function InversionistaPage({ params }) {
       <div className="mx-auto max-w-5xl space-y-6">
         <Volver href="/admin/inversionistas" texto="Inversionistas" />
 
-        <section className="card">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="page-title">{inv.nombre}</h1>
-              <span className={inv.estado === "activo" ? "badge-ok" : "badge-neutral"}>{inv.estado}</span>
-            </div>
+        <section className="card space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="page-title">{inv.nombre}</h1>
+            <span className={inv.estado === "activo" ? "badge-ok" : "badge-neutral"}>
+              {inv.estado === "activo" ? "Activo" : "Inactivo"}
+            </span>
           </div>
-          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {datos.map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-slate-50 p-4">
+          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-3">
+            {datos.filter(([, v]) => v !== "—").map(([k, v]) => (
+              <div key={k}>
                 <dt className="text-xs text-slate-500">{k}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">{v}</dd>
+                <dd className="text-sm font-medium text-slate-900">{v}</dd>
               </div>
             ))}
           </dl>
-          {inv.notas && <p className="mt-4 text-sm text-slate-500">{inv.notas}</p>}
+          {inv.notas && <p className="text-sm text-slate-500">{inv.notas}</p>}
         </section>
 
-        <section className="card">
-          <h3 className="font-bold text-slate-900">Inversiones por proyecto</h3>
-          <div className="mt-3">
-            <NuevaInversion inversionistaId={String(id)} proyectos={proyectos} />
-          </div>
+        <Seccion titulo="Inversiones">
+          <NuevaInversion inversionistaId={String(id)} proyectos={proyectos} />
           {inversiones.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">Todavía no tiene inversiones registradas.</p>
           ) : (
-            <div className="mt-3 divide-y divide-slate-100">
+            <div className="mt-4 space-y-4">
               {inversiones.map(v => (
-                <article key={String(v.id)} className="py-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                <article key={String(v.id)} className="rounded-xl border border-[#e2e6ec] p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-bold text-slate-900">{v.proyecto}</p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {tipos[v.tipo] || v.tipo}{v.porcentaje ? ` · ${v.porcentaje}%` : ""} · Pactado {dinero(v.monto, v.moneda)}
+                      <p className="font-semibold text-slate-900">{v.proyecto}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {v.tipo === "participacion" && v.porcentaje ? `${Number(v.porcentaje)}% de participación` : tipos[v.tipo] || v.tipo}
+                        {" · "}comprometido {dinero(v.monto, v.moneda)}
                       </p>
                     </div>
                     <span className={colores[v.estado] || "badge-neutral"}>{estados[v.estado] || v.estado}</span>
                   </div>
-                  <dl className="mt-3 grid gap-3 sm:grid-cols-4">
-                    {[["Aportado", v.aportado], ["Devuelto", v.devuelto],
-                      ["Ganancias pagadas", v.ganancias], ["Saldo", v.saldo]].map(([k, x]) => (
-                      <div key={k} className="rounded-xl bg-slate-50 p-3">
+                  <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#e2e6ec] bg-[#e2e6ec] sm:grid-cols-4">
+                    {[["Aportado", v.aportado], ["Falta aportar", Math.max(0, Number(v.monto) - Number(v.aportado))],
+                      ["Devuelto", v.devuelto], ["Ganancias pagadas", v.ganancias]].map(([k, x]) => (
+                      <div key={k} className="bg-white p-3">
                         <dt className="text-xs text-slate-500">{k}</dt>
-                        <dd className="mt-1 text-sm font-semibold text-slate-900">{dinero(x, v.moneda)}</dd>
+                        <dd className="num mt-0.5 text-sm font-semibold text-slate-900">{dinero(x, v.moneda)}</dd>
                       </div>
                     ))}
                   </dl>
+                  <div className="mt-3">
+                    <MovimientosInversion
+                      inversionId={String(v.id)}
+                      moneda={v.moneda}
+                      vigente={v.estado === "vigente"}
+                      movimientos={movimientos.filter(m => m.inversion_id === String(v.id))}
+                    />
+                  </div>
                 </article>
               ))}
             </div>
           )}
-        </section>
+        </Seccion>
       </div>
     </PanelShell>
   );

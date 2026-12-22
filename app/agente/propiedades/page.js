@@ -43,6 +43,8 @@ export default async function MisPropiedades({ searchParams }) {
       )::int AS vistas_semana,
       (SELECT count(*) FROM public.leads l
         WHERE l.propiedad_id = p.id)::int AS consultas,
+      p.dormitorios, p.banos,
+      COALESCE(p.superficie_construida_m2, p.superficie_terreno_m2)::text AS superficie,
       p.creado_en
     FROM public.agente_propiedades ap
     JOIN public.propiedades p ON p.id = ap.propiedad_id
@@ -67,7 +69,7 @@ export default async function MisPropiedades({ searchParams }) {
 
         <Filtros busqueda={q} placeholder="Título, ciudad o zona" />
 
-        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {propiedades.map(p => (
             <TarjetaInteractiva
               key={String(p.id)}

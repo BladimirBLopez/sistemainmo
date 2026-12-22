@@ -84,7 +84,7 @@ export default function FormularioFoto({ propiedadId, alActualizar, modo = "admi
         <label htmlFor="fotografia" className="label">Fotografías</label>
         <input ref={archivoRef} id="fotografia" type="file" multiple
           accept="image/jpeg,image/png,image/webp" required disabled={subiendo}
-          className="input" />
+          className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:border-[#d6dce5] file:bg-white file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-900 hover:file:bg-slate-50" />
       </div>
 
       <p className="text-xs text-slate-500">
@@ -97,8 +97,8 @@ export default function FormularioFoto({ propiedadId, alActualizar, modo = "admi
         <p role="alert" className="text-sm text-red-600">{error}</p>
       )}
 
-      <button type="submit" disabled={subiendo} className="btn-primary px-5 py-3">
-        {subiendo ? "Subiendo…" : "Subir fotografías"}
+      <button type="submit" disabled={subiendo} className="btn-primary btn-sm">
+        {subiendo ? "Subiendo…" : "Subir fotos"}
       </button>
     </form>
   );

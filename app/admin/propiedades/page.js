@@ -124,6 +124,8 @@ export default async function PropiedadesPage({ searchParams }) {
       )::int AS vistas_semana,
       (SELECT count(*) FROM public.leads l
         WHERE l.propiedad_id = p.id)::int AS consultas,
+      p.dormitorios, p.banos,
+      COALESCE(p.superficie_construida_m2, p.superficie_terreno_m2)::text AS superficie,
       p.creado_en
     FROM public.propiedades AS p
     WHERE
@@ -271,7 +273,7 @@ export default async function PropiedadesPage({ searchParams }) {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {propiedades.map((propiedad) => (
                 <TarjetaInteractiva
                   key={String(propiedad.id)}

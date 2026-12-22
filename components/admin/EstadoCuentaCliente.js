@@ -80,7 +80,7 @@ export default async function EstadoCuentaCliente({ clienteId }) {
             </div>
             {t.vencidas > 0 && (
               <p className="col-span-3 text-xs font-semibold text-red-700">
-                {t.vencidas} cuota(s) vencida(s)
+                {t.vencidas} {Number(t.vencidas) === 1 ? "cuota vencida" : "cuotas vencidas"}
               </p>
             )}
           </dl>

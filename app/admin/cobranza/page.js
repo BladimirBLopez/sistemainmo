@@ -30,7 +30,7 @@ const borde = (f, vencida) =>
 
 function plazo(f, vencida) {
   if (vencida)
-    return <span className="badge-bad">Vencida hace {-f.dias} día(s)</span>;
+    return <span className="badge-bad">Vencida hace {-f.dias} {-f.dias === 1 ? "día" : "días"}</span>;
   if (f.dias === 0) return <span className="badge-warn">Vence hoy</span>;
   return (
     <span className={f.dias <= 2 ? "badge-warn" : "badge-gold"}>

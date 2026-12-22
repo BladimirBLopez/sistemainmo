@@ -59,7 +59,7 @@ export default function BotonComprobante({ id }) {
     <>
       <input ref={entrada} type="file" accept="image/*" className="hidden" onChange={elegir} />
       <button type="button" disabled={enviando} onClick={() => entrada.current?.click()}
-        className="btn-ghost mt-2 mr-2 px-3 py-1.5 text-xs">
+        className="font-semibold text-brand-700 hover:underline disabled:opacity-50">
         {enviando ? "Subiendo..." : "Adjuntar comprobante"}
       </button>
     </>

@@ -33,7 +33,7 @@ export default function CrearContrato({ ventaId }) {
   if (!abierto) {
     return (
       <button type="button" onClick={() => setAbierto(true)}
-        className="btn-primary mt-2 px-4 py-2 text-sm">
+        className="btn-primary btn-sm">
         Crear contrato
       </button>
     );

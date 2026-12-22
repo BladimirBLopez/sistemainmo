@@ -40,8 +40,8 @@ export default function NuevaInversion({ inversionistaId, proyectos }) {
 
   if (!abierto) {
     return (
-      <button type="button" onClick={() => setAbierto(true)} className="btn-primary">
-        + Nueva inversión
+      <button type="button" onClick={() => setAbierto(true)} className="btn-primary btn-sm">
+        Registrar inversión
       </button>
     );
   }

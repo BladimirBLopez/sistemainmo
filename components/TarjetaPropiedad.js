@@ -1,103 +1,80 @@
-import { dinero } from "@/lib/formato";
 import Image from "next/image";
-import {
-  FiHome, FiMapPin, FiEye, FiMessageSquare, FiCalendar
-} from "react-icons/fi";
+import { FiHome, FiMapPin } from "react-icons/fi";
 import EstadoBadge from "@/components/EstadoBadge";
+import { cantidad, numero, precioPublico } from "@/lib/formato";
 
-const ETIQUETA_OPERACION = {
-  venta: "Venta",
-  alquiler: "Alquiler",
-  anticretico: "Anticrético"
+const OPERACION = { venta: "Venta", alquiler: "Alquiler", anticretico: "Anticrético" };
+
+// Publicacion: solo se marca cuando NO esta a la vista del publico.
+const PUBLICACION = {
+  pendiente: ["En revisión"],
+  borrador: ["Borrador"],
+  oculta: ["Oculta"]
 };
 
-const COLOR_OPERACION = {
-  venta: "bg-brand-700 text-white",
-  alquiler: "bg-gold-600 text-white",
-  anticretico: "bg-slate-800 text-white"
-};
-
-function hace(fecha) {
-  const t = new Date(fecha).getTime();
-  if (!Number.isFinite(t)) return "";
-  const d = Math.max(0, Math.floor((Date.now() - t) / 864e5));
-  if (d === 0) return "Hoy";
-  if (d === 1) return "1 día";
-  if (d < 60) return `${d} días`;
-  const m = Math.floor(d / 30);
-  return `${m} meses`;
+function cargada(fecha) {
+  const d = Math.max(0, Math.floor((Date.now() - new Date(fecha).getTime()) / 864e5));
+  if (!Number.isFinite(d)) return null;
+  if (d === 0) return "cargada hoy";
+  if (d === 1) return "cargada ayer";
+  if (d < 60) return `hace ${d} días`;
+  return `hace ${Math.floor(d / 30)} meses`;
 }
 
-export default function TarjetaPropiedad({ propiedad }) {
-  const ubicacion = [propiedad.zona, propiedad.ciudad].filter(Boolean).join(", ");
-  const precio =
-    propiedad.precio != null && propiedad.moneda
-      ? dinero(propiedad.precio, propiedad.moneda)
-      : "Precio no registrado";
+// Tarjeta de inventario (panel del admin y del asesor): foto a la
+// izquierda; precio, titulo y zona; estado; y como le va
+// (visitas y consultas).
+export default function TarjetaPropiedad({ propiedad: p }) {
+  const ubicacion = [p.zona, p.ciudad].filter(Boolean).join(", ");
+  const publicacion = PUBLICACION[p.estado_publicacion];
+  const datos = [
+    p.tipo && p.tipo[0].toUpperCase() + p.tipo.slice(1),
+    p.dormitorios > 0 && cantidad(p.dormitorios, "dorm.", "dorm."),
+    p.banos > 0 && cantidad(p.banos, "baño", "baños"),
+    Number(p.superficie) > 0 && `${numero(p.superficie, 0)} m²`
+  ].filter(Boolean).join(" · ");
 
   return (
-    <article className="group h-full overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="relative aspect-video overflow-hidden bg-slate-100">
-        {propiedad.portada_url ? (
-          <Image
-            src={propiedad.portada_url}
-            alt={`Portada de ${propiedad.titulo}`}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            className="object-cover transition duration-300 group-hover:scale-105"
-          />
+    <article className="flex h-full gap-3 rounded-xl border border-[#e2e6ec] bg-white p-3 transition-colors hover:border-brand-300">
+      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-28 sm:w-28">
+        {p.portada_url ? (
+          <Image src={p.portada_url} alt="" fill sizes="112px" className="object-cover" />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-300">
-            <FiHome size={38} />
-            <span className="text-xs text-slate-400">Sin fotografía</span>
+          <div className="flex h-full items-center justify-center text-slate-300">
+            <FiHome size={28} aria-hidden="true" />
           </div>
         )}
-        <span
-          className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold shadow-soft ${
-            COLOR_OPERACION[propiedad.tipo_operacion] || "bg-slate-700 text-white"
-          }`}
-        >
-          {ETIQUETA_OPERACION[propiedad.tipo_operacion] || "Sin operación"}
+        <span className="absolute bottom-1.5 left-1.5 rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-brand-950">
+          {OPERACION[p.tipo_operacion] || p.tipo_operacion}
         </span>
-        {propiedad.estado_publicacion && (
-          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium capitalize text-slate-700 shadow-soft backdrop-blur">
-            {propiedad.estado_publicacion}
+        {publicacion && (
+          <span className="absolute inset-x-0 top-0 bg-amber-500/95 py-0.5 text-center text-[10px] font-semibold text-white">
+            {publicacion[0]}
           </span>
         )}
       </div>
 
-      <div className="p-5">
-        <p className="font-display text-xl font-bold text-gold-700">{precio}</p>
-        <h4 className="mt-1 line-clamp-2 font-semibold text-slate-900">
-          {propiedad.titulo}
-        </h4>
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-          <FiMapPin className="shrink-0" />
-          <span className="truncate">{ubicacion || "Ubicación no registrada"}</span>
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-          <span className="badge-brand capitalize">{propiedad.tipo}</span>
-          <EstadoBadge estado={propiedad.estado_comercial} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <p className="num whitespace-nowrap font-display text-lg font-semibold leading-tight text-brand-950">
+            {precioPublico(p.precio, p.moneda)}
+          </p>
+          <EstadoBadge estado={p.estado_comercial} />
         </div>
-        {propiedad.vistas_total !== undefined && (
-          <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-slate-500">
-            <span className="flex items-center gap-1.5" title="Visitantes únicos">
-              <FiEye className="shrink-0 text-brand-600" />
-              <b className="text-slate-800">{propiedad.vistas_total}</b>
-              {propiedad.vistas_semana > 0 && (
-                <span className="text-emerald-600">+{propiedad.vistas_semana}</span>
-              )}
-            </span>
-            <span className="flex items-center gap-1.5" title="Consultas recibidas">
-              <FiMessageSquare className="shrink-0 text-gold-600" />
-              <b className="text-slate-800">{propiedad.consultas}</b>
-              {propiedad.consultas === 1 ? "consulta" : "consultas"}
-            </span>
-            <span className="flex items-center gap-1.5" title="Tiempo desde que se cargó">
-              <FiCalendar className="shrink-0 text-slate-400" />
-              {hace(propiedad.creado_en)}
-            </span>
-          </div>
+        <h3 className="mt-0.5 line-clamp-1 text-sm font-medium text-slate-800">{p.titulo}</h3>
+        <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500">
+          <FiMapPin className="shrink-0" size={12} aria-hidden="true" />
+          <span className="truncate">{ubicacion || "Sin ubicación"}</span>
+        </p>
+        {datos && <p className="mt-0.5 truncate text-xs text-slate-500">{datos}</p>}
+
+        {p.vistas_total !== undefined && (
+          <p className="mt-auto pt-1.5 text-[11px] text-slate-400">
+            {cantidad(p.vistas_total, "visita", "visitas")}
+            {p.vistas_semana > 0 && <span className="text-emerald-600"> (+{p.vistas_semana} esta semana)</span>}
+            {" · "}{cantidad(p.consultas, "consulta", "consultas")}
+            {" · "}{cargada(p.creado_en)}
+          </p>
         )}
       </div>
     </article>

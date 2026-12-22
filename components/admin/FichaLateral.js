@@ -10,6 +10,14 @@ import { FiX, FiMapPin } from "react-icons/fi";
 import { LuBedDouble, LuBath, LuCar, LuRuler, LuBuilding2 } from "react-icons/lu";
 import AccionesMarketing from "./AccionesMarketing";
 import BotonEliminarPropiedad from "./BotonEliminarPropiedad";
+import EstadoBadge from "@/components/EstadoBadge";
+
+const OPERACION = { venta: "Venta", alquiler: "Alquiler", anticretico: "Anticrético" };
+const PUBLICACION = {
+  pendiente: ["En revisión", "badge-warn"],
+  borrador: ["Borrador", "badge-neutral"],
+  oculta: ["Oculta", "badge-neutral"]
+};
 
 export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
   const [datos, setDatos] = useState(null);
@@ -146,7 +154,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
       >
         <div className="mb-5 flex items-center justify-between gap-3">
           <h2 id="titulo-ficha-lateral"
-            className="text-lg font-bold text-slate-900">
+            className="font-display text-base font-semibold text-slate-900">
             Ficha del inmueble
           </h2>
 
@@ -184,55 +192,52 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </div>
             )}
 
-            <div>
-              <h3 className="text-xl font-bold text-slate-900">
-                {propiedad.titulo}
-              </h3>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="badge-brand">{OPERACION[propiedad.tipo_operacion] || "Sin operación"}</span>
+                <EstadoBadge estado={propiedad.estado_comercial} />
+                {PUBLICACION[propiedad.estado_publicacion] && (
+                  <span className={PUBLICACION[propiedad.estado_publicacion][1]}>{PUBLICACION[propiedad.estado_publicacion][0]}</span>
+                )}
+              </div>
+              <p className="num font-display text-3xl font-semibold text-brand-950">
+                {propiedad.precio != null && propiedad.moneda
+                  ? dinero(propiedad.precio, propiedad.moneda)
+                  : "Precio no registrado"}
+              </p>
+              <h3 className="text-lg font-semibold text-slate-900">{propiedad.titulo}</h3>
+              <p className="flex items-center gap-1.5 text-sm text-slate-500">
                 <FiMapPin size={14} className="shrink-0" aria-hidden="true" />
-                {[propiedad.tipo, propiedad.zona, propiedad.ciudad]
+                {[propiedad.tipo && propiedad.tipo[0].toUpperCase() + propiedad.tipo.slice(1),
+                  [propiedad.zona, propiedad.ciudad].filter(Boolean).join(", ")]
                   .filter(Boolean).join(" · ")}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-sm">
-              <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-700">
-                {propiedad.tipo_operacion === "venta"
-                  ? "Venta"
-                  : propiedad.tipo_operacion === "alquiler"
-                    ? "Alquiler"
-                    : propiedad.tipo_operacion === "anticretico"
-                      ? "Anticrético" : "Sin operación"}
-              </span>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 capitalize text-emerald-700">
-                {propiedad.estado_comercial}
-              </span>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/${modo}/propiedades/${id}/editar`} className="btn-primary btn-sm">
+                Editar ficha
+              </Link>
+              {modo !== "admin" && (
+                <Link href={`/${modo}/propiedades/${id}`} className="btn-ghost btn-sm">
+                  Abrir página completa
+                </Link>
+              )}
             </div>
 
-            <p className="text-3xl font-black text-brand-700">
-              {propiedad.precio != null && propiedad.moneda
-                ? dinero(propiedad.precio, propiedad.moneda)
-                : "Precio no registrado"}
-            </p>
-
-            {modo === "admin" && (
-              <AccionesMarketing propiedadId={String(id)} modo={modo} />
-            )}
-
             {caracteristicas.length > 0 && (
-              <div className="grid grid-cols-2 gap-3">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] sm:grid-cols-4">
                 {caracteristicas.map(([nombre, valor, unidad, Icono]) => (
-                  <div key={nombre} className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                    <Icono size={22} className="text-brand-600" aria-hidden="true" />
-                    <p className="mt-2 text-xs text-slate-500">{nombre}</p>
-                    <p className="mt-0.5 text-lg font-bold text-slate-900">
-                      {Number(valor).toLocaleString("es-BO", {
-                        maximumFractionDigits: 2
-                      })}{unidad}
-                    </p>
+                  <div key={nombre} className="bg-white p-3">
+                    <dt className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <Icono size={14} aria-hidden="true" /> {nombre}
+                    </dt>
+                    <dd className="num mt-0.5 font-semibold text-slate-900">
+                      {Number(valor).toLocaleString("es-BO", { maximumFractionDigits: 2 })}{unidad}
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             )}
 
             {propiedad.descripcion && (
@@ -267,29 +272,21 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href={`/${modo}/propiedades/${id}/editar`}
-                className="text-sm font-semibold text-brand-600"
-              >
-                Editar ficha
-              </Link>
-              {modo !== "admin" && (
-<Link
-                href={`/${modo}/propiedades/${id}`}
-                className="text-sm font-semibold text-brand-600"
-              >
-                Abrir página completa
-              </Link>
-              )}
-            </div>
+            {modo === "admin" && (
+              <section className="space-y-2 border-t border-[#eef1f5] pt-5">
+                <h4 className="text-sm font-semibold text-slate-800">Material para compartir</h4>
+                <AccionesMarketing propiedadId={String(id)} modo={modo} />
+              </section>
+            )}
 
             {modo === "admin" && (
-              <BotonEliminarPropiedad
-                propiedadId={String(id)}
-                titulo={propiedad.titulo}
-                alEliminar={alCerrar}
-              />
+              <div className="border-t border-[#eef1f5] pt-5">
+                <BotonEliminarPropiedad
+                  propiedadId={String(id)}
+                  titulo={propiedad.titulo}
+                  alEliminar={alCerrar}
+                />
+              </div>
             )}
           </div>
         )}

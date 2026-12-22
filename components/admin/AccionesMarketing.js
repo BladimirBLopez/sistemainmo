@@ -18,10 +18,6 @@ export default function AccionesMarketing({ propiedadId, modo = "admin" }) {
 
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-        Material para compartir
-      </p>
-
       <div className="grid grid-cols-3 gap-2">
         {ACCIONES.map(({ id, etiqueta, detalle, Icono, pronto }) => (
           <button

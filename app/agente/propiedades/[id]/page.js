@@ -1,6 +1,7 @@
 
 import { Volver } from "@/components/ui";
-import { dinero } from "@/lib/formato";
+import { dinero, numero } from "@/lib/formato";
+import EstadoBadge from "@/components/EstadoBadge";
 import Link from "next/link";
 import Image from "next/image";
 import { cookies } from "next/headers";
@@ -9,6 +10,9 @@ import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import FormularioFoto from "@/components/admin/FormularioFoto";
 import BotonPortada from "@/components/admin/BotonPortada";
+
+const OPERACION = { venta: "Venta", alquiler: "Alquiler", anticretico: "Anticrético" };
+const PUBLICACION = { pendiente: "En revisión", borrador: "Borrador", oculta: "Oculta" };
 
 export const dynamic = "force-dynamic";
 
@@ -44,58 +48,61 @@ export default async function FichaPropiedadAgente({ params }) {
     LIMIT 30
   `;
 
+  const caracteristicas = [
+    ["Dormitorios", p.dormitorios],
+    ["Baños", p.banos],
+    ["Parqueos", p.parqueos],
+    ["Terreno", p.superficie_terreno_m2 != null ? `${numero(p.superficie_terreno_m2, 0)} m²` : null],
+    ["Construcción", p.superficie_construida_m2 != null ? `${numero(p.superficie_construida_m2, 0)} m²` : null]
+  ].filter(([, v]) => v != null && v !== 0);
+
   return (
     <main className="p-4 md:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Volver href="/agente/propiedades" texto="Mis inmuebles" />
-          <Link
-            href={`/agente/propiedades/${id}/editar`}
-            className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white"
-          >
-            Editar propiedad
-          </Link>
-        </div>
+        <Volver href="/agente/propiedades" texto="Mis inmuebles" />
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h1 className="page-title">{p.titulo}</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            {p.tipo} · {p.estado_publicacion}
-          </p>
-          <p className="mt-2 text-sm text-slate-500">
-            {[p.departamento, p.ciudad, p.zona].filter(Boolean).join(" · ")}
-          </p>
-
-          <p className="mt-4 text-2xl font-bold text-slate-900">
-            {p.precio != null
-              ? dinero(p.precio, p.moneda)
-              : "Precio no registrado"}
-          </p>
-
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {[
-              ["Dormitorios", p.dormitorios],
-              ["Baños", p.banos],
-              ["Parqueos", p.parqueos],
-              ["Terreno", p.superficie_terreno_m2],
-              ["Construcción", p.superficie_construida_m2]
-            ].filter(([, v]) => v != null).map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">{label}</p>
-                <p className="mt-1 font-bold">{String(value)}</p>
-              </div>
-            ))}
+        <section className="card space-y-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="badge-brand">{OPERACION[p.tipo_operacion] || "Sin operación"}</span>
+            <EstadoBadge estado={p.estado_comercial} />
+            {PUBLICACION[p.estado_publicacion] && <span className="badge-warn">{PUBLICACION[p.estado_publicacion]}</span>}
+          </div>
+          <div>
+            <p className="num font-display text-3xl font-semibold text-brand-950">
+              {p.precio != null ? dinero(p.precio, p.moneda) : "Precio no registrado"}
+            </p>
+            <h1 className="mt-1 text-xl font-semibold text-slate-900">{p.titulo}</h1>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {[p.tipo && p.tipo[0].toUpperCase() + p.tipo.slice(1),
+                [p.zona, p.ciudad, p.departamento].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
+            </p>
           </div>
 
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/agente/propiedades/${id}/editar`} className="btn-primary btn-sm">Editar datos</Link>
+            {p.estado_publicacion === "publicada" && (
+              <Link href={`/propiedad/${id}`} className="btn-ghost btn-sm">Ver como lo ve el público</Link>
+            )}
+          </div>
+
+          {caracteristicas.length > 0 && (
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e2e6ec] bg-[#e2e6ec] sm:grid-cols-5">
+              {caracteristicas.map(([label, value]) => (
+                <div key={label} className="bg-white p-3">
+                  <dt className="text-xs text-slate-500">{label}</dt>
+                  <dd className="num mt-0.5 font-semibold text-slate-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
           {p.descripcion && (
-            <p className="mt-5 whitespace-pre-wrap text-sm text-slate-700">
-              {p.descripcion}
-            </p>
+            <p className="whitespace-pre-wrap text-sm text-slate-700">{p.descripcion}</p>
           )}
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-bold">Fotografías ({fotos.length})</h2>
+        <section className="card">
+          <h2 className="section-title">Fotos ({fotos.length})</h2>
 
           <FormularioFoto propiedadId={String(p.id)} modo="agente" />
 
