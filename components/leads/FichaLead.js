@@ -11,6 +11,7 @@ import PanelActividadesLead from "@/components/leads/PanelActividadesLead";
 import MatchingPropiedadesLead from "@/components/leads/MatchingPropiedadesLead";
 import PestanasFicha from "@/components/leads/PestanasFicha";
 import { fechaHora, hace } from "@/lib/formato";
+import { Avatar } from "@/components/ui";
 
 const ETAPAS = [
   ["nuevo", "Nuevo"],
@@ -51,11 +52,6 @@ export default function FichaLead({
   const idx = ETAPAS.findIndex(([c]) => c === lead.estado);
   const busca = resumenBusqueda(lead);
   const nombre = String(lead.nombre_contacto || "Sin nombre");
-  const iniciales = nombre
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(x => x[0]?.toUpperCase() || "")
-    .join("");
   const textoWa =
     "Hola " +
     nombre.split(" ")[0] +
@@ -72,9 +68,7 @@ export default function FichaLead({
     <>
       <section className="card space-y-5">
         <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-900 text-base font-semibold text-white">
-            {iniciales}
-          </span>
+          <Avatar nombre={nombre} tam="lg" />
           <div className="min-w-0 flex-1">
             <h1 className="page-title break-words">{nombre}</h1>
             <p className="mt-0.5 text-xs text-slate-500">

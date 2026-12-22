@@ -23,11 +23,6 @@ function enlaceWhatsApp(f, vencida) {
     `Cualquier consulta, avísanos.`);
 }
 
-const borde = (f, vencida) =>
-  vencida
-    ? (f.dias <= -30 ? "border-l-red-700" : "border-l-red-400")
-    : (f.dias <= 2 ? "border-l-amber-500" : "border-l-amber-300");
-
 function plazo(f, vencida) {
   if (vencida)
     return <span className="badge-bad">Vencida hace {-f.dias} {-f.dias === 1 ? "día" : "días"}</span>;
@@ -102,7 +97,7 @@ function Lista({ titulo, lista, vencida }) {
 
       <div className="grid gap-3 md:hidden">
         {lista.map(f => (
-          <article key={f.id} className={`card border-l-4 ${borde(f, vencida)}`}>
+          <article key={f.id} className="card">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">{f.titulo}</p>

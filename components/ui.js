@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LuListFilter, LuPlus, LuSearch } from "react-icons/lu";
+import { LuInbox, LuListFilter, LuPlus, LuSearch } from "react-icons/lu";
 import Volver from "@/components/panel/Volver";
 import AccionPrincipal from "@/components/panel/AccionPrincipal";
 
@@ -137,7 +137,10 @@ export function Seccion({ titulo, extra, children, className = "" }) {
 // Estado vacio con una accion opcional.
 export function Vacio({ titulo, texto, accion }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 px-4 py-10 text-center">
+    <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center">
+      <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+        <LuInbox size={20} aria-hidden="true" />
+      </span>
       <p className="font-semibold text-slate-700">{titulo}</p>
       {texto && <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{texto}</p>}
       {accion && (
@@ -180,3 +183,31 @@ export function Pestanas({ items, activa, alCambiar }) {
 
 // Enlace para volver a la pantalla anterior.
 export { Volver };
+
+// Iniciales sobre un color suave que sale del nombre (siempre el
+// mismo color para la misma persona). tam: sm | md | lg.
+const COLORES_AVATAR = [
+  "bg-brand-100 text-brand-700",
+  "bg-sky-100 text-sky-700",
+  "bg-emerald-100 text-emerald-700",
+  "bg-amber-100 text-amber-800",
+  "bg-rose-100 text-rose-700",
+  "bg-violet-100 text-violet-700"
+];
+const TAM_AVATAR = { sm: "h-7 w-7 text-[11px]", md: "h-10 w-10 text-sm", lg: "h-12 w-12 text-base" };
+
+export function iniciales(nombre = "") {
+  return String(nombre).trim().split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(x => x[0].toUpperCase()).join("") || "?";
+}
+
+export function Avatar({ nombre, tam = "md", className = "" }) {
+  let h = 0;
+  for (const c of String(nombre || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (
+    <span aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${TAM_AVATAR[tam] || TAM_AVATAR.md} ${COLORES_AVATAR[h % COLORES_AVATAR.length]} ${className}`}>
+      {iniciales(nombre)}
+    </span>
+  );
+}

@@ -35,8 +35,8 @@ export default function TarjetaPropiedad({ propiedad: p }) {
   ].filter(Boolean).join(" · ");
 
   return (
-    <article className="flex h-full gap-3 rounded-xl border border-slate-200/80 bg-white p-3 transition-colors hover:border-brand-300">
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-28 sm:w-28">
+    <article className="flex h-full gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 transition hover:border-slate-300 hover:shadow-soft">
+      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-28 sm:w-28">
         {p.portada_url ? (
           <Image src={p.portada_url} alt="" fill sizes="112px" className="object-cover" />
         ) : (
@@ -44,7 +44,7 @@ export default function TarjetaPropiedad({ propiedad: p }) {
             <LuHouse size={28} aria-hidden="true" />
           </div>
         )}
-        <span className="absolute bottom-1.5 left-1.5 rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-brand-950">
+        <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-slate-800">
           {OPERACION[p.tipo_operacion] || p.tipo_operacion}
         </span>
         {publicacion && (

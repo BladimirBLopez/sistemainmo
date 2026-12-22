@@ -138,17 +138,9 @@ export default async function PropiedadPublica({ params }) {
       <div className="mx-auto max-w-7xl space-y-7 px-5 py-8">
         <section>
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-brand-100 px-4 py-2 text-xs font-bold text-brand-700">
-              {etiquetaOperacion(propiedad.tipo_operacion)}
-            </span>
-
-            <span className="rounded-full bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-700">
-              Disponible
-            </span>
-
-            <span className="rounded-full bg-slate-200 px-4 py-2 text-xs font-bold text-slate-700">
-              {propiedad.tipo}
-            </span>
+            <span className="badge-brand">{etiquetaOperacion(propiedad.tipo_operacion)}</span>
+            <span className="badge-ok">Disponible</span>
+            <span className="badge-neutral capitalize">{propiedad.tipo}</span>
           </div>
 
           <h1 className="mt-5 font-display text-3xl font-semibold leading-tight text-brand-950 md:text-4xl">

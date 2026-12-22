@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LuChevronRight, LuShield } from "react-icons/lu";
-import { Vacio } from "@/components/ui";
+import { Vacio, Avatar } from "@/components/ui";
 import { fecha } from "@/lib/formato";
 import { mensajeAcceso } from "@/components/admin/avisoAcceso";
 import { accionEquipo } from "./accionEquipo";
@@ -22,20 +22,13 @@ export function estadoAcceso(m) {
   };
 }
 
-const iniciales = nombre => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase();
-
 function Fila({ m, esYo, ocupado, cambiar }) {
   const estado = estadoAcceso(m);
   const admin = m.rol === "admin";
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap">
-      <span aria-hidden="true"
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-          admin ? "bg-brand-900 text-white" : "bg-brand-50 text-brand-700"
-        } ${m.activo ? "" : "opacity-50"}`}>
-        {iniciales(m.nombre)}
-      </span>
+      <Avatar nombre={m.nombre} className={m.activo ? "" : "opacity-50"} />
 
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 truncate font-semibold text-slate-900">

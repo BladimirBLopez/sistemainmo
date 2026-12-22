@@ -78,18 +78,20 @@
   }
 
   /* ── Badges ── */
+  /* Una sola forma de etiqueta de estado: pastilla con punto.
+     Pocos colores: indigo (en curso), ambar (pendiente), verde (bien),
+     rojo (problema), gris (neutro). */
   .badge {
-    @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold;
+    @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium leading-5;
+  }
+  .badge::before {
+    content: ""; width: 0.375rem; height: 0.375rem; border-radius: 9999px; background: currentColor; opacity: .85;
   }
   .badge-brand { @apply badge bg-brand-50 text-brand-700; }
-  .badge-gold { @apply badge bg-gold-50 text-gold-700; }
-  .badge-ok { @apply badge gap-1.5 bg-emerald-50 text-emerald-700; }
-  .badge-warn { @apply badge gap-1.5 bg-amber-50 text-amber-700; }
-  .badge-bad { @apply badge gap-1.5 bg-red-50 text-red-700; }
+  .badge-gold, .badge-warn { @apply badge bg-amber-50 text-amber-700; }
+  .badge-ok { @apply badge bg-emerald-50 text-emerald-700; }
+  .badge-bad { @apply badge bg-red-50 text-red-700; }
   .badge-neutral { @apply badge bg-slate-100 text-slate-600; }
-  .badge-ok::before, .badge-warn::before, .badge-bad::before {
-    content: ""; width: 0.375rem; height: 0.375rem; border-radius: 9999px; background: currentColor;
-  }
   .chip-activo { @apply chip border-brand-600 bg-brand-600 text-white hover:border-brand-700; }
 
   /* ── Tipografía ── */

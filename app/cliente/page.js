@@ -27,9 +27,16 @@ const Estado = ({ e }) => {
   return <span className={clase}>{texto}</span>;
 };
 const estadoIcon = (e) => {
-  if (e === "pagada" || e === "registrado") return <LuCheck size={14} className="text-emerald-600" />;
-  if (e === "vencida") return <LuCircleAlert size={14} className="text-red-600" />;
-  return <LuClock size={14} className="text-amber-600" />;
+  const [Icono, clase] = e === "pagada" || e === "registrado"
+    ? [LuCheck, "bg-emerald-50 text-emerald-600"]
+    : e === "vencida" ? [LuCircleAlert, "bg-red-50 text-red-600"]
+    : e === "anulado" ? [LuCircleAlert, "bg-slate-100 text-slate-400"]
+    : [LuClock, "bg-amber-50 text-amber-600"];
+  return (
+    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${clase}`}>
+      <Icono size={16} aria-hidden="true" />
+    </span>
+  );
 };
 
 // Suma por moneda: "$us 20.000 + Bs 1.500".
@@ -197,42 +204,45 @@ export default function ClientePortal() {
 
       {tab === "cuotas" && (
         cuotas.length === 0 ? <div className="vacio">Sin cuotas programadas.</div> : (
-          <div className="space-y-2">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
             {cuotas.map(c => (
-              <div key={c.id} className="card flex items-center justify-between !py-3.5">
-                <div className="flex items-center gap-3">
+              <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                <div className="flex min-w-0 items-center gap-3">
                   {estadoIcon(c.estado)}
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-800">{CONCEPTOS[c.concepto] || "Cuota"} {c.concepto === "cuota" ? c.numero : ""}</p>
                     <p className="text-xs text-slate-400">Vence {fecha(c.vence)}{Number(c.pagado) > 0 && c.estado !== "pagada" ? ` · pagado ${dinero(c.pagado, c.moneda)}` : ""}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold num text-slate-900">{dinero(c.monto, c.moneda)}</p>
+                <div className="shrink-0 text-right">
+                  <p className="num text-sm font-semibold text-slate-900">{dinero(c.monto, c.moneda)}</p>
                   <Estado e={c.estado} />
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )
       )}
 
       {tab === "pagos" && (
         pagos.length === 0 ? <div className="vacio">Sin pagos registrados.</div> : (
-          <div className="space-y-2">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
             {pagos.map(p => (
-              <div key={p.id} className="card flex items-center justify-between !py-3.5">
-                <div>
-                  <p className="text-sm font-medium text-slate-800">{METODOS[p.metodo] || "Pago"}</p>
-                  <p className="text-xs text-slate-400">{fecha(p.fecha)}</p>
+              <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  {estadoIcon(p.estado)}
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-800">{METODOS[p.metodo] || "Pago"}</p>
+                    <p className="text-xs text-slate-400">{fecha(p.fecha)}</p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold num text-emerald-700">{dinero(p.monto, p.moneda)}</p>
+                <div className="shrink-0 text-right">
+                  <p className="num text-sm font-semibold text-emerald-700">{dinero(p.monto, p.moneda)}</p>
                   <Estado e={p.estado} />
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )
       )}
       </section>

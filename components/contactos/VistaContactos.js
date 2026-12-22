@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Encabezado, Filtros, Indicadores, Vacio } from "@/components/ui";
+import { LuChevronRight } from "react-icons/lu";
+import { Encabezado, Filtros, Indicadores, Vacio, Avatar } from "@/components/ui";
 import EtiquetasContacto from "@/components/contactos/EtiquetasContacto";
 import { FILTROS_CONTACTO } from "@/lib/contactos-opciones";
 import { LuKeyRound, LuTarget, LuUserCheck, LuUsers } from "react-icons/lu";
@@ -41,11 +42,12 @@ export default function VistaContactos({ base, contactos, resumen, q, etiqueta, 
           texto="Se crean solos con cada consulta de la web, el chat o WhatsApp."
         />
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
           {contactos.map(c => (
             <li key={c.id}>
-              <Link href={`${base}/clientes/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-slate-50">
-                <div className="min-w-0">
+              <Link href={`${base}/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50">
+                <Avatar nombre={c.nombre} />
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-slate-900">
                     {c.nombre}
                     {c.estado !== "activo" && <span className="ml-2 text-xs font-normal text-slate-400">(inactivo)</span>}
@@ -54,8 +56,9 @@ export default function VistaContactos({ base, contactos, resumen, q, etiqueta, 
                     {[c.telefono, c.email, c.ciudad].filter(Boolean).join(" · ")}
                   </p>
                   {c.asesor && base === "/admin" && <p className="text-xs text-slate-400">Asesor: {c.asesor}</p>}
+                  <div className="mt-1.5"><EtiquetasContacto etiquetas={c.etiquetas} /></div>
                 </div>
-                <EtiquetasContacto etiquetas={c.etiquetas} />
+                <LuChevronRight size={16} className="shrink-0 text-slate-300" aria-hidden="true" />
               </Link>
             </li>
           ))}

@@ -174,14 +174,9 @@ export default async function DetalleVentaPage({ params }) {
                   const vencida = saldo > 0 && q.vence_en < hoy;
                   const parcial = saldo > 0 && !vencida && Number(q.pagado) > 0;
                   const dias = Math.round((new Date(hoy) - new Date(q.vence_en)) / 86400000);
-                  const borde =
-                    saldo <= 0 ? "border-l-emerald-500"
-                    : vencida ? "border-l-red-500"
-                    : parcial ? "border-l-amber-400"
-                    : "border-l-slate-200";
                   return (
                     <div key={q.id}
-                      className={`rounded-xl border border-l-4 border-slate-200/70 ${borde} p-4`}>
+                      className="rounded-xl bg-slate-50 p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p className="font-semibold text-slate-900">

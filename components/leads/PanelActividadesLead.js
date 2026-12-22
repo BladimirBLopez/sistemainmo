@@ -223,7 +223,7 @@ export default function PanelActividadesLead({
       </section>
 
       {proxima && (
-        <section className="rounded-2xl border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50 p-4 shadow-soft">
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <p className="text-xs font-semibold text-amber-800">Próxima acción</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
