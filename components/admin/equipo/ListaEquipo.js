@@ -6,12 +6,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FiChevronRight, FiShield } from "react-icons/fi";
 import { Vacio } from "@/components/ui";
+import { fecha } from "@/lib/formato";
 import { mensajeAcceso } from "@/components/admin/avisoAcceso";
 import { accionEquipo } from "./accionEquipo";
 
-const fecha = iso => new Date(iso).toLocaleDateString("es-BO", {
-  day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "America/La_Paz"
-});
 
 // Estado de acceso en palabras simples.
 export function estadoAcceso(m) {

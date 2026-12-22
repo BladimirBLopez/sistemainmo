@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import AnularContrato from "@/components/admin/AnularContrato";
+import { diaBolivia } from "@/lib/formato";
 
 export default function AccionesContrato({ id, estado }) {
   const router = useRouter();
   const [enviando, setEnviando] = useState(false);
-  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+  const hoy = diaBolivia();
 
   async function llamar(url, opciones, ok) {
     if (enviando) return;

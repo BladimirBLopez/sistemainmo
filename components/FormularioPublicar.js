@@ -6,7 +6,7 @@ import { FiCheckCircle, FiImage, FiX } from "react-icons/fi";
 import { TIPOS } from "@/lib/tipos-propiedad";
 import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 import { normalizarNumero } from "@/lib/normalizar-numero";
-import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
+import { subirFotosPropiedad } from "@/lib/fotos/subir-desde-navegador";
 
 const MAX_FOTOS = 8;
 

@@ -22,7 +22,7 @@ import { numero } from "@/lib/formato";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "BOLIVIA MARKET | Casas, departamentos y terrenos en Bolivia",
+  title: { absolute: "BOLIVIA MARKET | Casas, departamentos y terrenos en Bolivia" },
   description:
     "Proyectos de nuestra constructora e inmuebles verificados en venta, alquiler y anticrético en toda Bolivia."
 };

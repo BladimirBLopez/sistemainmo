@@ -9,7 +9,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Recuperar contraseña | BOLIVIA MARKET",
+  title: "Recuperar contraseña",
   referrer: "no-referrer",
   robots: { index: false, follow: false }
 };

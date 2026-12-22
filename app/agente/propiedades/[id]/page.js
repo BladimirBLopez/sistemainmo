@@ -1,4 +1,3 @@
-
 import { Volver } from "@/components/ui";
 import { dinero, numero } from "@/lib/formato";
 import EstadoBadge from "@/components/EstadoBadge";
@@ -8,8 +7,6 @@ import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
-import FormularioFoto from "@/components/admin/FormularioFoto";
-import BotonPortada from "@/components/admin/BotonPortada";
 
 const OPERACION = { venta: "Venta", alquiler: "Alquiler", anticretico: "Anticrético" };
 const PUBLICACION = { pendiente: "En revisión", borrador: "Borrador", oculta: "Oculta" };
@@ -102,35 +99,33 @@ export default async function FichaPropiedadAgente({ params }) {
         </section>
 
         <section className="card">
-          <h2 className="section-title">Fotos ({fotos.length})</h2>
-
-          <FormularioFoto propiedadId={String(p.id)} modo="agente" />
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {fotos.map(foto => (
-              <div key={String(foto.id)} className="relative aspect-video">
-                <Image
-                  src={foto.secure_url}
-                  alt={p.titulo}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 50vw"
-                  className="rounded-xl object-cover"
-                />
-
-                {foto.es_portada ? (
-                  <span className="absolute left-3 top-3 rounded-lg bg-brand-600 px-3 py-1 text-xs font-semibold text-white">
-                    Portada
-                  </span>
-                ) : (
-                  <BotonPortada
-                    propiedadId={String(p.id)}
-                    fotoId={String(foto.id)}
-                    modo="agente"
-                  />
-                )}
-              </div>
-            ))}
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="section-title">Fotos ({fotos.length})</h2>
+            <Link href={`/agente/propiedades/${id}/editar`} className="btn-ghost btn-sm">
+              {fotos.length ? "Ordenar o agregar fotos" : "Agregar fotos"}
+            </Link>
           </div>
+
+          {fotos.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {fotos.map(foto => (
+                <div key={String(foto.id)} className="relative aspect-video">
+                  <Image
+                    src={foto.secure_url}
+                    alt={p.titulo}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 33vw"
+                    className="rounded-xl object-cover"
+                  />
+                  {foto.es_portada && (
+                    <span className="absolute left-2 top-2 rounded-lg bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">
+                      Portada
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </main>

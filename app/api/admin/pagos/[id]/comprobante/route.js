@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { subirComprobante, borrarComprobante } from "@/lib/subir-comprobante";
+import { subirImagen, borrarImagen } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +47,7 @@ export async function POST(request, { params }) {
     if (previo) return fallo("El pago ya tiene comprobante", 409);
 
     try {
-      subida = await subirComprobante(archivo);
+      subida = await subirImagen(archivo, "comprobantes");
     } catch (e) {
       return fallo(e instanceof Error ? e.message : "Imagen inválida", e?.status || 400);
     }
@@ -60,7 +60,7 @@ export async function POST(request, { params }) {
       { ok: true, id: String(id), mensaje: "Comprobante guardado" },
       { status: 201 });
   } catch (e) {
-    if (subida) await borrarComprobante(subida.public_id);
+    if (subida) await borrarImagen(subida.public_id);
     if (e?.code === "23505") return fallo("El pago ya tiene comprobante", 409);
     return fallo("No se pudo guardar el comprobante", 503);
   }

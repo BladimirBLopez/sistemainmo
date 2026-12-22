@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { leerAdminJson } from "@/lib/api-admin";
 import { validarPago } from "@/lib/validacion-pago";
+import { diaBolivia } from "@/lib/formato";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export async function POST(request) {
     await leerAdminJson(request, validarPago, "Datos de pago inválidos");
   if (respuesta) return respuesta;
 
-  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+  const hoy = diaBolivia();
   if (p.fecha_pago && p.fecha_pago > hoy)
     return fallo("La fecha del pago no puede ser futura", 400, { campo: "fecha_pago" });
 

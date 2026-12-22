@@ -10,7 +10,7 @@ import {
 import PanelActividadesLead from "@/components/leads/PanelActividadesLead";
 import MatchingPropiedadesLead from "@/components/leads/MatchingPropiedadesLead";
 import PestanasFicha from "@/components/leads/PestanasFicha";
-import { fechaHora, hace } from "@/lib/fechas-bolivia";
+import { fechaHora, hace } from "@/lib/formato";
 
 const ETAPAS = [
   ["nuevo", "Nuevo"],
@@ -168,10 +168,10 @@ export default function FichaLead({
           Datos del sistema
         </summary>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Dato titulo="Registrado">{fechaHora(lead.creado_en)}</Dato>
-          <Dato titulo="Último contacto">{fechaHora(lead.ultimo_contacto_en)}</Dato>
-          <Dato titulo="Última actualización">{fechaHora(lead.actualizado_en)}</Dato>
-          <Dato titulo="Ganado el">{fechaHora(lead.convertido_en)}</Dato>
+          <Dato titulo="Registrado">{lead.creado_en ? fechaHora(lead.creado_en) : null}</Dato>
+          <Dato titulo="Último contacto">{lead.ultimo_contacto_en ? fechaHora(lead.ultimo_contacto_en) : null}</Dato>
+          <Dato titulo="Última actualización">{lead.actualizado_en ? fechaHora(lead.actualizado_en) : null}</Dato>
+          <Dato titulo="Ganado el">{lead.convertido_en ? fechaHora(lead.convertido_en) : null}</Dato>
           <Dato titulo="Número de consulta">#{id}</Dato>
         </dl>
       </details>

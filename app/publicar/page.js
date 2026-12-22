@@ -8,7 +8,7 @@ import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario"
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Publica tu propiedad | BOLIVIA MARKET",
+  title: "Publica tu propiedad",
   description: "Vende o alquila tu inmueble con Bolivia Market: lo revisamos, lo fotografiamos y lo publicamos por ti."
 };
 

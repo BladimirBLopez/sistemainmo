@@ -1,4 +1,4 @@
-import { dinero, fecha } from "@/lib/formato";
+import { dinero, fecha, diaBolivia } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -45,7 +45,7 @@ export default async function DetalleVentaPage({ params }) {
   const { id } = await params;
   if (!/^[1-9]\d{0,17}$/.test(String(id))) notFound();
 
-  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+  const hoy = diaBolivia();
   let venta = null;
   let cuotas = [];
   let pagos = [];

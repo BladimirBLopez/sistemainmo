@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LuX as X, LuStickyNote as StickyNote, LuPhone as Phone, LuMessageCircle as MessageCircle, LuMail as Mail, LuUsers as Users, LuMapPin as MapPin, LuClipboardCheck as ClipboardCheck, LuRefreshCw as RefreshCw, LuEllipsis as MoreHorizontal, LuCheck as Check, LuRotateCcw as RotateCcw, LuBan as Ban } from "react-icons/lu";
 import AvisoCambios from "@/components/AvisoCambios";
+import { fechaHora } from "@/lib/formato";
 import { AlertaSeguimiento } from "@/components/leads/UiLead";
 
 const tipos = {
@@ -49,20 +50,6 @@ const TITULOS = {
 };
 
 const RAPIDOS = ["nota", "llamada", "whatsapp", "visita", "tarea"];
-
-function fecha(valor) {
-  if (!valor) return "No registrada";
-
-  const d = new Date(valor);
-
-  return Number.isNaN(d.getTime())
-    ? "No registrada"
-    : d.toLocaleString("es-BO", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "America/La_Paz"
-      });
-}
 
 function Icono({ tipo, tam = 16 }) {
   const [Cmp, color] = ICONOS[tipo] || ICONOS.otro;
@@ -299,7 +286,7 @@ export default function PanelActividadesLead({
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900">{a.titulo}</p>
                         <p className="mt-0.5 text-xs text-slate-500">
-                          {tipos[a.tipo] || a.tipo} · {fecha(a.creado_en)}
+                          {tipos[a.tipo] || a.tipo} · {fechaHora(a.creado_en)}
                         </p>
                       </div>
                       <span className={`badge ${
@@ -318,8 +305,8 @@ export default function PanelActividadesLead({
 
                     {abiertaTarjeta && (
                       <div className="mt-3 space-y-1 text-xs text-slate-600">
-                        {a.programado_en && <p>Programada: {fecha(a.programado_en)}</p>}
-                        {a.completado_en && <p>Completada: {fecha(a.completado_en)}</p>}
+                        {a.programado_en && <p>Programada: {fechaHora(a.programado_en)}</p>}
+                        {a.completado_en && <p>Completada: {fechaHora(a.completado_en)}</p>}
                         <p>
                           Registrada por: {
                             a.creado_por_tipo === "admin"

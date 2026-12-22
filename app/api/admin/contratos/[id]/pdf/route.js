@@ -4,7 +4,7 @@ import { z } from "zod";
 import { sql } from "@/lib/db";
 import { leerAdminJson } from "@/lib/api-admin";
 import { generarContratoPdf } from "@/lib/generar-contrato-pdf";
-import { subirContratoPdf, borrarContratoPdf } from "@/lib/subir-contrato";
+import { subirPdfPrivado, borrarPdfPrivado } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function POST(request, { params }) {
     const buffer = await generarContratoPdf(c);
     const sha256 = createHash("sha256").update(buffer).digest("hex");
     const nombre = `${c.codigo}.pdf`;
-    const subido = await subirContratoPdf(buffer, `sistemainmo/contratos/${c.codigo}-generado-v1.pdf`);
+    const subido = await subirPdfPrivado(buffer, `sistemainmo/contratos/${c.codigo}-generado-v1.pdf`);
     publicId = subido.public_id;
     const detalle = JSON.stringify({ version: 1, sha256, bytes: buffer.length });
 
@@ -61,7 +61,7 @@ export async function POST(request, { params }) {
       { ok: true, codigo: c.codigo, sha256, mensaje: "PDF generado. Contrato pendiente de firma" },
       { status: 201 });
   } catch (e) {
-    if (publicId) await borrarContratoPdf(publicId);
+    if (publicId) await borrarPdfPrivado(publicId);
     if (e?.code === "22012") return fallo("El contrato cambió de estado, revisa y reintenta", 409);
     if (e?.code === "23505") return fallo("Este contrato ya tiene PDF generado", 409);
     if (e?.code === "P0001") return fallo(String(e.message).slice(0, 200), 409);

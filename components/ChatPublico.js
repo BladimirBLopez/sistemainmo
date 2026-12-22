@@ -4,8 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FiMessageCircle, FiX, FiSend, FiMapPin } from "react-icons/fi";
+import { dinero, precioPublico } from "@/lib/formato";
+import { enlaceWhatsappEmpresa } from "@/lib/empresa";
 
-const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "59169356292";
 const OPERACIONES = [["venta", "Comprar"], ["alquiler", "Alquilar"], ["anticretico", "Anticrético"]];
 const TIPOS = ["Casa", "Departamento", "Terreno", "Local comercial", "Oficina"];
 const PRESUPUESTOS = {
@@ -13,12 +14,10 @@ const PRESUPUESTOS = {
   alquiler: { USD: [300, 600, 1000], BOB: [2000, 4000, 7000] }
 };
 
-const num = n => Number(n).toLocaleString("es-BO");
 const utmGuardados = () => {
   try { return JSON.parse(sessionStorage.getItem("utm-inmo") || "{}"); } catch { return {}; }
 };
 const horaAhora = () => new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
-const precio = (p, m) => `${m === "BOB" ? "Bs" : "USD"} ${Number(p).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
 export default function ChatPublico({ propiedadId = null, proyectoId = null, titulo = "", ocultarLanzador = false, modoMapa = false }) {
   const [abierto, setAbierto] = useState(false);
@@ -135,7 +134,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
     const t = propiedadId
       ? `Hola, me interesa la propiedad: ${titulo}`
       : `Hola, busco ${[f.operacion, f.tipo, f.zona && `en ${f.zona}`].filter(Boolean).join(" ") || "una propiedad"}.`;
-    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+    return enlaceWhatsappEmpresa(t);
   }
 
   async function enviar(e) {
@@ -223,7 +222,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
                           <div className="space-y-1 p-3">
                             <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
                             <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
-                            <p className="text-base font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
+                            <p className="text-base font-bold text-gold-700">{precioPublico(p.precio, p.moneda)}</p>
                             <div className="mt-1 flex gap-2">
                               <button type="button" disabled={pensando} onClick={() => enviarLibre(null, { texto: `Me interesa: ${p.titulo}`.slice(0, 400), id: p.id })} className="flex-1 rounded-full bg-[#00a884] px-3 py-2 text-center text-xs font-semibold text-white disabled:opacity-50">{String(elegida) === String(p.id) ? "Elegida ✓" : "Me interesa"}</button>
                               <Link href={`/propiedad/${p.id}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-full border border-brand-700 px-3 py-2 text-center text-xs font-semibold text-brand-700">Ver detalles</Link>
@@ -281,7 +280,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
               <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">¿Cuál es tu presupuesto máximo?</p>
               {PRESUPUESTOS[op][f.moneda].map(m => (
                 <button key={m} className={boton} onClick={() => { const nf = { ...f, max: String(m) }; setF(nf); buscar(nf); }}>
-                  Hasta {f.moneda === "BOB" ? "Bs" : "USD"} {num(m)}
+                  Hasta {dinero(m, f.moneda)}
                 </button>
               ))}
               <button className={boton} onClick={() => buscar({ ...f, max: "" })}>Sin límite</button>
@@ -304,7 +303,7 @@ export default function ChatPublico({ propiedadId = null, proyectoId = null, tit
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{p.titulo}</p>
                       <p className="flex items-center gap-1 truncate text-xs text-slate-500"><FiMapPin />{[p.zona, p.ciudad].filter(Boolean).join(", ") || p.tipo}</p>
-                      <p className="text-sm font-bold text-gold-700">{precio(p.precio, p.moneda)}</p>
+                      <p className="text-sm font-bold text-gold-700">{precioPublico(p.precio, p.moneda)}</p>
                     </div>
                   </Link>
                 ))}

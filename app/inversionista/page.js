@@ -6,13 +6,14 @@ import { Encabezado, Indicadores, Seccion, Vacio } from "@/components/ui";
 import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
 import { resolverPerfilComercial } from "@/lib/autorizacion-usuario";
 import { datosPortalInversionista } from "@/lib/portal-inversionista";
-import { dinero, enlaceWhatsapp, fecha } from "@/lib/formato";
+import { dinero, fecha } from "@/lib/formato";
+import { enlaceWhatsappEmpresa } from "@/lib/empresa";
 import { ESTADOS_OBRA } from "@/lib/proyectos-opciones";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Mis inversiones | BOLIVIA MARKET",
+  title: "Mis inversiones",
   robots: { index: false, follow: false }
 };
 
@@ -24,7 +25,6 @@ const MOVIMIENTO = {
   devolucion: { texto: "Devolución", Icono: FiArrowDownLeft, clase: "text-amber-700" }
 };
 
-const WHATSAPP = "59169356292";
 
 // Totales por moneda: no se mezclan bolivianos con dolares.
 function sumar(filas, campo) {
@@ -141,7 +141,7 @@ export default async function PortalInversionista() {
 
         <p className="text-center text-sm text-slate-500">
           ¿Tienes una duda sobre tu inversión?{" "}
-          <a href={enlaceWhatsapp(WHATSAPP, `Hola, soy ${nombre}. Tengo una consulta sobre mi inversión.`)}
+          <a href={enlaceWhatsappEmpresa(`Hola, soy ${nombre}. Tengo una consulta sobre mi inversión.`)}
             target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 hover:underline">
             Escríbenos por WhatsApp
           </a>

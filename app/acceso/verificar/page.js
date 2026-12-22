@@ -11,7 +11,7 @@ import VerificarIdentidad from "@/components/VerificarIdentidad";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Confirma que eres tú | BOLIVIA MARKET",
+  title: "Confirma que eres tú",
   referrer: "no-referrer",
   robots: { index: false, follow: false }
 };

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -7,18 +6,9 @@ import { verificarSesion } from "@/lib/auth-admin";
 import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
 import AgendaVisitas from "@/components/leads/AgendaVisitas";
+import { mesBolivia } from "@/lib/formato";
 
 export const dynamic = "force-dynamic";
-
-function mesBolivia() {
-  const p = new Intl.DateTimeFormat("en", {
-    timeZone: "America/La_Paz",
-    year: "numeric",
-    month: "2-digit"
-  }).formatToParts(new Date());
-
-  return `${p.find(x => x.type === "year").value}-${p.find(x => x.type === "month").value}`;
-}
 
 export default async function AgendaAdmin({ searchParams }) {
   const store = await cookies();

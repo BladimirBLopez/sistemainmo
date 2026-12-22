@@ -6,7 +6,7 @@ import { listarContactos, resumenContactos } from "@/lib/contactos";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Mis contactos | BOLIVIA MARKET" };
+export const metadata = { title: "Mis contactos" };
 
 // El asesor ve los contactos asignados y los de sus consultas.
 export default async function MisContactosPage({ searchParams }) {

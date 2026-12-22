@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Indicadores } from "@/components/ui";
+import { diaBolivia, fechaHora } from "@/lib/formato";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -18,26 +19,6 @@ const colores = {
 };
 
 const diasSemana = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-
-function claveFecha(valor) {
-  const partes = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/La_Paz",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date(valor));
-
-  const obtener = tipo => partes.find(p => p.type === tipo)?.value;
-  return `${obtener("year")}-${obtener("month")}-${obtener("day")}`;
-}
-
-function fechaHora(valor) {
-  return new Intl.DateTimeFormat("es-BO", {
-    timeZone: "America/La_Paz",
-    dateStyle: "medium",
-    timeStyle: "short"
-  }).format(new Date(valor));
-}
 
 function hora(valor) {
   return new Intl.DateTimeFormat("es-BO", {
@@ -83,7 +64,7 @@ export default function AgendaVisitas({
   const visitasPorDia = {};
 
   visitas.forEach(v => {
-    const clave = claveFecha(v.programado_en);
+    const clave = diaBolivia(v.programado_en);
     if (!visitasPorDia[clave]) visitasPorDia[clave] = [];
     visitasPorDia[clave].push(v);
   });

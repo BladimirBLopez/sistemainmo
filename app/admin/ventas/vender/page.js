@@ -6,6 +6,7 @@ import { sql } from "@/lib/db";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import PanelShell from "@/components/admin/PanelShell";
 import FormularioVenta from "@/components/admin/FormularioVenta";
+import { diaBolivia } from "@/lib/formato";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function VenderPage() {
   if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value)))
     redirect("/acceso");
 
-  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+  const hoy = diaBolivia();
   let reservas = [];
   let propiedades = [];
   let clientes = [];

@@ -1,4 +1,3 @@
-
 import FilaLead from "@/components/leads/FilaLead";
 import { Encabezado, Filtros, Indicadores } from "@/components/ui";
 import { cookies } from "next/headers";

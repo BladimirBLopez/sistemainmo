@@ -13,7 +13,7 @@ import {
 } from "react-icons/fi";
 import { AMBIENTES, CLAVES_AMBIENTE, recomendados } from "@/lib/ambientes-fotos";
 import { IconoAmbiente } from "@/lib/ambientes-iconos";
-import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
+import { subirFotosPropiedad } from "@/lib/fotos/subir-desde-navegador";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
 const MAXIMO = 20;
@@ -69,8 +69,7 @@ export default function FotosPorAmbiente({
     }, exito);
 
   const portada = fotoId =>
-    pedir(fotoId, api + "/" + propiedadId + "/portada/" + fotoId,
-      { method: "POST" }, "Portada actualizada");
+    cambiar(fotoId, { portada: true }, "Portada actualizada");
 
   const eliminar = fotoId => {
     setAbierta("");

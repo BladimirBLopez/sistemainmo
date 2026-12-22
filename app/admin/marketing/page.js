@@ -5,16 +5,13 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import { dinero } from "@/lib/formato";
+import { dinero, numero } from "@/lib/formato";
 import { Encabezado, Indicadores } from "@/components/ui";
 import PestanasMarketing from "@/components/admin/PestanasMarketing";
 
 export const dynamic = "force-dynamic";
 
 const monedas = ["BOB", "USD"];
-
-const formatoNumero = valor =>
-  Number(valor || 0).toLocaleString("es-BO");
 
 
 function montoMoneda(filas, moneda) {
@@ -210,7 +207,7 @@ export default async function MarketingPage() {
               <div key={nombre} className="rounded-xl bg-slate-50 p-4">
                 <p className="text-xs text-slate-500">{nombre}</p>
                 <p className="mt-2 text-xl font-black text-slate-900">
-                  {formatoNumero(valor)}
+                  {numero(valor, 0)}
                 </p>
               </div>
             ))}

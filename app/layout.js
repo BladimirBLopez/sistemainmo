@@ -13,7 +13,10 @@ const archivo = Archivo({
 });
 
 export const metadata = {
-  title: "BOLIVIA MARKET | Constructora y Bienes Raíces",
+  title: {
+    default: "BOLIVIA MARKET | Constructora y Bienes Raíces",
+    template: "%s | BOLIVIA MARKET"
+  },
   description: "Bolivia Market, constructora y bienes raíces. Venta, alquiler y anticrético de propiedades en Bolivia."
 };
 

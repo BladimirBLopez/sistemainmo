@@ -1,4 +1,3 @@
-
 import { Encabezado, Filtros } from "@/components/ui";
 import TarjetaInteractiva from "@/components/admin/TarjetaInteractiva";
 import TarjetaPropiedad from "@/components/TarjetaPropiedad";

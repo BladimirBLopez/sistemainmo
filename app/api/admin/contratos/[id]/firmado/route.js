@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { subirContratoPdf, borrarContratoPdf } from "@/lib/subir-contrato";
+import { subirPdfPrivado, borrarPdfPrivado } from "@/lib/cloudinary";
+import { diaBolivia } from "@/lib/formato";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function POST(request, { params }) {
   if (!file || typeof file.arrayBuffer !== "function" || file.size < 1 || file.size > MAX)
     return fallo("Archivo inválido o mayor a 4 MB", 400);
 
-  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+  const hoy = diaBolivia();
   const fecha = String(form.get("fecha_firma") || hoy).trim();
   const f = new Date(fecha + "T00:00:00Z");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(f.getTime())
@@ -53,7 +54,7 @@ export async function POST(request, { params }) {
       return fallo("La fecha de firma es anterior a la emisión", 400);
 
     const sha256 = createHash("sha256").update(buffer).digest("hex");
-    const subido = await subirContratoPdf(
+    const subido = await subirPdfPrivado(
       buffer, `sistemainmo/contratos/${c.codigo}-firmado-v1.pdf`);
     publicId = subido.public_id;
     const nombre = `${c.codigo}-firmado.pdf`;
@@ -88,7 +89,7 @@ export async function POST(request, { params }) {
       { ok: true, codigo: c.codigo, sha256, fecha_firma: fecha, mensaje: "Contrato firmado y archivado" },
       { status: 201 });
   } catch (e) {
-    if (publicId) await borrarContratoPdf(publicId);
+    if (publicId) await borrarPdfPrivado(publicId);
     if (e?.code === "22012") return fallo("El contrato cambió de estado, revisa y reintenta", 409);
     if (e?.code === "23505") return fallo("Este contrato ya tiene PDF firmado", 409);
     if (e?.code === "P0001") return fallo(String(e.message).slice(0, 200), 409);

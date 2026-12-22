@@ -3,15 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FiBell } from "react-icons/fi";
+import { hace } from "@/lib/formato";
 
-function hace(f) {
-  const m = Math.max(0, Math.round((Date.now() - new Date(f).getTime()) / 60000));
-  if (m < 1) return "ahora";
-  if (m < 60) return `hace ${m} min`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `hace ${h} h`;
-  return `hace ${Math.round(h / 24)} d`;
-}
 
 export default function Campanita({ tipo = "agente", className = "" }) {
   const [abierto, setAbierto] = useState(false);

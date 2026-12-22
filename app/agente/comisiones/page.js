@@ -8,7 +8,7 @@ import { dinero } from "@/lib/formato";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Mis comisiones | BOLIVIA MARKET" };
+export const metadata = { title: "Mis comisiones" };
 
 const montos = t => ["USD", "BOB"].filter(m => t[m] > 0).map(m => dinero(t[m], m)).join(" + ") || dinero(0, "USD");
 

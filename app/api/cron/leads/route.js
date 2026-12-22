@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { avisar } from "@/lib/notificaciones";
 import { limpiarLimitesVencidos } from "@/lib/limites";
+import { limpiarSesionesUsuario } from "@/lib/auth-usuario";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,9 +23,12 @@ export async function GET(request) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   try {
-    // Limpieza diaria de contadores de uso viejos.
+    // Limpieza diaria: contadores de uso y sesiones vencidas.
     await limpiarLimitesVencidos().catch(e =>
       console.error("cron leads: limpieza de limites", e?.code)
+    );
+    await limpiarSesionesUsuario().catch(e =>
+      console.error("cron leads: limpieza de sesiones", e?.code)
     );
 
     let visitasAvisadas = 0;

@@ -2,7 +2,7 @@ import PaginaLegal from "@/components/legal/PaginaLegal";
 import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = {
-  title: "Términos de uso | BOLIVIA MARKET",
+  title: "Términos de uso",
   description: "Reglas para usar la web de Bolivia Market."
 };
 

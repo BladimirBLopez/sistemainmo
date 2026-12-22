@@ -1,5 +1,5 @@
 "use client";
-import { dinero, fecha } from "@/lib/formato";
+import { dinero, fecha, diaBolivia } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
 import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
@@ -11,7 +11,7 @@ const catLabel = c => ({ materiales:"Materiales", mano_de_obra:"Mano de obra", s
 const catBadge = c => ({ materiales:"badge-brand", mano_de_obra:"badge-gold", subcontrato:"badge-warn", equipo:"badge-neutral", permisos:"badge-ok", otros:"badge-neutral" }[c] || "badge-neutral");
 
 function Modal({ proyectos, proveedores, etapas, onClose, onSaved }) {
-  const [f, setF] = useState({ proyecto_id:"", etapa_id:"", proveedor_id:"", fecha: new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" }), categoria:"materiales", concepto:"", monto:"", moneda:"BOB" });
+  const [f, setF] = useState({ proyecto_id:"", etapa_id:"", proveedor_id:"", fecha: diaBolivia(), categoria:"materiales", concepto:"", monto:"", moneda:"BOB" });
   const [busy, setBusy] = useState(false);
   const [etapasFilt, setEtapasFilt] = useState([]);
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }));

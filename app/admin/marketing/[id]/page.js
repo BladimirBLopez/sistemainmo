@@ -6,6 +6,7 @@ import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import { Volver } from "@/components/ui";
+import { dinero, numero, diaBolivia } from "@/lib/formato";
 import FormularioCanal from "@/components/admin/FormularioCanal";
 import FormularioMetricas from "@/components/admin/FormularioMetricas";
 
@@ -129,23 +130,7 @@ export default async function CampanaPage({ params }) {
     conversiones_reportadas: Number(resumenMetricas[0]?.conversiones_reportadas || 0),
     reportes: Number(resumenMetricas[0]?.reportes || 0)
   };
-  const fechaPartes = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/La_Paz",
-    year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(new Date());
-  const fechaValores = Object.fromEntries(
-    fechaPartes.map(parte => [parte.type, parte.value])
-  );
-  const fechaActual = `${fechaValores.year}-${fechaValores.month}-${fechaValores.day}`;
-
-  const formatoDinero = valor =>
-    Number(valor || 0).toLocaleString("es-BO", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-
-  const simboloMoneda = moneda =>
-    moneda === "BOB" ? "Bs " : "USD ";
+  const fechaActual = diaBolivia();
 
   const categoriasGasto = {
     publicidad: "Publicidad",
@@ -204,11 +189,7 @@ export default async function CampanaPage({ params }) {
             <div>
               <p className="text-xs text-slate-500">Presupuesto</p>
               <p className="mt-1 font-bold">
-                {campana.moneda === "BOB" ? "Bs " : "USD "}
-                {Number(campana.presupuesto).toLocaleString("es-BO", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {dinero(campana.presupuesto, campana.moneda)}
               </p>
             </div>
 
@@ -241,16 +222,14 @@ export default async function CampanaPage({ params }) {
             <article className="card">
               <p className="text-sm text-slate-500">Presupuesto planificado</p>
               <p className="mt-3 text-2xl font-black text-slate-900">
-                {simboloMoneda(campana.moneda)}
-                {formatoDinero(presupuesto)}
+                {dinero(presupuesto, campana.moneda)}
               </p>
             </article>
 
             <article className="card">
               <p className="text-sm text-slate-500">Gastos ejecutados</p>
               <p className="mt-3 text-2xl font-black text-brand-700">
-                {simboloMoneda(campana.moneda)}
-                {formatoDinero(gastoCampana)}
+                {dinero(gastoCampana, campana.moneda)}
               </p>
             </article>
 
@@ -259,8 +238,7 @@ export default async function CampanaPage({ params }) {
               <p className={`mt-3 text-2xl font-black ${
                 saldo < 0 ? "text-red-600" : "text-emerald-700"
               }`}>
-                {simboloMoneda(campana.moneda)}
-                {formatoDinero(saldo)}
+                {dinero(saldo, campana.moneda)}
               </p>
             </article>
 
@@ -269,9 +247,7 @@ export default async function CampanaPage({ params }) {
               <p className="mt-3 text-2xl font-black text-slate-900">
                 {porcentaje === null
                   ? "Sin presupuesto"
-                  : porcentaje.toLocaleString("es-BO", {
-                      maximumFractionDigits: 1
-                    }) + "%"}
+                  : numero(porcentaje, 1) + "%"}
               </p>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
                 <div
@@ -301,8 +277,7 @@ export default async function CampanaPage({ params }) {
                   <div key={fila.moneda}>
                     <p className="text-xs text-slate-500">{fila.moneda}</p>
                     <p className="mt-1 text-xl font-bold text-slate-900">
-                      {simboloMoneda(fila.moneda)}
-                      {formatoDinero(fila.total)}
+                      {dinero(fila.total, fila.moneda)}
                     </p>
                   </div>
                 ))}
@@ -336,8 +311,7 @@ export default async function CampanaPage({ params }) {
                   Total {fila.moneda}
                 </p>
                 <p className="mt-1 text-xl font-black text-slate-900">
-                  {simboloMoneda(fila.moneda)}
-                  {formatoDinero(fila.total)}
+                  {dinero(fila.total, fila.moneda)}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {fila.cantidad} movimientos
@@ -385,8 +359,7 @@ export default async function CampanaPage({ params }) {
                     )}
                   </div>
                   <strong className="text-base text-slate-900">
-                    {simboloMoneda(gasto.moneda)}
-                    {formatoDinero(gasto.monto)}
+                    {dinero(gasto.monto, gasto.moneda)}
                   </strong>
                 </article>
               ))}
@@ -437,7 +410,7 @@ export default async function CampanaPage({ params }) {
                 <div key={nombre} className="rounded-xl bg-slate-50 p-3">
                   <p className="text-xs text-slate-500">{nombre}</p>
                   <p className="mt-2 text-xl font-black text-slate-900">
-                    {Number(valor).toLocaleString("es-BO")}
+                    {numero(valor, 0)}
                   </p>
                 </div>
               ))}
@@ -471,19 +444,18 @@ export default async function CampanaPage({ params }) {
                         </p>
                       </div>
                       <strong className="text-sm text-brand-700">
-                        {simboloMoneda(metrica.moneda)}
-                        {formatoDinero(metrica.gasto_reportado)}
+                        {dinero(metrica.gasto_reportado, metrica.moneda)}
                       </strong>
                     </div>
 
                     <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4">
-                      <p>Alcance: <strong>{Number(metrica.alcance).toLocaleString("es-BO")}</strong></p>
-                      <p>Impresiones: <strong>{Number(metrica.impresiones).toLocaleString("es-BO")}</strong></p>
-                      <p>Clics: <strong>{Number(metrica.clics).toLocaleString("es-BO")}</strong></p>
-                      <p>Interacciones: <strong>{Number(metrica.interacciones).toLocaleString("es-BO")}</strong></p>
-                      <p>Mensajes: <strong>{Number(metrica.mensajes).toLocaleString("es-BO")}</strong></p>
-                      <p>Leads: <strong>{Number(metrica.leads_reportados).toLocaleString("es-BO")}</strong></p>
-                      <p>Conversiones: <strong>{Number(metrica.conversiones_reportadas).toLocaleString("es-BO")}</strong></p>
+                      <p>Alcance: <strong>{numero(metrica.alcance, 0)}</strong></p>
+                      <p>Impresiones: <strong>{numero(metrica.impresiones, 0)}</strong></p>
+                      <p>Clics: <strong>{numero(metrica.clics, 0)}</strong></p>
+                      <p>Interacciones: <strong>{numero(metrica.interacciones, 0)}</strong></p>
+                      <p>Mensajes: <strong>{numero(metrica.mensajes, 0)}</strong></p>
+                      <p>Leads: <strong>{numero(metrica.leads_reportados, 0)}</strong></p>
+                      <p>Conversiones: <strong>{numero(metrica.conversiones_reportadas, 0)}</strong></p>
                     </div>
                   </article>
                 ))}

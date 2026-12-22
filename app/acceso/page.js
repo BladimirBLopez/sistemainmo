@@ -30,7 +30,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Acceso | BOLIVIA MARKET",
+  title: "Acceso",
   referrer: "no-referrer",
   robots: { index: false, follow: false }
 };

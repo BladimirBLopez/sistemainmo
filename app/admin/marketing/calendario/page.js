@@ -6,6 +6,7 @@ import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
+import { diaBolivia } from "@/lib/formato";
 import PestanasMarketing from "@/components/admin/PestanasMarketing";
 
 export const dynamic = "force-dynamic";
@@ -57,18 +58,7 @@ export default async function CalendarioPage({ searchParams }) {
     redirect("/acceso");
   }
 
-  const partesHoy = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/La_Paz",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
-
-  const parte = tipo =>
-    partesHoy.find(p => p.type === tipo)?.value;
-
-  const hoyISO =
-    `${parte("year")}-${parte("month")}-${parte("day")}`;
+  const hoyISO = diaBolivia();
 
   const mesActual = hoyISO.slice(0, 7);
 

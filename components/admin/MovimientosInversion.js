@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { dinero, fecha } from "@/lib/formato";
+import { dinero, fecha, diaBolivia } from "@/lib/formato";
 import { normalizarNumero } from "@/lib/normalizar-numero";
 
 const TIPOS = [["aporte", "Aporte"], ["devolucion", "Devolución"], ["ganancia", "Ganancia pagada"]];
@@ -12,7 +12,6 @@ const METODOS = [["transferencia", "Transferencia"], ["qr", "QR"], ["deposito", 
 
 const NOMBRE_METODO = Object.fromEntries(METODOS);
 
-const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
 
 async function enviar(inversionId, cuerpo) {
   const r = await fetch(`/api/admin/inversiones/${inversionId}/movimientos`, {
@@ -106,7 +105,7 @@ export default function MovimientosInversion({ inversionId, moneda, movimientos,
             </label>
             <label className="block text-xs font-medium text-slate-600">
               Fecha
-              <input name="fecha" type="date" required defaultValue={hoy()} className="input mt-1" />
+              <input name="fecha" type="date" required defaultValue={diaBolivia()} className="input mt-1" />
             </label>
             <label className="block text-xs font-medium text-slate-600">
               Método

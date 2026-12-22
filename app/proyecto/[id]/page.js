@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
   const descripcion = `${ESTADOS_OBRA[p.estado] || "Proyecto"} en ${lugar}. ${p.unidades.filter(u => u.estado === "disponible").length} unidades disponibles.`;
 
   return {
-    title: `${p.nombre} | BOLIVIA MARKET`,
+    title: p.nombre,
     description: p.descripcion?.slice(0, 160) || descripcion,
     openGraph: {
       title: p.nombre,

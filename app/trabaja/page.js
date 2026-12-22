@@ -8,7 +8,7 @@ import { mensajeErrorAcceso } from "@/lib/errores-acceso";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Trabaja con nosotros | BOLIVIA MARKET",
+  title: "Trabaja con nosotros",
   description: "Únete como asesor inmobiliario: recibe clientes y gestiona tus ventas desde tu espacio."
 };
 

@@ -1,4 +1,4 @@
-import { dinero } from "@/lib/formato";
+import { dinero, diaBolivia } from "@/lib/formato";
 const ESTADOS = {
   nuevo: ["Nuevo", "bg-blue-50 text-blue-700 ring-blue-200"],
   contactado: ["Contactado", "bg-sky-50 text-sky-700 ring-sky-200"],
@@ -57,7 +57,6 @@ export function AvatarAgente({ nombre }) {
 }
 
 const ZONA = "America/La_Paz";
-const dia = d => new Date(d).toLocaleDateString("en-CA", { timeZone: ZONA });
 const hora = d => new Date(d).toLocaleTimeString("es-BO", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hour12: false });
 
 export function AlertaSeguimiento({ fecha }) {
@@ -66,8 +65,8 @@ export function AlertaSeguimiento({ fecha }) {
   }
   const ahora = new Date();
   const f = new Date(fecha);
-  const hoy = dia(ahora);
-  const dias = Math.round((new Date(dia(f)) - new Date(hoy)) / 86400000);
+  const hoy = diaBolivia(ahora);
+  const dias = Math.round((new Date(diaBolivia(f)) - new Date(hoy)) / 86400000);
 
   let texto, color;
   if (f < ahora) {
@@ -81,7 +80,7 @@ export function AlertaSeguimiento({ fecha }) {
     texto = `Mañana ${hora(f)}`;
     color = "bg-emerald-50 text-emerald-700 ring-emerald-200";
   } else {
-    texto = `${dia(f).slice(8, 10)}/${dia(f).slice(5, 7)} ${hora(f)}`;
+    texto = `${diaBolivia(f).slice(8, 10)}/${diaBolivia(f).slice(5, 7)} ${hora(f)}`;
     color = "bg-emerald-50 text-emerald-700 ring-emerald-200";
   }
   return (

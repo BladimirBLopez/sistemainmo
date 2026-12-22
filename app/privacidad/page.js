@@ -2,7 +2,7 @@ import PaginaLegal from "@/components/legal/PaginaLegal";
 import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = {
-  title: "Privacidad | BOLIVIA MARKET",
+  title: "Privacidad",
   description: "Qué datos guardamos, para qué los usamos y cómo pedir que los corrijamos o borremos."
 };
 

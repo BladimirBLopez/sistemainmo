@@ -12,7 +12,7 @@ import { listarSolicitudes } from "@/lib/solicitudes";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Equipo | BOLIVIA MARKET" };
+export const metadata = { title: "Equipo" };
 
 const VISTAS = new Set(["equipo", "solicitudes", "clientes"]);
 

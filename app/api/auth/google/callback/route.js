@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { sqlAuth as sql } from "@/lib/db";
 import {
   identificarUsuarioGoogle,
   registrarUsuarioGoogle,

@@ -5,6 +5,7 @@ import { validarVenta } from "@/lib/validacion-venta";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
 import { planCuotas } from "@/lib/plan-cuotas";
 import { perfilPorActivar } from "@/lib/acceso-perfiles";
+import { diaBolivia } from "@/lib/formato";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export async function POST(request) {
 
   try {
     await liberarReservasVencidas();
-    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+    const hoy = diaBolivia();
     const [prop] = await sql`
       SELECT precio::text AS precio, moneda, tipo_operacion, estado_comercial
       FROM public.propiedades WHERE id = ${p.propiedad_id}::bigint`;

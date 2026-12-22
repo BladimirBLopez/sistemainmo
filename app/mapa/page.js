@@ -7,7 +7,7 @@ import { buscarPropiedadesPublicas, normalizarFiltros } from "@/lib/propiedades-
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Buscar en el mapa | BOLIVIA MARKET",
+  title: "Buscar en el mapa",
   description: "Explora en el mapa casas, departamentos y terrenos en venta, alquiler y anticrético en Bolivia."
 };
 

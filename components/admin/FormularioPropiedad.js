@@ -9,7 +9,7 @@ import CargaAsistidaIA from "@/components/admin/CargaAsistidaIA";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SelectorUbicacion from "@/components/admin/SelectorUbicacion";
-import { subirFotosPropiedad } from "@/lib/subir-fotos-cliente";
+import { subirFotosPropiedad } from "@/lib/fotos/subir-desde-navegador";
 import FotosNuevas from "@/components/admin/FotosNuevas";
 import {
   OPERACIONES, CAMPOS_POR_TIPO, TIPOS, RANGOS_COLUMNAS

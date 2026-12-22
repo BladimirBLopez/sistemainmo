@@ -4,7 +4,7 @@ import { listarContactos, resumenContactos } from "@/lib/contactos";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Contactos | BOLIVIA MARKET" };
+export const metadata = { title: "Contactos" };
 
 // El middleware ya exige un administrador en /admin.
 export default async function ContactosPage({ searchParams }) {
