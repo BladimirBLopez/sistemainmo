@@ -27,11 +27,11 @@ export default async function EditarClienteAgente({ params }) {
   if (!cliente) notFound();
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-4xl space-y-4">
         <Volver href={`/agente/clientes/${id}`} texto="Volver a la ficha" />
         <FormularioCliente cliente={cliente} modo="agente" />
       </div>
-    </main>
+    </>
   );
 }

@@ -60,7 +60,7 @@ export default async function PanelAgentePage() {
   const nombre = agente.nombre_completo.split(" ")[0];
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-5xl space-y-5">
         <Encabezado
           titulo={`Hola, ${nombre}`}
@@ -107,6 +107,6 @@ export default async function PanelAgentePage() {
           )}
         </Seccion>
       </div>
-    </main>
+    </>
   );
 }

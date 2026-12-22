@@ -24,10 +24,10 @@ export default async function MisContactosPage({ searchParams }) {
   ]);
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-5xl">
         <VistaContactos base="/agente" contactos={contactos} resumen={resumen} q={q} etiqueta={etiqueta} />
       </div>
-    </main>
+    </>
   );
 }

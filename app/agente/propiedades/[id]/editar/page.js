@@ -19,7 +19,7 @@ export default async function EditarPropiedadAgente({ params }) {
   if (!datos) notFound();
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-5xl space-y-4">
         <Volver href={`/agente/propiedades/${id}`} texto="Volver a la ficha" />
 
@@ -29,6 +29,6 @@ export default async function EditarPropiedadAgente({ params }) {
           <FotosPorAmbiente propiedadId={id} fotos={datos.fotos} tipo={datos.propiedad.tipo} modo="agente" />
         </section>
       </div>
-    </main>
+    </>
   );
 }

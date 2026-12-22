@@ -63,7 +63,7 @@ export default function Campanita({ tipo = "agente", className = "" }) {
         onClick={() => { setAbierto(v => !v); cargar(); }}
         aria-label="Notificaciones"
         aria-expanded={abierto}
-        className={`relative rounded-lg p-2 hover:bg-white/10 lg:hover:bg-slate-100 ${className}`}
+        className={`relative rounded-full p-2 transition hover:bg-slate-100 ${className}`}
       >
         <FiBell size={20} />
         {noLeidas > 0 && (
@@ -74,7 +74,7 @@ export default function Campanita({ tipo = "agente", className = "" }) {
       </button>
 
       {abierto && (
-        <div className="fixed right-2 top-16 z-50 w-[92vw] max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 shadow-lift">
+        <div className="fixed right-2 top-[calc(4rem+env(safe-area-inset-top))] z-50 w-[92vw] max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 shadow-lift">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="text-sm font-semibold">Avisos</p>
             {noLeidas > 0 && (

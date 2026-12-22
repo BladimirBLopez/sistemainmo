@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { FiArrowLeft, FiFilter, FiPlus, FiSearch } from "react-icons/fi";
+import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
+import Volver from "@/components/panel/Volver";
+import AccionPrincipal from "@/components/panel/AccionPrincipal";
 
 // Piezas comunes del panel: todas las pantallas usan las mismas
 // para verse iguales (titulo, indicadores, filtros, vacio).
@@ -8,12 +10,7 @@ import { FiArrowLeft, FiFilter, FiPlus, FiSearch } from "react-icons/fi";
 export function Encabezado({ titulo, descripcion, accion, volver, children }) {
   return (
     <header>
-      {volver && (
-        <Link href={volver.href}
-          className="mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-700">
-          <FiArrowLeft size={15} aria-hidden="true" /> {volver.texto}
-        </Link>
-      )}
+      {volver && <Volver href={volver.href} texto={volver.texto} className="mb-2" />}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="page-title">{titulo}</h1>
@@ -22,11 +19,7 @@ export function Encabezado({ titulo, descripcion, accion, volver, children }) {
         {(accion || children) && (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
             {children}
-            {accion && (
-              <Link href={accion.href} className="btn-primary">
-                <FiPlus size={16} aria-hidden="true" /> {accion.texto}
-              </Link>
-            )}
+            {accion && <AccionPrincipal href={accion.href} texto={accion.texto} />}
           </div>
         )}
       </div>
@@ -166,11 +159,4 @@ export function Pestanas({ items, activa }) {
 }
 
 // Enlace para volver a la pantalla anterior.
-export function Volver({ href, texto }) {
-  return (
-    <Link href={href}
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-700">
-      <FiArrowLeft size={15} aria-hidden="true" /> {texto}
-    </Link>
-  );
-}
+export { Volver };

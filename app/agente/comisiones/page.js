@@ -22,7 +22,7 @@ export default async function MisComisionesPage() {
   const totales = totalesComision(ventas);
 
   return (
-    <main className="p-4 md:p-8">
+    <>
     <div className="mx-auto max-w-4xl space-y-6">
       <Encabezado
         titulo="Mis comisiones"
@@ -45,6 +45,6 @@ export default async function MisComisionesPage() {
         )}
       </Seccion>
     </div>
-    </main>
+    </>
   );
 }

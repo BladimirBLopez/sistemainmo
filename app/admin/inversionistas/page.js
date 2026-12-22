@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +22,7 @@ export default async function InversionistasPage() {
   `;
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-7xl space-y-6">
         <Encabezado
           titulo="Inversionistas"
@@ -62,6 +61,6 @@ export default async function InversionistasPage() {
           )}
         </section>
       </div>
-    </PanelShell>
+    </>
   );
 }

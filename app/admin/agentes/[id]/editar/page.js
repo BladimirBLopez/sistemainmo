@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Volver } from "@/components/ui";
 import FormularioAgente from "@/components/admin/FormularioAgente";
 
@@ -30,7 +29,7 @@ export default async function EditarAgentePage({ params }) {
   if (!agente) notFound();
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-5">
         <Volver href={`/admin/agentes/${id}`} texto="Volver al asesor" />
 
@@ -50,6 +49,6 @@ export default async function EditarAgentePage({ params }) {
           }}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import PanelShell from "@/components/admin/PanelShell";
 import FichaContacto from "@/components/contactos/FichaContacto";
 import EstadoCuentaCliente from "@/components/admin/EstadoCuentaCliente";
 import { obtenerContacto } from "@/lib/contactos";
@@ -15,11 +14,11 @@ export default async function ContactoPage({ params }) {
   if (!contacto) notFound();
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl">
         <FichaContacto c={contacto} base="/admin"
           extra={contacto.etiquetas.includes("cliente") ? <EstadoCuentaCliente clienteId={id} /> : null} />
       </div>
-    </PanelShell>
+    </>
   );
 }

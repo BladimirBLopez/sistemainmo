@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
 import { diaBolivia } from "@/lib/formato";
 import PestanasMarketing from "@/components/admin/PestanasMarketing";
@@ -158,7 +157,7 @@ export default async function CalendarioPage({ searchParams }) {
   ).length;
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-7xl space-y-6">
 
         <section className="space-y-4">
@@ -375,6 +374,6 @@ export default async function CalendarioPage({ searchParams }) {
         </section>
 
       </div>
-    </PanelShell>
+    </>
   );
 }

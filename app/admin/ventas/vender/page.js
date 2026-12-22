@@ -4,7 +4,6 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import { liberarReservasVencidas } from "@/lib/liberar-reservas";
-import PanelShell from "@/components/admin/PanelShell";
 import FormularioVenta from "@/components/admin/FormularioVenta";
 import { diaBolivia } from "@/lib/formato";
 
@@ -60,7 +59,7 @@ export default async function VenderPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-5">
         <div>
           <h1 className="page-title">Registrar venta</h1>
@@ -83,6 +82,6 @@ export default async function VenderPage() {
           />
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

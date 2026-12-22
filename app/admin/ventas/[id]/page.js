@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Indicadores, Volver } from "@/components/ui";
 import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
 import CrearContrato from "@/components/admin/CrearContrato";
@@ -106,7 +105,7 @@ export default async function DetalleVentaPage({ params }) {
   );
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-4xl space-y-5">
         <Volver href="/admin/ventas" texto="Ventas" />
 
@@ -274,6 +273,6 @@ export default async function DetalleVentaPage({ params }) {
           </>
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

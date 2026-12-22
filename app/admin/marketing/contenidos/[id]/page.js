@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Volver } from "@/components/ui";
 import FormularioContenido from "@/components/admin/FormularioContenido";
 
@@ -80,7 +79,7 @@ export default async function EditarContenidoPage({ params }) {
   };
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-6">
 
         <section className="card">
@@ -103,6 +102,6 @@ export default async function EditarContenidoPage({ params }) {
         </section>
 
       </div>
-    </PanelShell>
+    </>
   );
 }

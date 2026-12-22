@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores, Pestanas } from "@/components/ui";
 import ListaEquipo from "@/components/admin/equipo/ListaEquipo";
 import AgregarPersona from "@/components/admin/equipo/AgregarPersona";
@@ -35,7 +34,7 @@ export default async function EquipoPage({ searchParams }) {
   const esperando = activos.filter(m => !m.vinculado).length;
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado
           titulo="Equipo"
@@ -70,6 +69,6 @@ export default async function EquipoPage({ searchParams }) {
 
         {vista === "clientes" && <ListaAccesosClientes personas={clientes} />}
       </div>
-    </PanelShell>
+    </>
   );
 }

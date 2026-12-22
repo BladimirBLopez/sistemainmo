@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
 import FormularioLead from "@/components/leads/FormularioLead";
 
@@ -24,7 +23,7 @@ export default async function NuevoLeadPage() {
   `;
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-4xl space-y-5">
         <Encabezado
           titulo="Nuevo interesado"
@@ -33,6 +32,6 @@ export default async function NuevoLeadPage() {
         />
         <FormularioLead modo="admin" agentes={agentes} />
       </div>
-    </PanelShell>
+    </>
   );
 }

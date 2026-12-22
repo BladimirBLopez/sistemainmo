@@ -1,5 +1,5 @@
-import PanelShellAgente from "@/components/agente/PanelShellAgente";
+import MarcoPanel from "@/components/panel/MarcoPanel";
 
 export default function AgenteLayout({ children }) {
-  return <PanelShellAgente>{children}</PanelShellAgente>;
+  return <MarcoPanel espacio="agente">{children}</MarcoPanel>;
 }

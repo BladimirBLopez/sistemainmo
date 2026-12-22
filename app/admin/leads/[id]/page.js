@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Volver } from "@/components/ui";
 import FichaLead from "@/components/leads/FichaLead";
 
@@ -55,7 +54,7 @@ export default async function FichaLeadAdmin({ params }) {
   }));
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-7xl space-y-5">
         <Volver href="/admin/leads" texto="Interesados" />
 
@@ -67,6 +66,6 @@ export default async function FichaLeadAdmin({ params }) {
           propiedadId={lead.propiedad_id ? String(lead.propiedad_id) : null}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

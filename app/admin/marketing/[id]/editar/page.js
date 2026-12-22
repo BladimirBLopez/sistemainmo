@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
 import FormularioCampana from "@/components/admin/FormularioCampana";
 
@@ -42,7 +41,7 @@ export default async function EditarCampanaPage({ params }) {
   if (!campana) notFound();
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-6">
         <Encabezado
           titulo="Editar campaña"
@@ -56,6 +55,6 @@ export default async function EditarCampanaPage({ params }) {
           }}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

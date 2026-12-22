@@ -2,11 +2,10 @@ import { dinero, fechaHora } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FiPlus, FiArrowRight, FiDollarSign } from "react-icons/fi";
+import { FiArrowRight, FiDollarSign } from "react-icons/fi";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores } from "@/components/ui";
 import { BarrasVentas, DonaTipos } from "@/components/admin/GraficosInicio";
 import { EtiquetaEstado } from "@/components/leads/UiLead";
@@ -184,26 +183,12 @@ export default async function AdminPage() {
     : "—";
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-6xl space-y-6">
         <Encabezado
           titulo="Inicio"
           descripcion={`${c.leads_nuevos} ${c.leads_nuevos === 1 ? "interesado nuevo" : "interesados nuevos"} y ${c.proximas} ${c.proximas === 1 ? "actividad programada" : "actividades programadas"}.`}
         />
-
-        <nav aria-label="Atajos" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-          {[
-            ["/admin/ventas/vender", "Nueva venta"],
-            ["/admin/ventas/reservar", "Nueva reserva"],
-            ["/admin/propiedades/nueva", "Nuevo inmueble"],
-            ["/admin/clientes/nuevo", "Nuevo contacto"],
-            ["/admin/leads/nuevo", "Nuevo interesado"]
-          ].map(([href, texto]) => (
-            <Link key={href} href={href} className="btn-ghost btn-sm shrink-0 whitespace-nowrap">
-              <FiPlus aria-hidden="true" /> {texto}
-            </Link>
-          ))}
-        </nav>
 
         <section className="space-y-3">
           <h2 className="section-title">Cobros</h2>
@@ -368,6 +353,6 @@ export default async function AdminPage() {
           </section>
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

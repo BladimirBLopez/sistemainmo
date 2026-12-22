@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import FormularioReserva from "@/components/admin/FormularioReserva";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +42,7 @@ export default async function ReservarPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-5">
         <div>
           <h1 className="page-title">Reservar propiedad</h1>
@@ -64,6 +63,6 @@ export default async function ReservarPage() {
           />
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

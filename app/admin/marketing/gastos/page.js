@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores } from "@/components/ui";
 import PestanasMarketing from "@/components/admin/PestanasMarketing";
 import { dinero } from "@/lib/formato";
@@ -144,7 +143,7 @@ export default async function GastosMarketingPage({ searchParams }) {
   );
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-7xl space-y-6">
 
         <section className="space-y-4">
@@ -307,6 +306,6 @@ export default async function GastosMarketingPage({ searchParams }) {
           )}
         </section>
       </div>
-    </PanelShell>
+    </>
   );
 }

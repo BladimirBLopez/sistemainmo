@@ -5,7 +5,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Indicadores, Seccion, Volver } from "@/components/ui";
 import EtapasProyecto from "@/components/admin/EtapasProyecto";
 import { ESTADOS_UNIDAD } from "@/lib/proyectos-opciones";
@@ -77,7 +76,7 @@ export default async function ProyectoPage({ params }) {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <Volver href="/admin/proyectos" texto="Proyectos" />
 
@@ -174,6 +173,6 @@ export default async function ProyectoPage({ params }) {
           )}
         </section>
       </div>
-    </PanelShell>
+    </>
   );
 }

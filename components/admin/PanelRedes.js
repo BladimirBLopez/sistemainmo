@@ -4,7 +4,7 @@
 // Un solo botón publica en Facebook e Instagram a la vez.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import HojaInferior from "./HojaInferior";
+import HojaInferior from "@/components/HojaInferior";
 import GeneradorVideo from "./GeneradorVideo";
 
 const FORMATOS = [["feed", "Post 4:5"], ["historia", "Historia 9:16"]];

@@ -1,10 +1,10 @@
 import { dinero, fecha } from "@/lib/formato";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
+import { Volver } from "@/components/ui";
 import BotonImprimir from "@/components/admin/BotonImprimir";
 
 export const dynamic = "force-dynamic";
@@ -51,11 +51,9 @@ export default async function ReciboPage({ params }) {
   if (!fallo && !r) notFound();
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-4">
+    <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={`/admin/ventas/${id}`} className="text-sm font-semibold text-slate-600">
-          ← Volver a la venta
-        </Link>
+        <Volver href={`/admin/ventas/${id}`} texto="Volver a la venta" />
         {r && r.estado === "registrado" && <BotonImprimir />}
       </div>
 
@@ -136,6 +134,6 @@ export default async function ReciboPage({ params }) {
           <p className="mt-6 text-center text-xs text-slate-400">FALTA: texto legal del recibo</p>
         </section>
       )}
-    </main>
+    </div>
   );
 }

@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import PestanasVentas from "@/components/admin/PestanasVentas";
 
@@ -178,7 +177,7 @@ export default async function CobranzaPage() {
 
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-6xl space-y-6">
         <section className="space-y-4">
           <Encabezado
@@ -211,6 +210,6 @@ export default async function CobranzaPage() {
           <Lista titulo="Por vencer" lista={porVencer} vencida={false} />
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

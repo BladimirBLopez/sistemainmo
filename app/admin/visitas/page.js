@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
 import AgendaVisitas from "@/components/leads/AgendaVisitas";
 import { mesBolivia } from "@/lib/formato";
@@ -83,7 +82,7 @@ export default async function AgendaAdmin({ searchParams }) {
   }));
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-7xl space-y-5">
         <Encabezado
           titulo="Visitas"
@@ -99,6 +98,6 @@ export default async function AgendaAdmin({ searchParams }) {
           agenteSeleccionado={agenteFiltro}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

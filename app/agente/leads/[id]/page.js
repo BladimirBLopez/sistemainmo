@@ -62,7 +62,7 @@ export default async function FichaLeadAgente({ params }) {
   }));
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-7xl space-y-5">
         <Volver href="/agente/leads" texto="Mis interesados" />
 
@@ -74,6 +74,6 @@ export default async function FichaLeadAgente({ params }) {
           propiedadId={lead.propiedad_visible_id ? String(lead.propiedad_visible_id) : null}
         />
       </div>
-    </main>
+    </>
   );
 }

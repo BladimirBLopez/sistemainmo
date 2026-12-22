@@ -60,7 +60,7 @@ export default async function AgendaAgente({ searchParams }) {
   }));
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-7xl space-y-5">
         <Encabezado
           titulo="Mi agenda"
@@ -74,6 +74,6 @@ export default async function AgendaAgente({ searchParams }) {
           visitas={visitas}
         />
       </div>
-    </main>
+    </>
   );
 }

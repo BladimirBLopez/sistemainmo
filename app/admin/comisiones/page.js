@@ -1,4 +1,3 @@
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import ListaComisiones from "@/components/comisiones/ListaComisiones";
 import { listarComisiones, totalesComision } from "@/lib/comisiones";
@@ -20,7 +19,7 @@ export default async function ComisionesPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado
           titulo="Comisiones"
@@ -64,6 +63,6 @@ export default async function ComisionesPage() {
           })
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

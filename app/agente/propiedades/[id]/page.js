@@ -54,7 +54,7 @@ export default async function FichaPropiedadAgente({ params }) {
   ].filter(([, v]) => v != null && v !== 0);
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-5xl space-y-5">
         <Volver href="/agente/propiedades" texto="Mis inmuebles" />
 
@@ -128,6 +128,6 @@ export default async function FichaPropiedadAgente({ params }) {
           )}
         </section>
       </div>
-    </main>
+    </>
   );
 }

@@ -63,7 +63,7 @@ export default async function MisLeads({ searchParams }) {
   ]);
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-6xl space-y-5">
         <Encabezado
           titulo="Mis interesados"
@@ -112,6 +112,6 @@ export default async function MisLeads({ searchParams }) {
           )}
         </section>
       </div>
-    </main>
+    </>
   );
 }

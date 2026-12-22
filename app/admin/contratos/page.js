@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +43,7 @@ export default async function ContratosPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-6xl space-y-4">
         <Encabezado
           titulo="Minutas y contratos"
@@ -69,6 +68,6 @@ export default async function ContratosPage() {
           </Link>
         ))}
       </div>
-    </PanelShell>
+    </>
   );
 }

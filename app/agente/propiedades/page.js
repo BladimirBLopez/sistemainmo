@@ -59,7 +59,7 @@ export default async function MisPropiedades({ searchParams }) {
   `;
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-6xl space-y-5">
         <Encabezado
           titulo="Mis inmuebles"
@@ -92,6 +92,6 @@ export default async function MisPropiedades({ searchParams }) {
           </div>
         )}
       </div>
-    </main>
+    </>
   );
 }

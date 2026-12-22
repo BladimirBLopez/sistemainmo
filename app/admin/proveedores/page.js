@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Vacio } from "@/components/ui";
 import { FiPlus, FiEdit2, FiPhone, FiMail, FiSearch } from "react-icons/fi";
 import { toast } from "sonner";
@@ -67,7 +66,7 @@ export default function ProveedoresPage() {
   const activos = data.filter(p => p.estado === "activo").length;
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado
           titulo="Proveedores"
@@ -111,6 +110,6 @@ export default function ProveedoresPage() {
 
         {modal !== null && <Modal prov={modal.id ? modal : null} onClose={() => setModal(null)} onSaved={() => { setModal(null); cargar(); }} />}
       </div>
-    </PanelShell>
+    </>
   );
 }

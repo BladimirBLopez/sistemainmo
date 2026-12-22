@@ -1,4 +1,3 @@
-import PanelShell from "@/components/admin/PanelShell";
 import VistaContactos from "@/components/contactos/VistaContactos";
 import { listarContactos, resumenContactos } from "@/lib/contactos";
 
@@ -18,10 +17,10 @@ export default async function ContactosPage({ searchParams }) {
   ]);
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl">
         <VistaContactos base="/admin" contactos={contactos} resumen={resumen} q={q} etiqueta={etiqueta} puedeCrear />
       </div>
-    </PanelShell>
+    </>
   );
 }

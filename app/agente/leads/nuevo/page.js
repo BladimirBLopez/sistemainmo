@@ -13,7 +13,7 @@ export default async function NuevoLeadAgente() {
   if (!agente) redirect("/acceso");
 
   return (
-    <main className="p-4 md:p-8">
+    <>
       <div className="mx-auto max-w-4xl space-y-5">
         <Volver href="/agente/leads" texto="Mis interesados" />
         <div>
@@ -24,6 +24,6 @@ export default async function NuevoLeadAgente() {
         </div>
         <FormularioLead modo="agente" />
       </div>
-    </main>
+    </>
   );
 }

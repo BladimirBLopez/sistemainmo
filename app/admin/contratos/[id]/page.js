@@ -4,7 +4,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Volver } from "@/components/ui";
 import AccionesContrato from "@/components/admin/AccionesContrato";
 
@@ -48,7 +47,7 @@ export default async function ContratoPage({ params }) {
   const actual = t => docs.some(d => d.tipo === t && d.es_actual);
 
   return (
-    <PanelShell>
+    <>
       <div className="animate-entrada mx-auto max-w-3xl space-y-4">
         <Volver href="/admin/contratos" texto="Contratos" />
         <div className="card space-y-1">
@@ -104,6 +103,6 @@ export default async function ContratoPage({ params }) {
           ))}
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

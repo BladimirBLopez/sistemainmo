@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import FormularioCliente from "@/components/admin/FormularioCliente";
 import { Volver } from "@/components/ui";
 
@@ -30,12 +29,12 @@ export default async function EditarClientePage({ params }) {
   if (!cliente) notFound();
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-5">
         <Volver href={`/admin/clientes/${id}`} texto="Volver a la ficha" />
         <h1 className="page-title">Editar contacto</h1>
         <FormularioCliente cliente={cliente} />
       </div>
-    </PanelShell>
+    </>
   );
 }

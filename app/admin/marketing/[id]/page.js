@@ -4,7 +4,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Volver } from "@/components/ui";
 import { dinero, numero, diaBolivia } from "@/lib/formato";
 import FormularioCanal from "@/components/admin/FormularioCanal";
@@ -142,7 +141,7 @@ export default async function CampanaPage({ params }) {
   };
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-6xl space-y-6">
 
         <div>
@@ -536,6 +535,6 @@ export default async function CampanaPage({ params }) {
 
         </section>
       </div>
-    </PanelShell>
+    </>
   );
 }

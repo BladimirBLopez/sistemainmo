@@ -1,6 +1,6 @@
 "use client";
 
-import HojaInferior from "./HojaInferior";
+import HojaInferior from "@/components/HojaInferior";
 import GeneradorVideo from "./GeneradorVideo";
 
 export default function PanelVideo({ propiedadId, modo = "admin", alCerrar }) {

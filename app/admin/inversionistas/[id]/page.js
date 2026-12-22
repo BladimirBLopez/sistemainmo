@@ -4,7 +4,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Seccion, Volver } from "@/components/ui";
 import MovimientosInversion from "@/components/admin/MovimientosInversion";
 import NuevaInversion from "@/components/admin/NuevaInversion";
@@ -63,7 +62,7 @@ export default async function InversionistaPage({ params }) {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <Volver href="/admin/inversionistas" texto="Inversionistas" />
 
@@ -126,6 +125,6 @@ export default async function InversionistaPage({ params }) {
           )}
         </Seccion>
       </div>
-    </PanelShell>
+    </>
   );
 }

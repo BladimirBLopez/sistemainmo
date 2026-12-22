@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado } from "@/components/ui";
 import { FiDownload, FiShoppingBag, FiCreditCard, FiTruck } from "react-icons/fi";
 import { toast } from "sonner";
@@ -34,7 +33,7 @@ export default function ReportesPage() {
   };
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-4xl space-y-6">
         <Encabezado
           titulo="Reportes"
@@ -61,6 +60,6 @@ export default function ReportesPage() {
           ))}
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

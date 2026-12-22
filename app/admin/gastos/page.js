@@ -1,7 +1,6 @@
 "use client";
 import { dinero, fecha, diaBolivia } from "@/lib/formato";
 import { useState, useEffect, useCallback } from "react";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Indicadores, Vacio } from "@/components/ui";
 import { FiPlus, FiTrash2, FiSearch } from "react-icons/fi";
 import { toast } from "sonner";
@@ -104,7 +103,7 @@ export default function GastosPage() {
   );
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-6xl space-y-6">
         <Encabezado
           titulo="Gastos de obra"
@@ -191,6 +190,6 @@ export default function GastosPage() {
 
         {modal && <Modal proyectos={proyectos} proveedores={proveedores} etapas={etapas} onClose={() => setModal(false)} onSaved={() => { setModal(false); cargar(); }} />}
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { FiHome, FiSearch, FiPlus } from "react-icons/fi";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import PanelShell from "@/components/admin/PanelShell";
 import { Encabezado, Filtros } from "@/components/ui";
 import TarjetaInteractiva from "@/components/admin/TarjetaInteractiva";
 import TarjetaPropiedad from "@/components/TarjetaPropiedad";
@@ -165,7 +164,7 @@ export default async function PropiedadesPage({ searchParams }) {
   `;
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-6xl space-y-6">
         <Encabezado
           titulo="Inmuebles"
@@ -290,6 +289,6 @@ export default async function PropiedadesPage({ searchParams }) {
           </section>
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

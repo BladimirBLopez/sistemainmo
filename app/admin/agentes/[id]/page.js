@@ -4,7 +4,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import PanelShell from "@/components/admin/PanelShell";
 import { Indicadores, Volver } from "@/components/ui";
 import AsignacionesAgente from "@/components/admin/AsignacionesAgente";
 
@@ -57,7 +56,7 @@ export default async function DetalleAgentePage({ params }) {
   const activo = agente.estado === "activo";
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <Volver href="/admin/equipo" texto="Equipo" />
 
@@ -100,6 +99,6 @@ export default async function DetalleAgentePage({ params }) {
           }))}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }
