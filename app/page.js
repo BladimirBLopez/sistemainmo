@@ -8,6 +8,8 @@ import TarjetaProyecto from "@/components/TarjetaProyecto";
 import BuscadorInmuebles, {
   OPERACIONES_BUSQUEDA, TIPOS_BUSQUEDA, enlaceBusqueda
 } from "@/components/BuscadorInmuebles";
+import Portada from "@/components/inicio/Portada";
+import LlamadoFinal from "@/components/inicio/LlamadoFinal";
 import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario";
 import { buscarPropiedadesPublicas, contarPorDepartamento, normalizarFiltros } from "@/lib/propiedades-publicas";
 import Servicios from "@/components/inicio/Servicios";
@@ -69,40 +71,24 @@ export default async function Inicio({ searchParams }) {
     <div className="min-h-screen bg-white">
       <CabeceraPublica conSesion={Boolean(usuario)} />
 
-      <header className="bg-gradient-to-b from-brand-50 to-white">
-        <section className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pb-12 sm:pt-10">
-          <h1 className="max-w-[18ch] font-display text-[2rem] font-semibold leading-[1.08] tracking-tight text-slate-900 [font-stretch:87.5%] sm:text-5xl">
-            Tu próximo hogar en Bolivia, de quienes lo construyen
-          </h1>
-          <p className="mt-3 max-w-[52ch] text-[15px] text-slate-600 sm:text-base">
-            Proyectos de nuestra constructora e inmuebles verificados en venta,
-            alquiler y anticrético, en toda Bolivia.
-          </p>
-          <div className="mt-6">
+      {hayFiltros ? (
+        // Buscando: solo el buscador, para ver los resultados enseguida.
+        <header className="border-b border-slate-100 bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-5">
+            <h1 className="sr-only">Buscar inmuebles en Bolivia</h1>
             <BuscadorInmuebles filtros={filtros} />
           </div>
-        </section>
-      </header>
+        </header>
+      ) : (
+        <Portada filtros={filtros} total={total} departamentos={departamentos.length}
+          fotos={items.filter(x => x.portada_url)} />
+      )}
 
-      <main>
-        {!hayFiltros && <Servicios hayProyectos={proyectos.length > 0} />}
-
-        {proyectos.length > 0 && (
-          <section id="proyectos" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-10" aria-labelledby="titulo-proyectos">
-            <h2 id="titulo-proyectos" className="font-display text-2xl font-semibold text-brand-950">
-              Proyectos de la constructora
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">Obras propias, con avance y precios al día. Pagas en cuotas directo con nosotros.</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {proyectos.map(x => <TarjetaProyecto key={x.id} p={x} />)}
-            </div>
-          </section>
-        )}
-
-        <section id="inmuebles" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-10" aria-labelledby="titulo-inmuebles">
+      <main className="pb-16">
+        <section id="inmuebles" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-6" aria-labelledby="titulo-inmuebles">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 id="titulo-inmuebles" className="font-display text-2xl font-semibold text-brand-950">
+              <h2 id="titulo-inmuebles" className="font-display text-2xl font-semibold text-slate-900 sm:text-[1.75rem]">
                 {hayFiltros ? `${numero(total, 0)} ${total === 1 ? "inmueble encontrado" : "inmuebles encontrados"}` : "Inmuebles disponibles"}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
@@ -172,11 +158,25 @@ export default async function Inicio({ searchParams }) {
           )}
         </section>
 
+        {proyectos.length > 0 && (
+          <section id="proyectos" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-16" aria-labelledby="titulo-proyectos">
+            <h2 id="titulo-proyectos" className="font-display text-2xl font-semibold text-slate-900 sm:text-[1.75rem]">
+              Proyectos de la constructora
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 sm:text-base">Obras propias, con avance y precios al día. Pagas en cuotas directo con nosotros.</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {proyectos.map(x => <TarjetaProyecto key={x.id} p={x} />)}
+            </div>
+          </section>
+        )}
+
         {!hayFiltros && (
           <>
+            <Servicios hayProyectos={proyectos.length > 0} />
             <PasosCompra />
             <ExplorarCiudades departamentos={departamentos} />
             <PreguntasFrecuentes />
+            <LlamadoFinal />
           </>
         )}
       </main>
