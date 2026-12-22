@@ -20,6 +20,7 @@ import {
 } from "@/lib/solicitud-usuario";
 
 import OpcionesIngreso from "@/components/OpcionesIngreso";
+import Marca from "@/components/panel/Marca";
 
 export default function AccesoUsuario({
   modalidad,
@@ -397,10 +398,8 @@ export default function AccesoUsuario({
     className: "flex min-h-screen items-center justify-center p-4"
   },
     h("section", { className: "w-full max-w-sm space-y-4" },
-      h("a", {
-        href: "/",
-        className: "block text-center font-display text-lg font-semibold text-brand-950"
-      }, "BOLIVIA MARKET"),
+      h("a", { href: "/", className: "flex justify-center" },
+        h(Marca, { etiqueta: "Constructora y bienes raíces" })),
 
       h("div", { className: "card space-y-4 !p-6" },
         h("h1", {

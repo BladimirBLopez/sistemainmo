@@ -43,9 +43,11 @@ export default function Servicios({ hayProyectos = true }) {
       <p className="mt-1 text-sm text-slate-500">Construimos, vendemos, alquilamos y administramos. Todo con un mismo equipo.</p>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SERVICIOS.map(({ Icono, titulo, texto, accion: [etiqueta, destino] }) => {
-          const externo = destino.startsWith("whatsapp:") || (destino === "#proyectos" && !hayProyectos);
-          const href = externo ? enlaceWhatsappEmpresa(destino.slice(9))
-            : destino === "#proyectos" && !hayProyectos ? enlaceWhatsappEmpresa("Hola, quiero conocer sus proyectos.")
+          // Sin proyectos publicados, "Ver proyectos" lleva a WhatsApp.
+          const sinProyectos = destino === "#proyectos" && !hayProyectos;
+          const externo = destino.startsWith("whatsapp:") || sinProyectos;
+          const href = sinProyectos ? enlaceWhatsappEmpresa("Hola, quiero conocer sus proyectos.")
+            : destino.startsWith("whatsapp:") ? enlaceWhatsappEmpresa(destino.slice(9))
             : destino;
           return (
             <li key={titulo} className="flex flex-col rounded-2xl bg-slate-50 p-5">

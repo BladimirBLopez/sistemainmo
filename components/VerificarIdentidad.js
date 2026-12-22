@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LuLock } from "react-icons/lu";
 import { ejecutarMfa } from "@/lib/mfa-cliente";
 import BotonSalir from "@/components/BotonSalir";
+import Marca from "@/components/panel/Marca";
 
 const MENSAJES = {
   CANCELADO: "Se canceló la confirmación. Puedes intentarlo de nuevo.",
@@ -45,7 +46,7 @@ export default function VerificarIdentidad({ nombre, tieneFactor, pidePassword, 
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 py-10">
-      <p className="font-display text-base font-semibold text-brand-950">BOLIVIA MARKET</p>
+      <Marca etiqueta="Administración" />
 
       <form onSubmit={confirmar} className="card mt-4 space-y-5 !p-6">
         <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700">

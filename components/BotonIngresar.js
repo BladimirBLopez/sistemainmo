@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { LuUser, LuX } from "react-icons/lu";
 import OpcionesIngreso from "@/components/OpcionesIngreso";
+import Marca from "@/components/panel/Marca";
 
 // "Entrar" de las paginas publicas: abre una ventana sin salir de
 // la pagina (como los portales grandes). Con sesion: "Mi cuenta".
@@ -30,8 +31,8 @@ export default function BotonIngresar({ conSesion = false, className = "", conIc
         <div className="space-y-5 p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-display text-sm font-semibold text-brand-950">BOLIVIA MARKET</p>
-              <h2 id="titulo-ingreso" className="mt-1 font-display text-xl font-semibold text-brand-950">Entra o crea tu cuenta</h2>
+              <Marca etiqueta="Constructora y bienes raíces" />
+              <h2 id="titulo-ingreso" className="mt-4 font-display text-xl font-semibold text-brand-950">Entra o crea tu cuenta</h2>
             </div>
             <button type="button" onClick={() => ventana.current?.close()} aria-label="Cerrar"
               className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
