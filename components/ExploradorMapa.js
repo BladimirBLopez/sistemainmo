@@ -1,16 +1,15 @@
 "use client";
 
-import { precioPublico } from "@/lib/formato";
 import { useEffect, useRef, useState } from "react";
-import TarjetaProyecto from "@/components/TarjetaProyecto";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-  FiBriefcase, FiChevronUp, FiGrid, FiHome, FiLayers, FiMap,
+  FiBriefcase, FiChevronUp, FiGrid, FiHome, FiLayers, FiList, FiMap,
   FiMoreHorizontal, FiSearch, FiShoppingBag, FiSliders, FiSun, FiTruck
 } from "react-icons/fi";
+import TarjetaInmueble from "@/components/TarjetaInmueble";
+import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 
 const MapaPublico = dynamic(() => import("./MapaPublico"), {
   ssr: false,
@@ -38,12 +37,9 @@ const OPERACIONES = [
   ["anticretico", "Anticrético"]
 ];
 
-function etiquetaOperacion(valor) {
-  return OPERACIONES.find(([clave]) => clave === valor)?.[1] || valor;
-}
-
-
-export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [], proyectos = [], children }) {
+// Buscar en el mapa (/mapa). La lista del inicio (/) muestra la
+// misma busqueda sin mapa; ambas comparten los mismos filtros.
+export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filtros = {}, total = 0, propiedadesIniciales = [] }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [menu, setMenu] = useState("");
@@ -291,8 +287,17 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
       }
     }
     const texto = params.toString();
-    return texto ? "/?" + texto : "/";
+    return texto ? "/mapa?" + texto : "/mapa";
   };
+
+  const hrefLista = (() => {
+    const params = new URLSearchParams();
+    for (const [clave, valor] of Object.entries({ ...filtros, q, operacion, tipo })) {
+      if (valor !== "" && valor != null) params.set(clave, String(valor));
+    }
+    const texto = params.toString();
+    return (texto ? "/?" + texto : "/") + "#inmuebles";
+  })();
 
   useEffect(() => {
     if (!abierto && !menu) return;
@@ -341,6 +346,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
   }
 
   const filtrosActivos = [
+    filtros.departamento,
     filtros.moneda,
     filtros.min,
     filtros.max,
@@ -370,7 +376,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
 
   const textoTotal =
     totalActual.toLocaleString("es-BO") +
-    (totalActual === 1 ? " propiedad" : " propiedades");
+    (totalActual === 1 ? " inmueble" : " inmuebles");
 
   return (
     <div className="flex h-screen flex-col bg-white" style={{ height: "100dvh" }}>
@@ -390,16 +396,16 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             <span className="block font-display">
               BOLIVIA MARKET
             </span>
-            <span className="hidden text-[10px] font-medium uppercase tracking-widest text-slate-500 sm:block">
-              Constructora · Bienes raíces · Inversiones
+            <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
+              Constructora y bienes raíces
             </span>
           </Link>
 
           <Link
-            href="/publicar"
+            href={hrefLista}
             className="btn-primary btn-sm"
           >
-            Publicar<span className="hidden sm:inline"> mi propiedad</span>
+            <FiList size={14} aria-hidden="true" /> Ver lista
           </Link>
 
           <Link
@@ -422,14 +428,14 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             type="search"
             defaultValue={q}
             maxLength={100}
-            aria-label="Buscar propiedades"
-            placeholder="Ciudad, zona o propiedad"
+            aria-label="Buscar inmuebles"
+            placeholder="Zona, barrio o palabra clave"
             className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-brand-950 focus:border-transparent focus:outline-none focus:ring-0"
           />
           <div className="relative">
             <button
               type="button"
-              aria-label="Filtros avanzados"
+              aria-label="Más filtros"
               aria-expanded={menu === "filtros"}
               onClick={() => setMenu(menu === "filtros" ? "" : "filtros")}
               className={
@@ -445,7 +451,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
               <div className="fixed inset-x-3 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="font-display text-lg font-bold text-brand-950">
-                    Filtros avanzados
+                    Más filtros
                   </h2>
                   <button
                     type="button"
@@ -457,6 +463,19 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                 </div>
 
                 <div className="space-y-4">
+                  <label className="block text-xs font-semibold text-slate-600">
+                    Departamento
+                    <select
+                      name="departamento"
+                      form="filtros-inmobiliarios"
+                      defaultValue={filtros.departamento || ""}
+                      className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                    >
+                      <option value="">Toda Bolivia</option>
+                      {DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </label>
+
                   <label className="block text-xs font-semibold text-slate-600">
                     Operación
                     <select
@@ -517,6 +536,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     <Link
                       href={hrefDe({
                         operacion: "",
+                        departamento: "",
                         moneda: "",
                         min: "",
                         max: "",
@@ -606,6 +626,7 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
             operacion={operacion}
             tipo={tipo}
             busqueda={q}
+            departamento={filtros.departamento}
             moneda={filtros.moneda}
             minimo={filtros.min}
             maximo={filtros.max}
@@ -675,24 +696,14 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                   </button>
                 </div>
               )}
-              {!agrupacion.length && proyectos.length > 0 && (
-                <div className="mb-6">
-                  <h2 className="section-title">Nuestros proyectos</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">Obras propias con avance y disponibilidad al día.</p>
-                  <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
-                    {proyectos.map(p => <TarjetaProyecto key={p.id} p={p} compacta />)}
-                  </div>
-                </div>
-              )}
-
               {!agrupacion.length && (
               <div className="mb-4">
                 <h2 className="section-title">
-                  {usarZona ? "En esta zona del mapa" : "Inmuebles disponibles"}
+                  {usarZona ? "En esta zona del mapa" : "Todos los inmuebles"}
                 </h2>
 
                 <p className="mt-2 text-xs text-slate-500">
-                  {Math.min(limiteVisible, propiedades.length)} de {totalActual} propiedades
+                  {Math.min(limiteVisible, propiedades.length)} de {totalActual} {totalActual === 1 ? "inmueble" : "inmuebles"}
                 </p>
               </div>
               )}
@@ -700,8 +711,8 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
               <div className={"mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 " +
                 (agrupacion.length ? "hidden" : "")}>
                 {[
-                  ["zona", "En el mapa"],
-                  ["general", "Inventario general"]
+                  ["zona", "En esta zona"],
+                  ["general", "Todos"]
                 ].map(([valor, etiqueta]) => (
                   <button
                     key={valor}
@@ -732,8 +743,8 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                   <p className="mt-2 text-sm text-slate-500">
                     Mueve el mapa o modifica los filtros.
                   </p>
-                  <Link href="/" className="mt-4 inline-block text-sm font-bold text-brand-600">
-                    Restablecer búsqueda
+                  <Link href="/mapa" className="mt-4 inline-block text-sm font-bold text-brand-600">
+                    Quitar filtros
                   </Link>
                 </div>
               ) : (
@@ -743,93 +754,22 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                     : "grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2"
                 }>
             {propiedades.slice(0, limiteVisible).map(propiedad => (
-              <article
+              <TarjetaInmueble
                 key={String(propiedad.id)}
-                id={"inmueble-" + propiedad.id}
-                className={
-                  "overflow-hidden rounded-2xl border bg-white transition " +
-                  (seleccionada === String(propiedad.id)
-                    ? "border-brand-600 ring-2 ring-brand-200"
-                    : "border-slate-200")
-                }
-              >
-              <Link
-                href={`/propiedad/${propiedad.id}`}
-                className="group block overflow-hidden"
-              >
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  {propiedad.portada_url ? (
-                    <Image
-                      src={propiedad.portada_url}
-                      alt={propiedad.titulo}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-slate-400">
-                      Sin fotografía
-                    </div>
-                  )}
-
-                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-brand-950 shadow-sm">
-                    {etiquetaOperacion(propiedad.tipo_operacion)}
-                  </span>
-                </div>
-
-                <div className="p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    {propiedad.tipo}
-                  </p>
-
-                  <h3 className="mt-2 line-clamp-2 text-lg font-bold text-brand-950">
-                    {propiedad.titulo}
-                  </h3>
-
-                  <p className="mt-2 text-sm text-slate-500">
-                    {[propiedad.zona, propiedad.ciudad, propiedad.departamento]
-                      .filter(Boolean).join(", ") || "Ubicación no registrada"}
-                  </p>
-
-                  <p className="mt-3 text-2xl font-extrabold text-brand-950">
-                    {precioPublico(propiedad.precio, propiedad.moneda)}
-
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                    {propiedad.dormitorios != null && (
-                      <span>{propiedad.dormitorios} dormitorios</span>
-                    )}
-                    {propiedad.banos != null && (
-                      <span>{propiedad.banos} baños</span>
-                    )}
-                    {propiedad.parqueos != null && (
-                      <span>{propiedad.parqueos} parqueos</span>
-                    )}
-                  </div>
-
-                  <p className="mt-4 text-sm font-bold text-brand-600">
-                    Ver propiedad →
-                  </p>
-                </div>
-              </Link>
-
-              {propiedad.lat != null && propiedad.lng != null && (
-                <button
-                  type="button"
-                  onClick={() => seleccionarTarjeta(String(propiedad.id))}
-                  className="mx-4 mb-4 rounded-xl border border-brand-200 px-4 py-2 text-xs font-bold text-brand-700 hover:bg-brand-50"
-                >
-                  Ver en el mapa
-                </button>
-              )}
-
-              {(propiedad.lat == null || propiedad.lng == null) && (
-                <p className="mx-4 mb-4 text-xs text-slate-500">
-                  Ubicación cartográfica no disponible
-                </p>
-              )}
-              </article>
+                p={propiedad}
+                destacada={seleccionada === String(propiedad.id)}
+                pie={propiedad.lat != null && propiedad.lng != null ? (
+                  <button
+                    type="button"
+                    onClick={() => seleccionarTarjeta(String(propiedad.id))}
+                    className="mx-4 mb-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d6dce5] px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                  >
+                    <FiMap size={13} aria-hidden="true" /> Ver en el mapa
+                  </button>
+                ) : (
+                  <p className="mx-4 mb-4 text-xs text-slate-400">Sin ubicación en el mapa</p>
+                )}
+              />
             ))}
                 </div>
               )}
@@ -862,8 +802,6 @@ export default function InicioMapa({ q = "", operacion = "", tipo = "", filtros 
                 </p>
               )}
             </section>
-
-            {children}
           </div>
         </section>
       </div>

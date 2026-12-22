@@ -246,6 +246,7 @@ export default function MapaPublico({
   operacion = "",
   tipo = "",
   busqueda = "",
+  departamento = "",
   moneda = "",
   minimo = null,
   maximo = null,
@@ -266,7 +267,7 @@ export default function MapaPublico({
   const mapaRef = useRef(null);
   const itemsRef = useRef([]);
   const filtros = useRef({
-    operacion, tipo, busqueda,
+    operacion, tipo, busqueda, departamento,
     moneda, minimo, maximo,
     dormitorios, banos, superficie
   });
@@ -430,6 +431,7 @@ export default function MapaPublico({
       if (f.operacion) params.set("operacion", f.operacion);
       if (f.tipo) params.set("tipo", f.tipo);
       if (f.busqueda) params.set("q", f.busqueda);
+      if (f.departamento) params.set("departamento", f.departamento);
 
       for (const [k, v] of Object.entries({
         moneda: f.moneda,
@@ -806,7 +808,7 @@ export default function MapaPublico({
 
   useEffect(() => {
     filtros.current = {
-      operacion, tipo, busqueda,
+      operacion, tipo, busqueda, departamento,
       moneda, minimo, maximo,
       dormitorios, banos, superficie
     };
@@ -818,7 +820,7 @@ export default function MapaPublico({
 
     return () => clearTimeout(tarea);
   }, [
-    operacion, tipo, busqueda,
+    operacion, tipo, busqueda, departamento,
     moneda, minimo, maximo,
     dormitorios, banos, superficie
   ]);
@@ -869,7 +871,7 @@ export default function MapaPublico({
           onClick={() => setCapasAbiertas(v => !v)}
           className="rounded-xl bg-white px-4 py-2.5 text-xs font-bold shadow-lift"
         >
-          Capas {capasAbiertas ? "−" : "+"}
+          Vista: {{ calles: "Mapa", satelite: "Satélite", hibrido: "Híbrido" }[estilo] || "Mapa"}
         </button>
 
         {capasAbiertas && (
@@ -914,7 +916,7 @@ export default function MapaPublico({
         <div aria-live="polite" className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-soft">
           {cargando || !listo
             ? "Cargando mapa..."
-            : `${mostrando} de ${total} propiedades`}
+            : `${mostrando} de ${total} ${total === 1 ? "inmueble" : "inmuebles"}`}
         </div>
         )}
 
