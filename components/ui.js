@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { LuInbox, LuListFilter, LuPlus, LuSearch } from "react-icons/lu";
+import { LuArrowDownRight, LuArrowUpRight, LuInbox, LuListFilter, LuPlus, LuSearch } from "react-icons/lu";
 import Volver from "@/components/panel/Volver";
 import AccionPrincipal from "@/components/panel/AccionPrincipal";
 
@@ -45,11 +45,52 @@ const FICHA_TONO = {
   neutro: "bg-slate-100 text-slate-500"
 };
 
-// Indicadores como las tarjetas de shadcn/ui: titulo arriba, icono a
-// la derecha y la cifra grande. 2 por fila en el celular, hasta 4 en
-// pantallas grandes.
+// Color del anillo de avance por tono.
+const ANILLO_TONO = {
+  marca: "#4f46e5", ok: "#10b981", alerta: "#f59e0b", peligro: "#ef4444", neutro: "#94a3b8"
+};
+
+// Anillo de avance (0 a 100) con el porcentaje al centro.
+export function Anillo({ valor, tono = "marca", tam = 44, etiqueta }) {
+  const pct = Math.max(0, Math.min(100, Math.round(Number(valor) || 0)));
+  return (
+    <span className="relative inline-flex shrink-0" style={{ width: tam, height: tam }}
+      role="img" aria-label={etiqueta ?? `${pct}%`}>
+      <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
+        <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#eef0f4" strokeWidth="3.5" />
+        <circle cx="18" cy="18" r="15.9155" fill="none" stroke={ANILLO_TONO[tono] || ANILLO_TONO.marca}
+          strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${pct} ${100 - pct}`} />
+      </svg>
+      <span className="num absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-slate-700">{pct}%</span>
+    </span>
+  );
+}
+
+// Pastilla de tendencia: verde si sube, roja si baja.
+// valor: porcentaje de cambio (null = no se muestra).
+export function Tendencia({ valor }) {
+  if (valor == null) return null;
+  const sube = valor > 0, baja = valor < 0;
+  const Icono = baja ? LuArrowDownRight : LuArrowUpRight;
+  return (
+    <span className={cn(
+      "num inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
+      sube ? "bg-emerald-50 text-emerald-700" : baja ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600"
+    )}>
+      {valor !== 0 && <Icono size={12} aria-hidden="true" />}
+      {Math.abs(valor)}%
+      <span className="sr-only">{sube ? "más" : baja ? "menos" : "igual"}</span>
+    </span>
+  );
+}
+
+// Indicadores como tarjetas de SaaS: titulo arriba, icono (o anillo de
+// avance) a la derecha y la cifra grande. 2 por fila en el celular,
+// hasta 4 en pantallas grandes.
 // tono: marca | ok | alerta | peligro | neutro (color de la cifra).
 // icono: opcional, un icono de react-icons/lu.
+// tendencia: { valor: % de cambio, texto: "vs el mes pasado" }.
+// progreso: 0 a 100; muestra un anillo en lugar del icono.
 export function Indicadores({ items }) {
   const lista = items.filter(Boolean);
   const impar = lista.length % 2 === 1;
@@ -57,27 +98,36 @@ export function Indicadores({ items }) {
 
   return (
     <div className={`grid grid-cols-2 gap-3 ${columnas}`}>
-      {lista.map(({ titulo, valor, detalle, tono = "marca", href, icono: Icono }, i) => {
+      {lista.map(({ titulo, valor, detalle, tono = "marca", href, icono: Icono, tendencia, progreso }, i) => {
         const ultimo = impar && i === lista.length - 1;
         const clase = cn(
-          "rounded-xl border border-slate-200 bg-white p-4 shadow-sm",
+          "flex flex-col rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm",
           ultimo && "col-span-2 lg:col-span-1",
-          href && "transition hover:border-slate-300 hover:shadow"
+          href && "transition hover:border-slate-300 hover:shadow-md"
         );
+        const conTendencia = tendencia && tendencia.valor != null;
         const contenido = (
           <>
             <div className="flex items-start justify-between gap-2">
               <p className="text-[13px] font-medium leading-snug text-slate-600">{titulo}</p>
-              {Icono && (
+              {progreso != null ? (
+                <span className="-mr-1 -mt-1"><Anillo valor={progreso} tono={tono} tam={40} /></span>
+              ) : Icono && (
                 <span className={`-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${FICHA_TONO[tono] || FICHA_TONO.marca}`}>
                   <Icono size={16} aria-hidden="true" />
                 </span>
               )}
             </div>
-            <p className={`num mt-2 break-words text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-2xl ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
+            <p className={`num mt-2 break-words text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-[1.625rem] ${TEXTO_TONO[tono] || TEXTO_TONO.marca}`}>
               {valor}
             </p>
-            {detalle && <p className="mt-1 text-xs text-slate-500">{detalle}</p>}
+            {(conTendencia || detalle) && (
+              <div className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-1.5 text-xs text-slate-500">
+                {conTendencia && <Tendencia valor={tendencia.valor} />}
+                {conTendencia && tendencia.texto && <span>{tendencia.texto}</span>}
+                {detalle && <span className={conTendencia ? "w-full" : ""}>{detalle}</span>}
+              </div>
+            )}
           </>
         );
 
@@ -127,14 +177,27 @@ export function Filtros({
   );
 }
 
-// Seccion con titulo y, opcionalmente, algo a la derecha.
-export function Seccion({ titulo, extra, children, className = "" }) {
+// Seccion con titulo y, opcionalmente, una linea debajo, algo a la
+// derecha (extra) o un boton redondo con flecha que abre el detalle
+// (enlace: { href, texto }).
+export function Seccion({ titulo, descripcion, extra, enlace, children, className = "" }) {
   return (
     <section className={`card ${className}`}>
-      {(titulo || extra) && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          {titulo && <h2 className="font-display text-base font-bold text-slate-900">{titulo}</h2>}
-          {extra && <div className="text-sm text-slate-500">{extra}</div>}
+      {(titulo || extra || enlace) && (
+        <div className="mb-4 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            {titulo && <h2 className="font-display text-base font-semibold text-slate-900">{titulo}</h2>}
+            {descripcion && <p className="mt-0.5 text-xs text-slate-500">{descripcion}</p>}
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {extra && <div className="text-sm text-slate-500">{extra}</div>}
+            {enlace && (
+              <Link href={enlace.href} aria-label={enlace.texto} title={enlace.texto}
+                className="-mr-1 -mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900">
+                <LuArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         </div>
       )}
       {children}
@@ -173,7 +236,7 @@ export function Pestanas({ items, activa, alCambiar }) {
 
   return (
     <nav className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" aria-label="Secciones">
-      <div className="inline-flex w-max gap-1 rounded-lg bg-slate-100 p-1">
+      <div className="inline-flex w-max gap-1 rounded-lg bg-slate-200/60 p-1">
         {items.map(([clave, texto, href]) => alCambiar ? (
           <button key={clave} type="button" onClick={() => alCambiar(clave)}
             aria-pressed={activa === clave} className={clase(clave)}>

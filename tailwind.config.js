@@ -25,6 +25,9 @@ module.exports = {
           900: "#1e293b",
           950: "#0f172a"
         },
+        // Fondo de los paneles: gris muy suave para que las tarjetas
+        // blancas resalten.
+        lienzo: "#f4f5f7",
         gold: {
           50: "#fbf8ee",
           100: "#f5edd0",

@@ -4,6 +4,23 @@ import { useState } from "react";
 import { LuLogOut } from "react-icons/lu";
 import { toast } from "sonner";
 
+// Cierra la sesion y lleva a /acceso. Devuelve false si fallo.
+// La usan este boton y el menu del perfil del panel.
+export async function cerrarSesion(
+  apiUrl = "/api/auth/usuario/logout",
+  redirectUrl = "/acceso"
+) {
+  try {
+    const res = await fetch(apiUrl, { method: "POST" });
+    if (!res.ok) throw new Error();
+    window.location.replace(redirectUrl);
+    return true;
+  } catch {
+    toast.error("No se pudo cerrar la sesión. Intenta nuevamente.");
+    return false;
+  }
+}
+
 export default function BotonSalir({
   apiUrl = "/api/auth/usuario/logout",
   redirectUrl = "/acceso",
@@ -14,19 +31,7 @@ export default function BotonSalir({
   async function salir() {
     if (cargando) return;
     setCargando(true);
-
-    try {
-      const res = await fetch(apiUrl, {
-        method: "POST"
-      });
-
-      if (!res.ok) throw new Error();
-
-      window.location.replace(redirectUrl);
-    } catch {
-      toast.error("No se pudo cerrar la sesión. Intenta nuevamente.");
-      setCargando(false);
-    }
+    if (!(await cerrarSesion(apiUrl, redirectUrl))) setCargando(false);
   }
 
   return (

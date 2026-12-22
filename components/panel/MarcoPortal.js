@@ -7,8 +7,8 @@ import Marca from "./Marca";
 // sin menu. Mismo azul y logo que el panel.
 export default function MarcoPortal({ etiqueta, children }) {
   return (
-    <div className="marco-portal min-h-dvh bg-white">
-      <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur print:hidden">
+    <div className="marco-portal min-h-dvh bg-lienzo">
+      <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-lienzo/85 pt-[env(safe-area-inset-top)] backdrop-blur print:hidden">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-2 sm:px-4 md:px-6">
           <Link href="/" className="min-w-0 px-2">
             <Marca etiqueta={etiqueta} />

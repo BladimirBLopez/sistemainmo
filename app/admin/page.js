@@ -1,358 +1,158 @@
-import { dinero, fechaHora } from "@/lib/formato";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { LuArrowRight, LuDollarSign, LuCalendarClock, LuHandCoins, LuHouse, LuListChecks, LuTarget, LuTriangleAlert, LuUserCheck, LuWallet } from "react-icons/lu";
+import { LuCalendarClock, LuChevronRight, LuShoppingBag, LuTarget, LuWallet } from "react-icons/lu";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { sql } from "@/lib/db";
-import { Encabezado, Indicadores } from "@/components/ui";
-import { BarrasVentas, DonaTipos } from "@/components/admin/GraficosInicio";
-import { EtiquetaEstado } from "@/components/leads/UiLead";
+import { dinero } from "@/lib/formato";
+import { datosMarco } from "@/lib/panel/marco";
+import {
+  PERIODOS, periodoValido, cambio, resumenPeriodo, flujoPorTramo, cartera,
+  reservasPorVencer, inventarioPorEstado, ultimosCobros, masVistos,
+  agendaDelMes, interesadosRecientes
+} from "@/lib/panel/inicio";
+import { Indicadores, Pestanas } from "@/components/ui";
+import GraficoFlujo from "@/components/panel/inicio/GraficoFlujo";
+import Dona from "@/components/panel/inicio/Dona";
+import MiniAgenda from "@/components/panel/inicio/MiniAgenda";
+import { InteresadosRecientes, MasVistos, UltimosCobros } from "@/components/panel/inicio/Listas";
 
 export const dynamic = "force-dynamic";
 
-function SinDatos({ texto }) {
-  return (
-    <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400">
-      {texto}
-    </p>
-  );
-}
+const ESTADOS_INMUEBLE = {
+  disponible: ["Disponibles", "#10b981"],
+  reservada: ["Reservados", "#f59e0b"],
+  vendida: ["Vendidos", "#4f46e5"],
+  alquilada: ["Alquilados", "#0ea5e9"],
+  anticretada: ["En anticrético", "#8b5cf6"],
+  retirada: ["Retirados", "#cbd5e1"]
+};
 
-export default async function AdminPage() {
+const TEXTO_PERIODO = { semana: "esta semana", mes: "este mes", anio: "este año" };
+
+// Montos de varias monedas: "$us 12.000 + Bs 5.000" ("—" si no hay).
+const montos = (filas, campo = "actual") => {
+  const con = filas.filter(f => Number(f[campo]) !== 0);
+  return con.length ? con.map(f => dinero(f[campo], f.moneda)).join(" + ") : "—";
+};
+
+// Tendencia solo cuando se compara una sola moneda.
+const tendenciaMonto = (filas, texto) =>
+  filas.length === 1 ? { valor: cambio(filas[0].actual, filas[0].anterior), texto } : null;
+
+export default async function AdminPage({ searchParams }) {
   const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-
-  if (!(await verificarSesion(token))) {
+  if (!(await verificarSesion(cookieStore.get(COOKIE_NAME)?.value))) {
     redirect("/acceso");
   }
 
-  const [conteos, leadsRecientes, proximas, ventasMes, conversionLeads, topVistas] = await Promise.all([
-    sql`
-      SELECT
-        (SELECT COUNT(*)::int FROM public.propiedades) AS propiedades,
-        (SELECT COUNT(*)::int FROM public.clientes c
-         WHERE 'cliente' = ANY(public.etiquetas_contacto(c.id))) AS clientes,
-        (SELECT COUNT(*)::int FROM public.leads) AS leads,
-        (SELECT COUNT(*)::int FROM public.leads
-          WHERE estado = 'nuevo') AS leads_nuevos,
-        (SELECT COUNT(*)::int FROM public.lead_actividades
-          WHERE estado = 'pendiente'
-          AND programado_en >= NOW()) AS proximas
-    `,
-    sql`
-      SELECT id, nombre_contacto, estado, actualizado_en
-      FROM public.leads
-      ORDER BY actualizado_en DESC
-      LIMIT 5
-    `,
-    sql`
-      SELECT la.id, la.lead_id, la.titulo, la.programado_en,
-        l.nombre_contacto
-      FROM public.lead_actividades la
-      JOIN public.leads l ON l.id = la.lead_id
-      WHERE la.estado = 'pendiente' AND la.programado_en >= NOW()
-      ORDER BY la.programado_en ASC
-      LIMIT 5
-    `,
-    sql`
-      SELECT v.moneda,
-        COUNT(*)::int AS cantidad,
-        SUM(v.precio_total)::text AS total
-      FROM public.ventas v
-      WHERE v.estado IN ('activa','completada')
-        AND v.fecha_venta >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
-      GROUP BY v.moneda ORDER BY v.moneda
-    `,
-    sql`
-      SELECT
-        COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE estado = 'ganado')::int AS ganados,
-        COUNT(*) FILTER (WHERE estado = 'perdido')::int AS perdidos
-      FROM public.leads
-      WHERE creado_en >= NOW() - INTERVAL '30 days'
-    `,
-    sql`
-      SELECT p.id, p.titulo, p.tipo,
-        COUNT(*)::int AS vistas
-      FROM public.propiedad_vistas pv
-      JOIN public.propiedades p ON p.id = pv.propiedad_id
-      GROUP BY p.id, p.titulo, p.tipo
-      ORDER BY vistas DESC
-      LIMIT 5
-    `
-  ]);
+  const p = searchParams ? await searchParams : {};
+  const periodo = periodoValido(p.periodo);
+  const info = PERIODOS[periodo];
+  const vs = `vs ${info.anterior}`;
 
-  const c = conteos[0];
-
-  let ventasMeses = [];
-  let tiposProp = [];
-  try {
-    [ventasMeses, tiposProp] = await Promise.all([
-      sql`
-        SELECT to_char(date_trunc('month', v.fecha_venta), 'YYYY-MM') AS mes,
-          v.moneda, SUM(v.precio_total)::text AS total
-        FROM public.ventas v
-        WHERE v.estado IN ('activa','completada')
-          AND v.fecha_venta >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date - INTERVAL '5 months'
-        GROUP BY 1, 2 ORDER BY 1`,
-      sql`
-        SELECT tipo, COUNT(*)::int AS n FROM public.propiedades
-        GROUP BY tipo ORDER BY n DESC`
+  const [{ usuario }, resumen, flujo, car, porVencer, inventario, cobros, vistos, agenda, recientes] =
+    await Promise.all([
+      datosMarco(),
+      resumenPeriodo(periodo),
+      flujoPorTramo(periodo),
+      cartera(),
+      reservasPorVencer(),
+      inventarioPorEstado(),
+      ultimosCobros(5),
+      masVistos(null, 4),
+      agendaDelMes(null, { limite: 4 }),
+      interesadosRecientes(null, 5)
     ]);
-  } catch {}
-  const monedasGraf = [...new Set(ventasMeses.map(x => x.moneda))].slice(0, 2);
-  if (monedasGraf.length === 0) monedasGraf.push("BOB");
 
-  
-  let cobradoMes = [];
-  let porCobrar = [];
-  let vencido = [];
-  let porVencer = 0;
-  try {
-    const [a, b, d, e] = await Promise.all([
-      sql`
-        SELECT t.moneda, SUM(t.monto)::text AS total
-        FROM (
-          SELECT pg.moneda, pg.monto AS monto
-          FROM public.pagos pg
-          LEFT JOIN public.cuotas cu ON cu.id = pg.cuota_id
-          WHERE pg.estado = 'registrado'
-            AND pg.fecha_pago >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
-            AND NOT (
-              COALESCE(cu.concepto, '') = 'anticipo'
-              AND EXISTS (
-                SELECT 1
-                FROM public.ventas v
-                JOIN public.movimientos_reserva mr
-                  ON mr.reserva_id = v.reserva_id
-                WHERE v.id = pg.venta_id
-                  AND mr.tipo = 'ingreso_anticipo'
-              )
-            )
-
-          UNION ALL
-
-          SELECT mr.moneda,
-                 CASE
-                   WHEN mr.tipo = 'ingreso_anticipo' THEN mr.monto
-                   WHEN mr.tipo = 'devolucion_anticipo' THEN -mr.monto
-                 END AS monto
-          FROM public.movimientos_reserva mr
-          WHERE mr.tipo IN ('ingreso_anticipo', 'devolucion_anticipo')
-            AND mr.fecha_movimiento >= date_trunc('month', NOW() AT TIME ZONE 'America/La_Paz')::date
-        ) t
-        GROUP BY t.moneda ORDER BY t.moneda`,
-      sql`
-        SELECT t.moneda, SUM(t.precio - t.pagado)::text AS total
-        FROM (
-          SELECT v.moneda, v.precio_total AS precio,
-                 COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
-                   WHERE pg.venta_id = v.id AND pg.estado = 'registrado'), 0) AS pagado
-          FROM public.ventas v WHERE v.estado = 'activa'
-        ) t
-        GROUP BY t.moneda ORDER BY t.moneda`,
-      sql`
-        SELECT t.moneda, SUM(t.saldo)::text AS total
-        FROM (
-          SELECT v.moneda,
-                 cu.monto - COALESCE((SELECT SUM(pg.monto) FROM public.pagos pg
-                   WHERE pg.cuota_id = cu.id AND pg.estado = 'registrado'), 0) AS saldo
-          FROM public.cuotas cu
-          JOIN public.ventas v ON v.id = cu.venta_id
-          WHERE v.estado = 'activa'
-            AND cu.vence_en < (NOW() AT TIME ZONE 'America/La_Paz')::date
-        ) t
-        WHERE t.saldo > 0
-        GROUP BY t.moneda ORDER BY t.moneda`,
-      sql`
-        SELECT COUNT(*)::int AS n FROM public.reservas
-        WHERE estado = 'activa'
-          AND vence_en >= (NOW() AT TIME ZONE 'America/La_Paz')::date
-          AND vence_en <= (NOW() AT TIME ZONE 'America/La_Paz')::date + 3`
-    ]);
-    cobradoMes = a;
-    porCobrar = b;
-    vencido = d;
-    porVencer = e[0]?.n || 0;
-  } catch {}
-
-  const montos = lista => lista.length
-    ? lista.map(x => dinero(x.total, x.moneda)).join(" + ")
-    : "—";
+  // Por cobrar: saldo de las ventas activas; el anillo muestra cuanto
+  // ya se cobro de ellas (moneda con mas ventas).
+  const principal = [...car.saldos].sort((a, b) => Number(b.precio) - Number(a.precio))[0];
+  const avance = principal && Number(principal.precio) > 0
+    ? (Number(principal.pagado) / Number(principal.precio)) * 100 : null;
+  const cuotasVencidas = car.vencidas.reduce((a, v) => a + v.cuotas, 0);
+  const vencido = car.vencidas.length ? (
+    <span className="font-medium text-red-700">
+      Vencido {car.vencidas.map(v => dinero(v.total, v.moneda)).join(" + ")} · {cuotasVencidas} {cuotasVencidas === 1 ? "cuota" : "cuotas"}
+    </span>
+  ) : "Sin cuotas vencidas";
+  const nVentas = resumen.ventas.reduce((a, v) => a + v.n_actual, 0);
+  const nombre = usuario?.nombre?.split(" ")[0];
 
   return (
-    <>
-      <div className="animate-entrada mx-auto max-w-6xl space-y-6">
-        <Encabezado
-          titulo="Inicio"
-          descripcion={`${c.leads_nuevos} ${c.leads_nuevos === 1 ? "interesado nuevo" : "interesados nuevos"} y ${c.proximas} ${c.proximas === 1 ? "actividad programada" : "actividades programadas"}.`}
-        />
-
-        <section className="space-y-3">
-          <h2 className="section-title">Cobros</h2>
-          <Indicadores items={[
-            { icono: LuWallet, titulo: "Cobrado este mes", valor: montos(cobradoMes), tono: "ok", href: "/admin/finanzas" },
-            { icono: LuHandCoins, titulo: "Por cobrar", valor: montos(porCobrar), tono: "marca", href: "/admin/ventas" },
-            { icono: LuTriangleAlert, titulo: "Vencido", valor: montos(vencido), tono: vencido.length ? "peligro" : "neutro", href: "/admin/cobranza" },
-            { icono: LuCalendarClock, titulo: "Reservas por vencer", valor: porVencer, detalle: "Próximos 3 días", tono: porVencer ? "alerta" : "neutro", href: "/admin/ventas?vista=reservas" }
-          ]} />
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="section-title">Operación</h2>
-          <Indicadores items={[
-            { icono: LuHouse, titulo: "Inmuebles", valor: c.propiedades, detalle: "Registrados", href: "/admin/propiedades" },
-            { icono: LuUserCheck, titulo: "Clientes", valor: c.clientes, detalle: "Compraron o reservaron", href: "/admin/clientes?etiqueta=cliente" },
-            { icono: LuTarget, titulo: "Interesados", valor: c.leads, detalle: `${c.leads_nuevos} nuevos`, tono: "ok", href: "/admin/leads" },
-            { icono: LuListChecks, titulo: "Actividades", valor: c.proximas, detalle: "Pendientes", tono: "alerta", href: "/admin/visitas" }
-          ]} />
-        </section>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            {monedasGraf.map(m => <BarrasVentas key={m} filas={ventasMeses} moneda={m} />)}
-          </div>
-          <DonaTipos filas={tiposProp} />
+    <div className="animate-entrada mx-auto max-w-6xl space-y-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="page-title">{nombre ? `Hola, ${nombre}` : "Inicio"}</h1>
+          <p className="page-sub">Así va el negocio {TEXTO_PERIODO[periodo]}.</p>
         </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section className="card">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="section-title">Interesados recientes</h3>
-              <Link href="/admin/leads"
-                className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-                Ver todos <LuArrowRight />
-              </Link>
-            </div>
-            {leadsRecientes.length === 0 ? (
-              <SinDatos texto="Aún no hay interesados registrados." />
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {leadsRecientes.map((l) => (
-                  <li key={l.id}>
-                    <Link href={`/admin/leads/${l.id}`}
-                      className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-800">
-                          {l.nombre_contacto}
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          {fechaHora(l.actualizado_en)}
-                        </p>
-                      </div>
-                      <EtiquetaEstado estado={l.estado} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="card">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="section-title">Próximas actividades</h3>
-              <Link href="/admin/visitas"
-                className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-                Ver agenda <LuArrowRight />
-              </Link>
-            </div>
-            {proximas.length === 0 ? (
-              <SinDatos texto="No hay actividades programadas." />
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {proximas.map((a) => (
-                  <li key={a.id}>
-                    <Link href={`/admin/leads/${a.lead_id}`}
-                      className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-800">
-                          {a.titulo}
-                        </p>
-                        <p className="truncate text-xs text-slate-400">
-                          {a.nombre_contacto}
-                        </p>
-                      </div>
-                      <span className="badge-gold whitespace-nowrap">
-                        {fechaHora(a.programado_en)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="card">
-            <h3 className="section-title">Ventas este mes</h3>
-            {ventasMes.length === 0 ? (
-              <SinDatos texto="Sin ventas este mes." />
-            ) : (
-              <div className="mt-3 space-y-3">
-                {ventasMes.map((v) => (
-                  <div key={v.moneda} className="flex items-center justify-between rounded-xl bg-emerald-50 p-4">
-                    <div>
-                      <p className="text-xs text-emerald-600">{v.cantidad} venta{v.cantidad !== 1 ? "s" : ""}</p>
-                      <p className="mt-1 font-display text-xl font-bold text-emerald-700">{dinero(v.total, v.moneda)}</p>
-                    </div>
-                    <LuDollarSign className="text-emerald-400" size={28} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="card">
-            <h3 className="section-title">Conversión de leads</h3>
-            <p className="mt-1 text-xs text-slate-400">Últimos 30 días</p>
-            {conversionLeads[0]?.total === 0 ? (
-              <SinDatos texto="Sin leads en los últimos 30 días." />
-            ) : (
-              <div className="mt-3 space-y-3">
-                <div className="flex items-center justify-between rounded-xl bg-brand-50 p-4">
-                  <span className="text-sm text-slate-600">Total leads</span>
-                  <span className="font-display text-xl font-bold text-slate-900">{conversionLeads[0]?.total || 0}</span>
-                </div>
-                <div className="flex items-center justify-between rounded-xl bg-emerald-50 p-4">
-                  <span className="text-sm text-emerald-700">Ganados</span>
-                  <span className="font-display text-xl font-bold text-emerald-700">{conversionLeads[0]?.ganados || 0}</span>
-                </div>
-                <div className="flex items-center justify-between rounded-xl bg-red-50 p-4">
-                  <span className="text-sm text-red-600">Perdidos</span>
-                  <span className="font-display text-xl font-bold text-red-600">{conversionLeads[0]?.perdidos || 0}</span>
-                </div>
-                <p className="text-center text-sm font-semibold text-brand-700">
-                  Tasa: {conversionLeads[0]?.total > 0 ? Math.round((conversionLeads[0].ganados / conversionLeads[0].total) * 100) : 0}%
-                </p>
-              </div>
-            )}
-          </section>
-
-          <section className="card">
-            <h3 className="section-title">Más vistas</h3>
-            {topVistas.length === 0 ? (
-              <SinDatos texto="Sin vistas registradas." />
-            ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
-                {topVistas.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/admin/propiedades/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-800">{p.titulo}</p>
-                        <p className="text-xs text-slate-400">{p.tipo}</p>
-                      </div>
-                      <span className="badge-brand whitespace-nowrap">{p.vistas} vista{p.vistas !== 1 ? "s" : ""}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+        <Pestanas activa={periodo} items={[
+          ["semana", "Semana", "/admin?periodo=semana"],
+          ["mes", "Mes", "/admin"],
+          ["anio", "Año", "/admin?periodo=anio"]
+        ]} />
       </div>
-    </>
+
+      {porVencer > 0 && (
+        <Link href="/admin/ventas?vista=reservas"
+          className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 transition hover:bg-amber-100/70">
+          <LuCalendarClock size={18} className="shrink-0 text-amber-600" aria-hidden="true" />
+          <span className="flex-1">
+            {porVencer === 1 ? "1 reserva vence" : `${porVencer} reservas vencen`} en los próximos 3 días.
+          </span>
+          <LuChevronRight size={18} className="shrink-0 text-amber-600" aria-hidden="true" />
+        </Link>
+      )}
+
+      <Indicadores items={[
+        {
+          icono: LuWallet, titulo: "Cobrado", valor: montos(resumen.cobrado), tono: "ok",
+          tendencia: tendenciaMonto(resumen.cobrado, vs), href: "/admin/finanzas",
+          detalle: tendenciaMonto(resumen.cobrado, vs)?.valor == null ? `Pagos y anticipos ${TEXTO_PERIODO[periodo]}` : null
+        },
+        {
+          icono: LuShoppingBag, titulo: "Ventas", valor: montos(resumen.ventas),
+          detalle: `${nVentas} ${nVentas === 1 ? "venta" : "ventas"}`,
+          tendencia: tendenciaMonto(resumen.ventas, vs), href: "/admin/ventas"
+        },
+        {
+          icono: LuTarget, titulo: "Interesados nuevos", valor: resumen.interesados.actual,
+          tendencia: { valor: cambio(resumen.interesados.actual, resumen.interesados.anterior), texto: vs },
+          detalle: cambio(resumen.interesados.actual, resumen.interesados.anterior) == null
+            ? `Llegaron ${TEXTO_PERIODO[periodo]}` : null,
+          href: "/admin/leads"
+        },
+        {
+          titulo: "Por cobrar", valor: montos(car.saldos, "saldo"),
+          progreso: avance, detalle: vencido,
+          href: car.vencidas.length ? "/admin/cobranza" : "/admin/ventas"
+        }
+      ]} />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <GraficoFlujo series={flujo.series} tramo={flujo.tramo}
+            descripcion={`${info.grafico} · gastos de obra, marketing y comisiones`} />
+        </div>
+        <Dona titulo="Inmuebles" descripcion="Por estado" centro="inmuebles"
+          enlace={{ href: "/admin/propiedades", texto: "Ver inmuebles" }}
+          vacio="Aún no hay inmuebles."
+          filas={inventario.map(f => ({
+            clave: f.estado,
+            etiqueta: ESTADOS_INMUEBLE[f.estado]?.[0] ?? f.estado,
+            color: ESTADOS_INMUEBLE[f.estado]?.[1] ?? "#94a3b8",
+            n: f.n
+          }))} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <MiniAgenda dias={agenda.dias} proximas={agenda.proximas}
+          rutaLead="/admin/leads" rutaAgenda="/admin/visitas" />
+        <InteresadosRecientes filas={recientes} ruta="/admin/leads" />
+        <UltimosCobros filas={cobros} />
+      </div>
+
+      <MasVistos filas={vistos} ruta="/admin/propiedades" rutaTodos="/admin/propiedades" />
+    </div>
   );
 }

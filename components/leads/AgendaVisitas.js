@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Indicadores } from "@/components/ui";
-import { diaBolivia, fechaHora } from "@/lib/formato";
+import { celdasMes, diaBolivia, fechaHora } from "@/lib/formato";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -46,20 +46,7 @@ export default function AgendaVisitas({
   const ruta = esAdmin ? "/admin/leads" : "/agente/leads";
   const api = esAdmin ? "/api/admin/leads" : "/api/agente/leads";
 
-  const [anio, numeroMes] = mes.split("-").map(Number);
-
-  const cantidadDias = new Date(
-    Date.UTC(anio, numeroMes, 0)
-  ).getUTCDate();
-
-  const primerDia = (
-    new Date(Date.UTC(anio, numeroMes - 1, 1)).getUTCDay() + 6
-  ) % 7;
-
-  const celdas = [
-    ...Array(primerDia).fill(null),
-    ...Array.from({ length: cantidadDias }, (_, i) => i + 1)
-  ];
+  const { celdas, nombre: nombreMes } = celdasMes(mes);
 
   const visitasPorDia = {};
 
@@ -73,11 +60,7 @@ export default function AgendaVisitas({
   const completadas = visitas.filter(v => v.estado === "completada").length;
   const canceladas = visitas.filter(v => v.estado === "cancelada").length;
 
-  const nombreMes = new Intl.DateTimeFormat("es-BO", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(Date.UTC(anio, numeroMes - 1, 1))).replace(/^./, c => c.toUpperCase());
+
 
   async function cambiarEstado(visita, nuevoEstado) {
     if (actualizando) return;
