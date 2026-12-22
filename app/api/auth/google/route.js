@@ -42,7 +42,7 @@ function volver(codigo) {
 }
 
 // Inicia "Continuar con Google" desde /acceso o desde una
-// pagina publica (?destino=publicar | trabaja | invertir).
+// pagina publica (?destino=publicar | trabaja).
 export async function GET(request) {
   try {
     if (!origenGoogleValido(request)) {

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const responder = (status, datos) =>
   NextResponse.json(datos, { status, headers: { "Cache-Control": "no-store" } });
 
-// "Trabaja con nosotros" y "Quiero invertir". Requiere haber
+// "Trabaja con nosotros". Requiere haber
 // entrado con Google: el correo de la solicitud es el de la
 // cuenta (verificado), no uno escrito a mano.
 export async function POST(request) {

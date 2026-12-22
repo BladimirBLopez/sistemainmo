@@ -6,8 +6,9 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import PanelShell from "@/components/admin/PanelShell";
-import { Volver } from "@/components/ui";
+import { Indicadores, Seccion, Volver } from "@/components/ui";
 import EtapasProyecto from "@/components/admin/EtapasProyecto";
+import { ESTADOS_UNIDAD } from "@/lib/proyectos-opciones";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ const ESTADOS = {
   planificacion: "Planificación", en_obra: "En obra", pausado: "Pausado",
   terminado: "Terminado", cancelado: "Cancelado"
 };
+const TIPOS_INVERSION = { participacion: "Participación", prestamo: "Préstamo", terreno: "Aporte de terreno" };
 const TIPOS = {
   residencial: "Residencial", comercial: "Comercial",
   lotizacion: "Lotización", otro: "Otro"
@@ -38,15 +40,32 @@ export default async function ProyectoPage({ params }) {
   `;
   if (!proyecto) notFound();
 
-  const [unidades, gastos, etapas] = await Promise.all([
+  const [unidades, gastos, etapas, inversiones] = await Promise.all([
     sql`SELECT id, titulo, tipo, estado_comercial
         FROM public.propiedades WHERE proyecto_id = ${id}::bigint ORDER BY id`,
     sql`SELECT moneda, COALESCE(SUM(monto),0)::text AS total
         FROM public.proyecto_gastos WHERE proyecto_id = ${id}::bigint GROUP BY moneda`,
     sql`SELECT id::text AS id, nombre, orden, estado, avance_porcentaje,
           fecha_inicio::text AS fecha_inicio, fecha_fin::text AS fecha_fin
-        FROM public.proyecto_etapas WHERE proyecto_id = ${id}::bigint ORDER BY orden, id`
+        FROM public.proyecto_etapas WHERE proyecto_id = ${id}::bigint ORDER BY orden, id`,
+    // Quien financia el proyecto y cuanto aporto.
+    sql`SELECT v.id::text AS id, v.tipo, v.monto::text AS monto, v.moneda, v.porcentaje::text AS porcentaje,
+          i.id::text AS inversionista_id, i.nombre,
+          COALESCE(SUM(m.monto) FILTER (WHERE m.tipo = 'aporte' AND m.estado = 'registrado'), 0)::text AS aportado
+        FROM public.inversiones v
+        JOIN public.inversionistas i ON i.id = v.inversionista_id
+        LEFT JOIN public.inversion_movimientos m ON m.inversion_id = v.id
+        WHERE v.proyecto_id = ${id}::bigint AND v.estado = 'vigente'
+        GROUP BY v.id, i.id
+        ORDER BY v.monto DESC`
   ]);
+
+  // Totales por moneda (no se mezclan bolivianos con dolares).
+  const sumar = (filas, campo) => {
+    const t = {};
+    for (const f of filas) t[f.moneda] = (t[f.moneda] || 0) + Number(f[campo] || 0);
+    return Object.entries(t).map(([m, v]) => dinero(v, m)).join(" + ") || dinero(0, proyecto.moneda);
+  };
 
   const datos = [
     ["Estado", ESTADOS[proyecto.estado] || proyecto.estado],
@@ -89,26 +108,50 @@ export default async function ProyectoPage({ params }) {
           </dl>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          <article className="card">
-            <p className="text-sm text-slate-500">Presupuesto</p>
-            <p className="mt-2 text-2xl font-black text-slate-900">
-              {dinero(proyecto.presupuesto, proyecto.moneda)}
-            </p>
-          </article>
-          <article className="card">
-            <p className="text-sm text-slate-500">Gastado en obra</p>
-            {gastos.length === 0 ? (
-              <p className="mt-2 text-2xl font-black text-slate-900">0,00</p>
-            ) : gastos.map(g => (
-              <p key={g.moneda} className="mt-2 text-2xl font-black text-slate-900">
-                {dinero(g.total, g.moneda)}
-              </p>
-            ))}
-          </article>
-        </section>
+        <Indicadores items={[
+          { titulo: "Presupuesto", valor: dinero(proyecto.presupuesto, proyecto.moneda) },
+          { titulo: "Gastado en obra", valor: sumar(gastos, "total"), href: "/admin/gastos" },
+          { titulo: "Comprometido por inversionistas", valor: sumar(inversiones, "monto") },
+          { titulo: "Aportado", valor: sumar(inversiones, "aportado"), tono: "ok" }
+        ]} />
 
         <EtapasProyecto proyectoId={String(id)} etapas={etapas} modo={proyecto.avance_modo} />
+
+        <Seccion titulo="Inversionistas" extra={
+          <Link href="/admin/inversionistas" className="text-sm font-medium text-brand-700 hover:underline">
+            Registrar inversión
+          </Link>
+        }>
+          {inversiones.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Nadie invierte en este proyecto todavía. Las inversiones se registran en la ficha de cada inversionista.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#eef1f5]">
+              {inversiones.map(v => {
+                const pct = Math.min(100, Math.round(Number(v.aportado) / Number(v.monto) * 100) || 0);
+                return (
+                  <li key={v.id} className="py-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <Link href={`/admin/inversionistas/${v.inversionista_id}`} className="font-medium text-slate-900 hover:text-brand-700">
+                        {v.nombre}
+                      </Link>
+                      <span className="num text-sm text-slate-600">
+                        {dinero(v.aportado, v.moneda)} de {dinero(v.monto, v.moneda)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {v.tipo === "participacion" && v.porcentaje ? `${Number(v.porcentaje)}% de participación` : TIPOS_INVERSION[v.tipo] || v.tipo}
+                    </p>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : "bg-gold-500"}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Seccion>
 
         <section className="card">
           <h3 className="font-bold text-slate-900">Unidades del proyecto</h3>
@@ -120,9 +163,11 @@ export default async function ProyectoPage({ params }) {
             <div className="mt-3 divide-y divide-slate-100">
               {unidades.map(u => (
                 <Link key={String(u.id)} href={`/admin/propiedades/${u.id}`}
-                  className="flex items-center justify-between py-3 hover:text-brand-600">
+                  className="flex items-center justify-between gap-3 py-3 hover:text-brand-600">
                   <span className="font-semibold text-slate-800">{u.titulo}</span>
-                  <span className="text-xs text-slate-500">{u.tipo} · {u.estado_comercial}</span>
+                  <span className={`${ESTADOS_UNIDAD[u.estado_comercial]?.[1] || "badge-neutral"} shrink-0 text-[11px]`}>
+                    {ESTADOS_UNIDAD[u.estado_comercial]?.[0] || u.estado_comercial}
+                  </span>
                 </Link>
               ))}
             </div>

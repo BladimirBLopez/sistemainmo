@@ -3,14 +3,13 @@ import FormularioSolicitud from "@/components/FormularioSolicitud";
 import { obtenerAccesoComercial } from "@/lib/autorizacion-usuario";
 import { misSolicitudes } from "@/lib/solicitudes";
 
-// Lo que ve la persona en /trabaja o /invertir segun su caso:
+// Lo que ve la persona en /trabaja segun su caso:
 //   sin sesion           -> "Continuar con Google"
 //   ya tiene el acceso   -> boton a su espacio
 //   solicitud pendiente  -> "En revision"
 //   en otro caso         -> formulario (nombre y telefono)
 const CONFIG = {
-  asesor: { rol: "agente", destino: "trabaja", espacio: "/agente", nombreEspacio: "tu espacio comercial" },
-  inversionista: { rol: "inversionista", destino: "invertir", espacio: "/inversionista", nombreEspacio: "tus inversiones" }
+  asesor: { rol: "agente", destino: "trabaja", espacio: "/agente", nombreEspacio: "tu espacio de asesor" }
 };
 
 export default async function BloqueSolicitud({ tipo, token, usuario, error }) {

@@ -9,14 +9,13 @@ import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-const colores = { activo: "badge-ok", inactivo: "badge-neutral" };
-
 export default async function InversionistasPage() {
   const store = await cookies();
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
   const lista = await sql`
     SELECT i.id, i.nombre, i.documento, i.telefono, i.email, i.estado,
+      i.usuario_id IS NOT NULL AS entro,
       (SELECT COUNT(*)::int FROM public.inversiones v
         WHERE v.inversionista_id = i.id AND v.estado = 'vigente') AS vigentes
     FROM public.inversionistas i
@@ -28,7 +27,7 @@ export default async function InversionistasPage() {
       <div className="mx-auto max-w-7xl space-y-6">
         <Encabezado
           titulo="Inversionistas"
-          descripcion="Fichas e inversiones por proyecto."
+          descripcion="Solo por invitación: regístralo con su Gmail y entrará con Google a ver sus inversiones."
           accion={{ href: "/admin/inversionistas/nuevo", texto: "Nuevo" }}
         />
 
@@ -36,7 +35,7 @@ export default async function InversionistasPage() {
           {lista.length === 0 ? (
             <Vacio
               titulo="Aún no hay inversionistas."
-              texto="Las solicitudes de /invertir llegan a Accesos para aprobarlas."
+              texto="Registra a cada inversionista con su Gmail. Al entrar con Google verá sus inversiones, aportes y el avance de obra."
               accion={{ href: "/admin/inversionistas/nuevo", texto: "Registrar inversionista" }}
             />
           ) : (
@@ -53,7 +52,9 @@ export default async function InversionistasPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm text-slate-600">{i.vigentes} {i.vigentes === 1 ? "inversión vigente" : "inversiones vigentes"}</span>
-                    <span className={colores[i.estado] || "badge-neutral"}>{i.estado}</span>
+                    {i.estado === "activo"
+                      ? <span className={i.entro ? "badge-ok" : "badge-warn"}>{i.entro ? "Ya entró" : "Aún no entró"}</span>
+                      : <span className="badge-neutral">Inactivo</span>}
                   </div>
                 </article>
               ))}

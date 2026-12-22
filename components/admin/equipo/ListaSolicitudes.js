@@ -13,7 +13,8 @@ const TIPO = {
   inversionista: "Quiere invertir"
 };
 
-// Solicitudes de "Trabaja con nosotros" y "Quiero invertir".
+// Solicitudes de "Trabaja con nosotros" (y las de inversión que
+// llegaron con el formulario anterior).
 // Aprobar crea su ficha ya unida a su cuenta de Google: la
 // persona solo vuelve a entrar y ve su espacio.
 export default function ListaSolicitudes({ solicitudes }) {

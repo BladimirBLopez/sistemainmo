@@ -9,6 +9,7 @@ import {
   FiUsers,
   FiTarget,
   FiCalendar,
+  FiDollarSign,
   FiMenu,
   FiX
 } from "react-icons/fi";
@@ -20,7 +21,8 @@ const enlaces = [
   { nombre: "Interesados", href: "/agente/leads", Icono: FiTarget },
   { nombre: "Agenda", href: "/agente/visitas", Icono: FiCalendar },
   { nombre: "Inmuebles", href: "/agente/propiedades", Icono: FiHome },
-  { nombre: "Clientes", href: "/agente/clientes", Icono: FiUsers }
+  { nombre: "Clientes", href: "/agente/clientes", Icono: FiUsers },
+  { nombre: "Mis comisiones", href: "/agente/comisiones", Icono: FiDollarSign }
 ];
 
 export default function PanelShellAgente({ children }) {
@@ -65,7 +67,7 @@ export default function PanelShellAgente({ children }) {
           </span>
           <div className="leading-tight">
             <p className="font-display text-base font-bold">BOLIVIA MARKET</p>
-            <p className="text-xs text-brand-300">Espacio del agente</p>
+            <p className="text-xs text-brand-300">Espacio del asesor</p>
           </div>
           <button
             type="button"
@@ -81,7 +83,7 @@ export default function PanelShellAgente({ children }) {
           Espacio de trabajo
         </p>
 
-        <nav className="space-y-1" aria-label="Navegación del agente">
+        <nav className="space-y-1" aria-label="Navegación del asesor">
           {enlaces.map(({ nombre, href, Icono }) => {
             const activo = esActivo(href);
 

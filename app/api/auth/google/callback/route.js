@@ -38,7 +38,6 @@ const RETORNO_ERROR = {
   usuario: "/acceso?error=",
   publicar: "/publicar?error=",
   trabaja: "/trabaja?error=",
-  invertir: "/invertir?error=",
   vincular: "/acceso?seleccionar=1&vinculacion=error&error="
 };
 

@@ -2,6 +2,10 @@
 const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
 
 const nextConfig = {
+  // Inversionistas solo por invitacion: la pagina publica se retiro.
+  async redirects() {
+    return [{ source: "/invertir", destination: "/", permanent: true }];
+  },
   async headers() {
     return [
       {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 
 // Cabecera de las paginas publicas (proyecto, propiedad, publicar,
-// invertir, trabaja). El inicio tiene la suya, con el buscador.
+// trabaja). El inicio tiene la suya, con el buscador.
 export default function CabeceraPublica({ conSesion = false, volver = null, ancho = "max-w-5xl" }) {
   return (
     <header className="border-b border-[#e2e6ec] bg-white">

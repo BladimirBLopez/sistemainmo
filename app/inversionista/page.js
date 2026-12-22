@@ -1,169 +1,151 @@
-"use client";
-import MenuCuenta from "@/components/MenuCuenta";
-import { Indicadores } from "@/components/ui";
-import { dinero } from "@/lib/formato";
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { FiTrendingUp, FiDollarSign, FiArrowUpRight, FiArrowDownLeft, FiPieChart } from "react-icons/fi";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { FiArrowDownLeft, FiArrowUpRight, FiTrendingUp } from "react-icons/fi";
+import CabeceraPortal from "@/components/CabeceraPortal";
+import { Encabezado, Indicadores, Seccion, Vacio } from "@/components/ui";
+import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
+import { resolverPerfilComercial } from "@/lib/autorizacion-usuario";
+import { datosPortalInversionista } from "@/lib/portal-inversionista";
+import { dinero, enlaceWhatsapp, fecha } from "@/lib/formato";
+import { ESTADOS_OBRA } from "@/lib/proyectos-opciones";
 
-const movTipo = { aporte:"Aporte", ganancia:"Ganancia", devolucion:"Devolución", retiro:"Retiro" };
-const movIcon = (t) => {
-  if (t === "aporte") return <FiArrowUpRight size={14} className="text-brand-500" />;
-  if (t === "ganancia") return <FiArrowUpRight size={14} className="text-emerald-500" />;
-  return <FiArrowDownLeft size={14} className="text-amber-500" />;
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Mis inversiones | BOLIVIA MARKET",
+  robots: { index: false, follow: false }
 };
 
 const TIPOS = { participacion: "Participación", prestamo: "Préstamo", terreno: "Aporte de terreno" };
 
-export default function InversionistaPortal() {
-  const router = useRouter();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [errorCarga, setErrorCarga] = useState("");
+const MOVIMIENTO = {
+  aporte: { texto: "Aporte", Icono: FiArrowUpRight, clase: "text-brand-700" },
+  ganancia: { texto: "Ganancia", Icono: FiTrendingUp, clase: "text-emerald-700" },
+  devolucion: { texto: "Devolución", Icono: FiArrowDownLeft, clase: "text-amber-700" }
+};
 
-  const cargar = useCallback(async () => {
-    setLoading(true);
-    setErrorCarga("");
-    setData(null);
+const WHATSAPP = "59169356292";
 
-    try {
-      const r = await fetch("/api/inversionista/mis-inversiones", {
-        cache: "no-store"
-      });
+// Totales por moneda: no se mezclan bolivianos con dolares.
+function sumar(filas, campo) {
+  const t = {};
+  for (const f of filas) t[f.moneda] = (t[f.moneda] || 0) + Number(f[campo] || 0);
+  return Object.entries(t).filter(([, v]) => v > 0).map(([m, v]) => dinero(v, m)).join(" + ") || "—";
+}
 
-      if (r.status === 401) {
-        router.replace("/acceso");
-        return;
-      }
+export default async function PortalInversionista() {
+  const token = (await cookies()).get(USUARIO_COOKIE_NAME)?.value;
+  const perfil = await resolverPerfilComercial(token, "inversionista").catch(() => null);
 
-      if (!r.ok) throw new Error("carga_fallida");
+  if (!perfil) redirect("/acceso");
 
-      setData(await r.json());
-    } catch {
-      setErrorCarga("No se pudo cargar el portal.");
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
-
-  useEffect(() => { cargar(); }, [cargar]);
-
-  if (loading) return <div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-gold-200 border-t-gold-500" /></div>;
-  if (errorCarga) return (
-    <main className="card mx-auto mt-12 max-w-md space-y-4">
-      <p role="alert">{errorCarga}</p>
-      <button className="btn-primary" onClick={cargar}>
-        Reintentar
-      </button>
-    </main>
-  );
-
-  if (!data) return null;
-
-  const inversiones = data.inversiones || [];
-  const movimientos = data.movimientos || [];
-  // Totales por moneda (no se mezclan bolivianos con dolares).
-  const vigentes = inversiones.filter(i => i.estado !== "anulada");
-  const suma = campo => {
-    const t = {};
-    for (const i of vigentes) t[i.moneda] = (t[i.moneda] || 0) + Number(i[campo] || 0);
-    return Object.entries(t).map(([m, v]) => dinero(v, m)).join(" + ") || "—";
-  };
-  const totalInvertido = suma("monto");
-  const totalAportado = suma("aportado");
-  const totalGanancias = suma("ganancias");
+  const { nombre, inversiones, movimientos } = await datosPortalInversionista(perfil.id);
+  const vigentes = inversiones.filter(i => i.estado === "vigente");
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-gold-50/30">
-      <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/80 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
-          <div>
-            <h1 className="font-display text-lg font-bold text-slate-900">Mis Inversiones</h1>
-            <p className="text-xs text-slate-400">{data.inversionista?.nombre || "Inversionista"}</p>
-          </div>
-          <MenuCuenta />
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#f4f6f8]">
+      <CabeceraPortal espacio="Inversionista" />
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
+        <Encabezado
+          titulo={`Hola, ${nombre.split(" ")[0] || "inversionista"}`}
+          descripcion="Tus inversiones, aportes y el avance de cada obra, al día."
+        />
+
         <Indicadores items={[
-          { titulo: "Invertido", valor: totalInvertido },
-          { titulo: "Aportado", valor: totalAportado, tono: "marca" },
-          { titulo: "Ganancias", valor: totalGanancias, tono: "ok" }
+          { titulo: "Comprometido", valor: sumar(vigentes, "monto") },
+          { titulo: "Aportado", valor: sumar(vigentes, "aportado") },
+          { titulo: "Ganancias recibidas", valor: sumar(inversiones, "ganancias"), tono: "ok" },
+          { titulo: "Devuelto", valor: sumar(inversiones, "devuelto"), tono: "neutro" }
         ]} />
 
-        <div>
-          <h2 className="font-display text-base font-bold text-slate-900 mb-4">Inversiones activas</h2>
+        <Seccion titulo="Tus inversiones">
           {inversiones.length === 0 ? (
-            <div className="vacio">Sin inversiones registradas.</div>
+            <Vacio titulo="Aún no hay inversiones registradas." texto="Cuando registremos tu inversión, la verás aquí con su avance." />
           ) : (
-            <div className="space-y-3">
-              {inversiones.map(inv => (
-                <div key={inv.id} className="card">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-600">
-                      <FiPieChart size={20} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display font-semibold text-slate-900">{inv.proyecto || "Proyecto"}</p>
-                      <p className="text-xs text-slate-400">{[TIPOS[inv.tipo] || "Inversión", inv.porcentaje ? `${Number(inv.porcentaje)}%` : null].filter(Boolean).join(" · ")}</p>
-                    </div>
-                    <span className={"badge-" + (inv.estado === "activa" ? "ok" : inv.estado === "completada" ? "brand" : "neutral")}>{inv.estado}</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-3">
-                    <div className="rounded-xl bg-slate-50 p-3 text-center">
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400">Monto</p>
-                      <p className="mt-1 text-sm font-bold num text-slate-900">{dinero(inv.monto, inv.moneda)}</p>
-                    </div>
-                    <div className="rounded-xl bg-emerald-50 p-3 text-center">
-                      <p className="text-[10px] uppercase tracking-wider text-emerald-500">Aportado</p>
-                      <p className="mt-1 text-sm font-bold num text-emerald-700">{dinero(inv.aportado, inv.moneda)}</p>
-                    </div>
-                    <div className="rounded-xl bg-gold-50 p-3 text-center">
-                      <p className="text-[10px] uppercase tracking-wider text-gold-500">Ganancias</p>
-                      <p className="mt-1 text-sm font-bold num text-gold-700">{dinero(inv.ganancias, inv.moneda)}</p>
-                    </div>
-                  </div>
-                  {inv.avance != null && (
-                    <div className="mt-4">
-                      <div className="flex justify-between text-xs text-slate-500 mb-1.5">
-                        <span>Avance del proyecto</span>
-                        <span className="font-semibold num">{inv.avance}%</span>
+            <ul className="space-y-3">
+              {inversiones.map(i => {
+                const aporte = Math.min(100, Math.round(Number(i.aportado) / Number(i.monto) * 100) || 0);
+                const avance = Math.min(100, Number(i.avance) || 0);
+                return (
+                  <li key={i.id} className="rounded-xl border border-[#e2e6ec] p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-brand-950">{i.proyecto}</p>
+                        <p className="text-xs text-slate-500">
+                          {[i.tipo === "participacion" && i.porcentaje ? `${Number(i.porcentaje)}% de participación` : TIPOS[i.tipo] || "Inversión",
+                            i.fecha_contrato && `contrato del ${fecha(i.fecha_contrato)}`].filter(Boolean).join(" · ")}
+                        </p>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-gold-400 transition-all duration-500" style={{ width: inv.avance + "%" }} />
-                      </div>
+                      <span className={i.estado === "vigente" ? "badge-brand" : "badge-neutral"}>
+                        {i.estado === "vigente" ? ESTADOS_OBRA[i.proyecto_estado] || "Vigente" : "Liquidada"}
+                      </span>
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
 
-        <div>
-          <h2 className="font-display text-base font-bold text-slate-900 mb-4">Movimientos recientes</h2>
-          {movimientos.length === 0 ? (
-            <div className="vacio">Sin movimientos registrados.</div>
-          ) : (
-            <div className="space-y-2">
-              {movimientos.map(m => (
-                <div key={m.id} className="card flex items-center justify-between !py-3.5">
-                  <div className="flex items-center gap-3">
-                    {movIcon(m.tipo)}
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">{movTipo[m.tipo] || m.tipo}</p>
-                      <p className="text-xs text-slate-400">{m.fecha?.slice(0,10) || "—"} · {m.metodo || ""}</p>
-                    </div>
-                  </div>
-                  <p className={"text-sm font-bold num " + (m.tipo === "ganancia" ? "text-emerald-700" : m.tipo === "aporte" ? "text-brand-700" : "text-amber-700")}>
-                    {dinero(m.monto, m.moneda)}
-                  </p>
-                </div>
-              ))}
-            </div>
+                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <dt className="flex justify-between text-xs text-slate-500">
+                          <span>Tu aporte</span>
+                          <span className="num">{dinero(i.aportado, i.moneda)} de {dinero(i.monto, i.moneda)}</span>
+                        </dt>
+                        <dd className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-full rounded-full bg-brand-700" style={{ width: `${aporte}%` }} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="flex justify-between text-xs text-slate-500">
+                          <span>Avance de obra</span>
+                          <span className="num">{avance}%{i.entrega && i.proyecto_estado !== "terminado" ? ` · entrega ${fecha(i.entrega)}` : ""}</span>
+                        </dt>
+                        <dd className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-full rounded-full bg-gold-500" style={{ width: `${avance}%` }} />
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {(Number(i.ganancias) > 0 || Number(i.devuelto) > 0) && (
+                      <p className="mt-3 text-xs text-slate-500">
+                        {Number(i.ganancias) > 0 && <>Ganancias: <b className="num font-semibold text-emerald-700">{dinero(i.ganancias, i.moneda)}</b></>}
+                        {Number(i.ganancias) > 0 && Number(i.devuelto) > 0 && " · "}
+                        {Number(i.devuelto) > 0 && <>Devuelto: <b className="num font-semibold text-slate-700">{dinero(i.devuelto, i.moneda)}</b></>}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </div>
+        </Seccion>
+
+        <Seccion titulo="Movimientos">
+          {movimientos.length === 0 ? (
+            <p className="text-sm text-slate-500">Aún no hay movimientos.</p>
+          ) : (
+            <ul className="divide-y divide-[#eef1f5]">
+              {movimientos.map(m => {
+                const t = MOVIMIENTO[m.tipo] || MOVIMIENTO.aporte;
+                return (
+                  <li key={m.id} className="flex items-center gap-3 py-3">
+                    <t.Icono className={`shrink-0 ${t.clase}`} size={16} aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-slate-800">{t.texto}</p>
+                      <p className="truncate text-xs text-slate-500">{m.proyecto} · {fecha(m.fecha)}</p>
+                    </div>
+                    <span className={`num shrink-0 text-sm font-semibold ${t.clase}`}>{dinero(m.monto, m.moneda)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Seccion>
+
+        <p className="text-center text-sm text-slate-500">
+          ¿Tienes una duda sobre tu inversión?{" "}
+          <a href={enlaceWhatsapp(WHATSAPP, `Hola, soy ${nombre}. Tengo una consulta sobre mi inversión.`)}
+            target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 hover:underline">
+            Escríbenos por WhatsApp
+          </a>
+        </p>
       </main>
     </div>
   );

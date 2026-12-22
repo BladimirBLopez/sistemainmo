@@ -1,7 +1,7 @@
 import CabeceraPublica from "@/components/CabeceraPublica";
 
 // Marco comun de las paginas publicas de solicitud:
-// /publicar, /invertir y /trabaja.
+// /publicar y /trabaja.
 export default function PaginaPublica({ conSesion, etiqueta, titulo, texto, pasos, children }) {
   return (
     <div className="min-h-screen">
