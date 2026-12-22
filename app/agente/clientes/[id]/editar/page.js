@@ -1,4 +1,4 @@
-import { Volver } from "@/components/ui";
+import { Encabezado } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -29,7 +29,7 @@ export default async function EditarClienteAgente({ params }) {
   return (
     <>
       <div className="mx-auto max-w-4xl space-y-4">
-        <Volver href={`/agente/clientes/${id}`} texto="Volver a la ficha" />
+        <Encabezado titulo="Editar contacto" volver={{ href: `/agente/clientes/${id}`, texto: "Volver a la ficha" }} />
         <FormularioCliente cliente={cliente} modo="agente" />
       </div>
     </>

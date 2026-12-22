@@ -1,4 +1,5 @@
 import { dinero, fecha } from "@/lib/formato";
+import { EMPRESA } from "@/lib/empresa";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
@@ -74,7 +75,7 @@ export default async function ReciboPage({ params }) {
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-4">
             <div>
               <h1 className="text-xl font-bold text-slate-900">Bolivia Market</h1>
-              <p className="text-xs text-slate-500">FALTA: NIT, dirección y logo</p>
+              <p className="text-xs text-slate-500">{EMPRESA.rubro} · {EMPRESA.direccion} · {EMPRESA.telefonoVisible}</p>
             </div>
             <div className="text-right">
               <p className="text-lg font-bold text-slate-900">
@@ -131,7 +132,7 @@ export default async function ReciboPage({ params }) {
             <div className="border-t border-slate-400 pt-2">Firma de quien recibe</div>
             <div className="border-t border-slate-400 pt-2">Firma del cliente</div>
           </div>
-          <p className="mt-6 text-center text-xs text-slate-400">FALTA: texto legal del recibo</p>
+          <p className="mt-6 text-center text-xs text-slate-400">Comprobante de pago emitido por {EMPRESA.nombre}.</p>
         </section>
       )}
     </div>

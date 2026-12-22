@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { sql } from "@/lib/db";
+import { sql, sqlAuth } from "@/lib/db";
 import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -12,14 +12,23 @@ export default async function InversionistasPage() {
   const store = await cookies();
   if (!(await verificarSesion(store.get(COOKIE_NAME)?.value))) redirect("/acceso");
 
-  const lista = await sql`
-    SELECT i.id, i.nombre, i.documento, i.telefono, i.email, i.estado,
-      i.usuario_id IS NOT NULL AS entro,
-      (SELECT COUNT(*)::int FROM public.inversiones v
-        WHERE v.inversionista_id = i.id AND v.estado = 'vigente') AS vigentes
-    FROM public.inversionistas i
-    ORDER BY i.creado_en DESC
-  `;
+  // El enlace con la cuenta (usuario_id) solo lo lee la conexion de
+  // acceso (sqlAuth); la comercial no tiene permiso sobre esa columna.
+  const [filas, conCuenta] = await Promise.all([
+    sql`
+      SELECT i.id, i.nombre, i.documento, i.telefono, i.email, i.estado,
+        (SELECT COUNT(*)::int FROM public.inversiones v
+          WHERE v.inversionista_id = i.id AND v.estado = 'vigente') AS vigentes
+      FROM public.inversionistas i
+      ORDER BY i.id DESC
+    `,
+    sqlAuth`
+      SELECT id::text AS id FROM public.inversionistas
+      WHERE usuario_id IS NOT NULL
+    `
+  ]);
+  const entraron = new Set(conCuenta.map(f => f.id));
+  const lista = filas.map(i => ({ ...i, entro: entraron.has(String(i.id)) }));
 
   return (
     <>

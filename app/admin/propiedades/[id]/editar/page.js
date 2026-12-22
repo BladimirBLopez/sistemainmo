@@ -4,7 +4,7 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
 import { cargarPropiedadParaEditar } from "@/lib/propiedad-edicion";
-import { Volver } from "@/components/ui";
+import { Encabezado } from "@/components/ui";
 import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
 import FotosPorAmbiente from "@/components/admin/FotosPorAmbiente";
 
@@ -30,7 +30,7 @@ export default async function EditarPropiedadPage({ params }) {
   return (
     <>
       <div className="mx-auto max-w-5xl space-y-4">
-        <Volver href={`/admin/propiedades?ficha=${id}`} texto="Volver a la ficha" />
+        <Encabezado titulo="Editar inmueble" volver={{ href: `/admin/propiedades?ficha=${id}`, texto: "Volver a la ficha" }} />
 
         <FormularioPropiedad
           propiedad={datos.propiedad}

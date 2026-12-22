@@ -115,15 +115,25 @@ export default function FichaContacto({ c, base, extra = null }) {
           <ul className="divide-y divide-slate-100">
             {c.inmuebles.map(p => {
               const [texto, clase] = RELACION[p.relacion];
+              const contenido = (
+                <>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800">{p.titulo}</p>
+                    <p className="text-xs text-slate-500">{p.tipo ? p.tipo[0].toUpperCase() + p.tipo.slice(1) : ""}{p.precio ? ` · ${dinero(p.precio, p.moneda)}` : ""}</p>
+                  </div>
+                  <span className={`${clase} text-[11px]`}>{texto}</span>
+                </>
+              );
+              // El asesor solo abre los inmuebles que tiene asignados.
               return (
                 <li key={`${p.relacion}-${p.id}`}>
-                  <Link href={`${base}/propiedades/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-800">{p.titulo}</p>
-                      <p className="text-xs text-slate-500">{p.tipo}{p.precio ? ` · ${dinero(p.precio, p.moneda)}` : ""}</p>
-                    </div>
-                    <span className={`${clase} text-[11px]`}>{texto}</span>
-                  </Link>
+                  {p.propia ? (
+                    <Link href={`${base}/propiedades/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
+                      {contenido}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center justify-between gap-3 py-3">{contenido}</div>
+                  )}
                 </li>
               );
             })}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ESTADOS_CAMPANA } from "@/lib/marketing/opciones";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
@@ -17,23 +18,8 @@ function montoMoneda(filas, moneda) {
   return filas.find(f => f.moneda === moneda)?.total || 0;
 }
 
-const estados = {
-  borrador: "Borrador",
-  programada: "Programada",
-  activa: "Activa",
-  pausada: "Pausada",
-  finalizada: "Finalizada",
-  cancelada: "Cancelada"
-};
-
-const colores = {
-  borrador: "badge-neutral",
-  programada: "badge-brand",
-  activa: "badge-ok",
-  pausada: "badge-warn",
-  finalizada: "badge-neutral",
-  cancelada: "badge-bad"
-};
+const estados = Object.fromEntries(Object.entries(ESTADOS_CAMPANA).map(([k, [t]]) => [k, t]));
+const colores = Object.fromEntries(Object.entries(ESTADOS_CAMPANA).map(([k, [, c]]) => [k, c]));
 
 export default async function MarketingPage() {
   const store = await cookies();

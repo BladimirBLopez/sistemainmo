@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OBJETIVOS_CAMPANA, TIPOS_CAMPANA, ESTADOS_CAMPANA } from "@/lib/marketing/opciones";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
@@ -172,17 +173,17 @@ export default async function CampanaPage({ params }) {
 
             <div>
               <p className="text-xs text-slate-500">Objetivo</p>
-              <p className="mt-1 font-semibold">{campana.objetivo}</p>
+              <p className="mt-1 font-semibold">{OBJETIVOS_CAMPANA[campana.objetivo] || campana.objetivo}</p>
             </div>
 
             <div>
               <p className="text-xs text-slate-500">Tipo</p>
-              <p className="mt-1 font-semibold">{campana.tipo}</p>
+              <p className="mt-1 font-semibold">{TIPOS_CAMPANA[campana.tipo] || campana.tipo}</p>
             </div>
 
             <div>
               <p className="text-xs text-slate-500">Estado</p>
-              <p className="mt-1 font-semibold">{campana.estado}</p>
+              <p className="mt-1"><span className={ESTADOS_CAMPANA[campana.estado]?.[1] || "badge-neutral"}>{ESTADOS_CAMPANA[campana.estado]?.[0] || campana.estado}</span></p>
             </div>
 
             <div>

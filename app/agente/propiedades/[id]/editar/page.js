@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 import { cargarPropiedadParaEditar } from "@/lib/propiedad-edicion";
-import { Volver } from "@/components/ui";
+import { Encabezado } from "@/components/ui";
 import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
 import FotosPorAmbiente from "@/components/admin/FotosPorAmbiente";
 
@@ -21,7 +21,7 @@ export default async function EditarPropiedadAgente({ params }) {
   return (
     <>
       <div className="mx-auto max-w-5xl space-y-4">
-        <Volver href={`/agente/propiedades/${id}`} texto="Volver a la ficha" />
+        <Encabezado titulo="Editar inmueble" volver={{ href: `/agente/propiedades/${id}`, texto: "Volver a la ficha" }} />
 
         <FormularioPropiedad propiedad={datos.propiedad} modo="agente" />
 

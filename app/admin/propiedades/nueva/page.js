@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Volver } from "@/components/ui";
+import { Encabezado } from "@/components/ui";
 import FormularioPropiedad from "@/components/admin/FormularioPropiedad";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function NuevaPropiedadPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <Volver href="/admin/propiedades" texto="Inmuebles" />
+      <Encabezado titulo="Nuevo inmueble" volver={{ href: "/admin/propiedades", texto: "Inmuebles" }} />
 
       <FormularioPropiedad proyectos={proyectos} />
     </div>

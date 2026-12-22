@@ -1,6 +1,7 @@
 "use client";
 
 import { normalizarNumero } from "@/lib/normalizar-numero";
+import { OBJETIVOS_CAMPANA, TIPOS_CAMPANA, ESTADOS_CAMPANA } from "@/lib/marketing/opciones";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -101,12 +102,7 @@ export default function FormularioCampana({ campana = null }) {
                 Objetivo
               </label>
               <select name="objetivo" defaultValue={campana?.objetivo || "captacion"} className={campo}>
-                <option value="captacion">Captación de leads</option>
-                <option value="trafico">Tráfico</option>
-                <option value="reconocimiento">Reconocimiento</option>
-                <option value="interaccion">Interacción</option>
-                <option value="ventas">Ventas</option>
-                <option value="otro">Otro</option>
+                {Object.entries(OBJETIVOS_CAMPANA).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
             </div>
 
@@ -115,9 +111,7 @@ export default function FormularioCampana({ campana = null }) {
                 Tipo de campaña
               </label>
               <select name="tipo" defaultValue={campana?.tipo || "paga"} className={campo}>
-                <option value="paga">Publicidad pagada</option>
-                <option value="organica">Orgánica</option>
-                <option value="mixta">Mixta</option>
+                {Object.entries(TIPOS_CAMPANA).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
             </div>
           </div>
@@ -127,12 +121,7 @@ export default function FormularioCampana({ campana = null }) {
               Estado
             </label>
             <select name="estado" defaultValue={campana?.estado || "borrador"} className={campo}>
-              <option value="borrador">Borrador</option>
-              <option value="programada">Programada</option>
-              <option value="activa">Activa</option>
-              <option value="pausada">Pausada</option>
-              <option value="finalizada">Finalizada</option>
-              <option value="cancelada">Cancelada</option>
+              {Object.entries(ESTADOS_CAMPANA).map(([v, [t]]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </div>
         </div>
