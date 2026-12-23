@@ -1,5 +1,6 @@
 import { LuCircleCheck, LuClock } from "react-icons/lu";
 import FormularioSolicitud from "@/components/FormularioSolicitud";
+import TarjetaGoogle from "@/components/TarjetaGoogle";
 import { obtenerAccesoComercial } from "@/lib/autorizacion-usuario";
 import { misSolicitudes } from "@/lib/solicitudes";
 
@@ -17,18 +18,12 @@ export default async function BloqueSolicitud({ tipo, token, usuario, error }) {
 
   if (!usuario) {
     return (
-      <section className="card space-y-4 text-center">
-        {error && <p role="alert" className="alert alert-warn text-left">{error}</p>}
-        <h2 className="font-display text-xl font-semibold text-brand-950">Primero, entra con Google</h2>
-        <p className="mx-auto max-w-[46ch] text-sm text-slate-600">
-          Usamos tu cuenta de Google para saber que eres tú. Con esa misma cuenta
-          entrarás a {cfg.nombreEspacio} cuando te aprobemos. No necesitas contraseña.
-        </p>
-        <a href={`/api/auth/google?destino=${cfg.destino}`} rel="noreferrer"
-          className="btn-primary inline-flex w-full justify-center py-3 sm:w-auto sm:px-10">
-          Continuar con Google
-        </a>
-      </section>
+      <TarjetaGoogle
+        titulo="Postula en un minuto"
+        texto={`Entra con tu cuenta de Google y déjanos tu celular. Con esa misma cuenta entrarás a ${cfg.nombreEspacio} cuando te aprobemos.`}
+        destino={cfg.destino}
+        error={error}
+      />
     );
   }
 

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { LuBriefcase, LuSend, LuUserCheck } from "react-icons/lu";
+import { LuBriefcase, LuDollarSign, LuSend, LuSmartphone, LuTarget, LuUserCheck } from "react-icons/lu";
 import BloqueSolicitud from "@/components/BloqueSolicitud";
 import PaginaPublica from "@/components/PaginaPublica";
 import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario";
@@ -18,6 +18,12 @@ const PASOS = [
   { Icono: LuBriefcase, titulo: "Empiezas", texto: "Entras con la misma cuenta y recibes clientes." }
 ];
 
+const VENTAJAS = [
+  { Icono: LuTarget, titulo: "Clientes asignados", texto: "Los interesados te llegan solos, por turno." },
+  { Icono: LuSmartphone, titulo: "Todo desde tu celular", texto: "Tus interesados, visitas, inmuebles y agenda en un solo lugar." },
+  { Icono: LuDollarSign, titulo: "Tus comisiones a la vista", texto: "Ves cuánto ganas por cada venta y cuándo se te paga." }
+];
+
 export default async function TrabajaPage({ searchParams }) {
   const token = (await cookies()).get(USUARIO_COOKIE_NAME)?.value;
   const usuario = token ? await verificarSesionUsuario(token).catch(() => null) : null;
@@ -29,6 +35,7 @@ export default async function TrabajaPage({ searchParams }) {
       etiqueta="Asesores"
       titulo="Trabaja con nosotros como asesor"
       texto="Te asignamos clientes interesados automáticamente y gestionas todo desde tu celular."
+      ventajas={VENTAJAS}
       pasos={PASOS}
     >
       <BloqueSolicitud tipo="asesor" token={token} usuario={usuario} error={error} />

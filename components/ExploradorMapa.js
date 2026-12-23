@@ -393,14 +393,163 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
           />
         )}
 
-        <div className="flex items-center gap-2 px-4 py-3 lg:px-8">
-          <Link href="/" className="mr-auto min-w-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-4 py-3 lg:flex lg:gap-6 lg:px-6">
+          <Link href="/" className="min-w-0 lg:shrink-0">
             <Marca etiqueta="Constructora y bienes raíces" />
           </Link>
 
+          <form
+            role="search"
+            onSubmit={buscar}
+            className="order-last col-span-3 mt-1 flex w-full items-center gap-2 rounded-full border border-slate-300 bg-white py-1.5 pl-4 pr-1.5 shadow-soft lg:order-none lg:mt-0 lg:max-w-2xl lg:flex-1"
+          >
+            <LuSearch className="shrink-0 text-slate-500" size={18} aria-hidden="true" />
+            <input
+              key={q}
+              name="q"
+              type="search"
+              defaultValue={q}
+              maxLength={100}
+              aria-label="Buscar inmuebles"
+              placeholder="Zona, barrio o palabra clave"
+              className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-brand-950 focus:border-transparent focus:outline-none focus:ring-0"
+            />
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Más filtros"
+                aria-expanded={menu === "filtros"}
+                onClick={() => setMenu(menu === "filtros" ? "" : "filtros")}
+                className={
+                  "flex h-10 w-10 items-center justify-center rounded-full border " +
+                  ((operacion || filtrosActivos)
+                    ? "border-brand-500 bg-brand-50 text-brand-700"
+                    : "border-slate-200 bg-white text-slate-700")
+                }
+              >
+                <LuSlidersHorizontal size={18} />
+              </button>
+              {menu === "filtros" && (
+                <div className="fixed inset-x-3 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="font-display text-lg font-bold text-brand-950">
+                      Más filtros
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setMenu("")}
+                      className="rounded-lg border px-3 py-1 text-sm"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <label className="block text-xs font-semibold text-slate-600">
+                      Departamento
+                      <select
+                        name="departamento"
+                        form="filtros-inmobiliarios"
+                        defaultValue={filtros.departamento || ""}
+                        className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                      >
+                        <option value="">Toda Bolivia</option>
+                        {DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}
+                      </select>
+                    </label>
+
+                    <label className="block text-xs font-semibold text-slate-600">
+                      Operación
+                      <select
+                        name="operacion"
+                        form="filtros-inmobiliarios"
+                        defaultValue={operacion}
+                        className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                      >
+                        {OPERACIONES.map(([v, t]) => (
+                          <option key={v} value={v}>{t}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block text-xs font-semibold text-slate-600">
+                      Moneda
+                      <select
+                        name="moneda"
+                        form="filtros-inmobiliarios"
+                        defaultValue={filtros.moneda || ""}
+                        className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                      >
+                        <option value="">Cualquier moneda</option>
+                        <option value="BOB">Bolivianos (Bs)</option>
+                        <option value="USD">Dólares (USD)</option>
+                      </select>
+                    </label>
+
+                    <p className="text-xs text-slate-500">
+                      Selecciona una moneda para filtrar por precio.
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        ["min", "Precio mínimo"],
+                        ["max", "Precio máximo"],
+                        ["dormitorios", "Dormitorios mín."],
+                        ["banos", "Baños mín."],
+                        ["superficie", "Superficie mín. m²"]
+                      ].map(([nombre, etiqueta]) => (
+                        <label key={nombre} className="block text-xs font-semibold text-slate-600">
+                          {etiqueta}
+                          <input
+                            form="filtros-inmobiliarios"
+                            name={nombre}
+                            type="number"
+                            min="0"
+                            step={nombre === "dormitorios" || nombre === "banos" ? "1" : "0.01"}
+                            defaultValue={filtros[nombre] ?? ""}
+                            placeholder="Sin límite"
+                            className="mt-1 w-full rounded-xl border-slate-200 text-sm"
+                          />
+                        </label>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 border-t pt-4">
+                      <Link
+                        href={hrefDe({
+                          operacion: "",
+                          departamento: "",
+                          moneda: "",
+                          min: "",
+                          max: "",
+                          dormitorios: "",
+                          banos: "",
+                          superficie: ""
+                        })}
+                        scroll={false}
+                        onClick={() => setMenu("")}
+                        className="rounded-xl border px-3 py-3 text-center text-sm font-semibold"
+                      >
+                        Limpiar
+                      </Link>
+
+                      <button
+                        type="submit"
+                        form="filtros-inmobiliarios"
+                        className="rounded-xl bg-brand-800 px-3 py-3 text-sm font-bold text-white"
+                      >
+                        Aplicar filtros
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </form>
+
           <Link
             href={hrefLista}
-            className="btn-primary btn-sm shrink-0 whitespace-nowrap"
+            className="btn-primary btn-sm shrink-0 whitespace-nowrap lg:ml-auto"
           >
             <LuList size={14} aria-hidden="true" /> Ver lista
           </Link>
@@ -408,163 +557,17 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
           <BotonIngresar conSesion={conSesion} className="btn-ghost btn-sm shrink-0 whitespace-nowrap" />
         </div>
 
-        <form
-          role="search"
-          onSubmit={buscar}
-          className="mx-4 mb-3 flex items-center gap-2 rounded-full border border-slate-300 bg-white py-1.5 pl-4 pr-1.5 shadow-soft"
-        >
-          <LuSearch className="shrink-0 text-slate-500" size={18} aria-hidden="true" />
-          <input
-            key={q}
-            name="q"
-            type="search"
-            defaultValue={q}
-            maxLength={100}
-            aria-label="Buscar inmuebles"
-            placeholder="Zona, barrio o palabra clave"
-            className="min-w-0 flex-1 border-0 bg-transparent p-1 text-sm text-brand-950 focus:border-transparent focus:outline-none focus:ring-0"
-          />
-          <div className="relative">
-            <button
-              type="button"
-              aria-label="Más filtros"
-              aria-expanded={menu === "filtros"}
-              onClick={() => setMenu(menu === "filtros" ? "" : "filtros")}
-              className={
-                "flex h-10 w-10 items-center justify-center rounded-full border " +
-                ((operacion || filtrosActivos)
-                  ? "border-brand-500 bg-brand-50 text-brand-700"
-                  : "border-slate-200 bg-white text-slate-700")
-              }
-            >
-              <LuSlidersHorizontal size={18} />
-            </button>
-            {menu === "filtros" && (
-              <div className="fixed inset-x-3 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px]">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-brand-950">
-                    Más filtros
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setMenu("")}
-                    className="rounded-lg border px-3 py-1 text-sm"
-                  >
-                    Cerrar
-                  </button>
-                </div>
 
-                <div className="space-y-4">
-                  <label className="block text-xs font-semibold text-slate-600">
-                    Departamento
-                    <select
-                      name="departamento"
-                      form="filtros-inmobiliarios"
-                      defaultValue={filtros.departamento || ""}
-                      className="mt-1 w-full rounded-xl border-slate-200 text-sm"
-                    >
-                      <option value="">Toda Bolivia</option>
-                      {DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                  </label>
-
-                  <label className="block text-xs font-semibold text-slate-600">
-                    Operación
-                    <select
-                      name="operacion"
-                      form="filtros-inmobiliarios"
-                      defaultValue={operacion}
-                      className="mt-1 w-full rounded-xl border-slate-200 text-sm"
-                    >
-                      {OPERACIONES.map(([v, t]) => (
-                        <option key={v} value={v}>{t}</option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="block text-xs font-semibold text-slate-600">
-                    Moneda
-                    <select
-                      name="moneda"
-                      form="filtros-inmobiliarios"
-                      defaultValue={filtros.moneda || ""}
-                      className="mt-1 w-full rounded-xl border-slate-200 text-sm"
-                    >
-                      <option value="">Cualquier moneda</option>
-                      <option value="BOB">Bolivianos (Bs)</option>
-                      <option value="USD">Dólares (USD)</option>
-                    </select>
-                  </label>
-
-                  <p className="text-xs text-slate-500">
-                    Selecciona una moneda para filtrar por precio.
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      ["min", "Precio mínimo"],
-                      ["max", "Precio máximo"],
-                      ["dormitorios", "Dormitorios mín."],
-                      ["banos", "Baños mín."],
-                      ["superficie", "Superficie mín. m²"]
-                    ].map(([nombre, etiqueta]) => (
-                      <label key={nombre} className="block text-xs font-semibold text-slate-600">
-                        {etiqueta}
-                        <input
-                          form="filtros-inmobiliarios"
-                          name={nombre}
-                          type="number"
-                          min="0"
-                          step={nombre === "dormitorios" || nombre === "banos" ? "1" : "0.01"}
-                          defaultValue={filtros[nombre] ?? ""}
-                          placeholder="Sin límite"
-                          className="mt-1 w-full rounded-xl border-slate-200 text-sm"
-                        />
-                      </label>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 border-t pt-4">
-                    <Link
-                      href={hrefDe({
-                        operacion: "",
-                        departamento: "",
-                        moneda: "",
-                        min: "",
-                        max: "",
-                        dormitorios: "",
-                        banos: "",
-                        superficie: ""
-                      })}
-                      scroll={false}
-                      onClick={() => setMenu("")}
-                      className="rounded-xl border px-3 py-3 text-center text-sm font-semibold"
-                    >
-                      Limpiar
-                    </Link>
-
-                    <button
-                      type="submit"
-                      form="filtros-inmobiliarios"
-                      className="rounded-xl bg-brand-800 px-3 py-3 text-sm font-bold text-white"
-                    >
-                      Aplicar filtros
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </form>
 
         <form
           id="filtros-inmobiliarios"
           onSubmit={aplicarFiltros}
         />
 
+        <div className="flex flex-col gap-2.5 pb-3 lg:flex-row lg:items-center lg:gap-4 lg:px-6">
         <nav
           aria-label="Operación inmobiliaria"
-          className="flex items-center gap-1.5 overflow-x-auto px-4 pb-3"
+          className="mx-4 inline-flex shrink-0 items-center gap-1 self-start overflow-x-auto rounded-xl bg-slate-100 p-1 lg:mx-0"
         >
           {OPERACIONES.map(([valor, etiqueta]) => (
             <Link
@@ -573,10 +576,10 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
               scroll={false}
               aria-current={operacion === valor ? "true" : undefined}
               className={
-                "shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition " +
+                "shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition " +
                 (operacion === valor
-                  ? "bg-brand-800 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200")
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900")
               }
             >
               {valor === "venta" ? "Comprar" :
@@ -587,7 +590,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
 
         <nav
           aria-label="Tipo de inmueble"
-          className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex min-w-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {FICHAS.map(({ valor, etiqueta, Icono }) => {
             const activa = tipo === valor;
@@ -598,7 +601,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
                 scroll={false}
                 aria-current={activa ? "true" : undefined}
                 className={
-                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold " +
+                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium " +
                   (activa
                     ? "border-brand-800 bg-brand-800 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
@@ -610,6 +613,7 @@ export default function ExploradorMapa({ q = "", operacion = "", tipo = "", filt
             );
           })}
         </nav>
+        </div>
       </header>
 
       <div className="relative min-h-0 flex-1 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,38%)]">
