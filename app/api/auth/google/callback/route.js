@@ -20,7 +20,6 @@ import {
   limpiarCookieGoogle
 } from "@/lib/oauth-google";
 import { obtenerClaveIpUsuario } from "@/lib/login-ip";
-import { hashDispositivoDe } from "@/lib/dispositivo-confiable";
 import { reservarIntentoUsuario } from "@/lib/limites";
 
 export const runtime = "nodejs";
@@ -171,8 +170,7 @@ export async function GET(request) {
     const { token, vinculados } = await iniciarSesionUsuario(
       acceso.usuarioId,
       acceso.sessionVersion,
-      await hashSesionAnterior(request.cookies),
-      hashDispositivoDe(request.cookies)
+      await hashSesionAnterior(request.cookies)
     );
 
     // Si al entrar se conecto a fichas ya existentes (cliente,

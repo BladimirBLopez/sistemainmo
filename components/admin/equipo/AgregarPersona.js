@@ -158,12 +158,6 @@ export default function AgregarPersona() {
         {conClave && <CampoProvisoria valor={clave} alCambiar={setClave} />}
       </div>
 
-      {(rol === "admin" || conClave) && (
-        <p className="alert alert-info text-sm">
-          Te pediremos confirmar que eres tú (código o huella).
-        </p>
-      )}
-
       {error && <p role="alert" className="alert alert-bad text-sm">{error}</p>}
 
       <div className="flex flex-wrap justify-end gap-2">

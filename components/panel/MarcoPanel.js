@@ -12,7 +12,6 @@ import HojaInferior from "@/components/HojaInferior";
 import { ContextoMarco } from "./Volver";
 import { MENUS, itemDeRuta, esActivo, pestanasDe } from "./menus";
 import Marca from "./Marca";
-import ConfirmarIdentidad from "@/components/seguridad/ConfirmarIdentidad";
 
 // Menu completo: lateral en computadora y hoja "Mas" en el celular.
 // En la hoja se omiten las secciones que ya estan en la barra inferior.
@@ -76,7 +75,7 @@ function MenuCompleto({ menu, ruta, enHoja = false, plegado = false }) {
 }
 
 // Perfil al pie del menu lateral: quien entro y sus opciones.
-function Perfil({ usuario, etiqueta, plegado, cuenta = [] }) {
+function Perfil({ usuario, etiqueta, plegado }) {
   return (
     <Menu.Root>
       <Menu.Trigger
@@ -102,13 +101,6 @@ function Perfil({ usuario, etiqueta, plegado, cuenta = [] }) {
             <p className="truncate text-xs text-slate-500">{usuario.email}</p>
           </div>
           <Menu.Separator className="-mx-1 my-1 h-px bg-slate-100" />
-          {cuenta.map(({ nombre, Icono, href }) => (
-            <Menu.Item key={href} asChild>
-              <Link href={href} className="flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 outline-none data-[highlighted]:bg-slate-100 data-[highlighted]:text-slate-900">
-                <Icono size={16} className="text-slate-400" aria-hidden="true" /> {nombre}
-              </Link>
-            </Menu.Item>
-          ))}
           <Menu.Item asChild>
             <Link href="/acceso?seleccionar=1" className="flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 outline-none data-[highlighted]:bg-slate-100 data-[highlighted]:text-slate-900">
               <LuUser size={16} className="text-slate-400" aria-hidden="true" /> Mi cuenta
@@ -199,7 +191,7 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
           </div>
           <div className="border-t border-slate-200/70 p-3">
             {usuario ? (
-              <Perfil usuario={usuario} etiqueta={menu.etiqueta} plegado={plegado} cuenta={menu.cuenta} />
+              <Perfil usuario={usuario} etiqueta={menu.etiqueta} plegado={plegado} />
             ) : (
               <div className="space-y-0.5">
                 <Link href="/acceso?seleccionar=1"
@@ -324,12 +316,6 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
           )}
           <MenuCompleto menu={menu} ruta={ruta} enHoja />
           <div className="mt-5 space-y-0.5 rounded-2xl bg-slate-50 p-1.5">
-            {menu.cuenta?.map(({ nombre, Icono, href }) => (
-              <Link key={href} href={href}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 active:bg-slate-100">
-                <Icono size={18} aria-hidden="true" /> {nombre}
-              </Link>
-            ))}
             <Link href="/acceso?seleccionar=1"
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 active:bg-slate-100">
               <LuUser size={18} aria-hidden="true" /> Mi cuenta
@@ -337,8 +323,6 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
             <BotonSalir />
           </div>
         </HojaInferior>
-
-        {espacio === "admin" && <ConfirmarIdentidad />}
 
         {!unSoloCrear && (
           <HojaInferior abierta={hoja === "crear"} alCerrar={() => setHoja(null)} titulo="Crear">

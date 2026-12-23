@@ -3,9 +3,8 @@ import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { obtenerAgenteDeRequest } from "@/lib/autorizacion-agente";
 
-// Una sola puerta: /acceso. El admin necesita rol admin y
-// el dispositivo de seguridad verificado; el agente, una
-// cuenta vinculada a un agente activo.
+// Una sola puerta: /acceso. El admin necesita rol admin; el
+// agente, una cuenta vinculada a un agente activo.
 export async function middleware(request) {
   const ruta = request.nextUrl.pathname;
   const api = ruta.startsWith("/api/");

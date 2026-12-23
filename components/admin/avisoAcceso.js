@@ -7,7 +7,6 @@ import { EMPRESA } from "@/lib/empresa";
 const SITIO = "https://sistemainmo.vercel.app/acceso";
 
 // Mensaje de WhatsApp: "tu acceso esta listo, entra con tu Gmail".
-// Al administrador se le avisa ademas que activara su verificacion.
 // Con clave: le llegan su correo y su contraseña provisoria.
 export function mensajeAcceso({ nombre, email, telefono, tipo, clave }) {
   const texto = clave
@@ -15,12 +14,10 @@ export function mensajeAcceso({ nombre, email, telefono, tipo, clave }) {
       `Entra en: ${SITIO}\n` +
       `Correo: ${email}\n` +
       `Contraseña provisoria: ${clave}\n\n` +
-      `Al entrar te pedirá crear tu propia contraseña` +
-      (tipo === "admin" ? " y activar tu verificación (app de códigos o huella)." : ".")
+      `Al entrar te pedirá crear tu propia contraseña.`
     : tipo === "admin"
     ? `Hola ${nombre}, te agregamos como administrador de ${EMPRESA.nombre}. ` +
-      `Entra en ${SITIO} con tu cuenta de Google (${email}). ` +
-      `La primera vez te pediremos activar tu verificación: app de códigos o huella.`
+      `Entra en ${SITIO} con tu cuenta de Google (${email}).`
     : `Hola ${nombre}, tu acceso a ${EMPRESA.nombre} ya está listo. ` +
       `Entra en ${SITIO} con tu cuenta de Google (${email}) y verás tu información.`;
 

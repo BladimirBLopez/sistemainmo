@@ -9,14 +9,13 @@ import {
 } from "@/lib/auth-usuario";
 import {
   obtenerAccesoComercial,
-  obtenerEstadoMfaUsuario,
   obtenerAdministradorCentral
 } from "@/lib/autorizacion-usuario";
 
 import { createElement as h } from "react";
 import {
   LuBriefcase, LuChevronRight, LuLayoutDashboard, LuHouse,
-  LuClock, LuCirclePlus, LuSearch, LuTrendingUp, LuKeyRound, LuShieldCheck, LuArrowRight
+  LuClock, LuCirclePlus, LuSearch, LuTrendingUp, LuKeyRound, LuArrowRight
 } from "react-icons/lu";
 import Marca from "@/components/panel/Marca";
 import { Avatar } from "@/components/ui";
@@ -92,35 +91,17 @@ export default async function Page({ searchParams }) {
     }
   };
 
-  let estadoMfa = null;
-  let administrador = null;
+  const administrador = await obtenerAdministradorCentral(token)
+    .catch(error => { console.error("Acceso admin:", error?.code); return null; });
 
-  try {
-    estadoMfa = await obtenerEstadoMfaUsuario(token);
-
-    if (estadoMfa?.administrador) {
-      administrador = await obtenerAdministradorCentral(token);
-    }
-  } catch (error) {
-    console.error("Estado MFA:", error?.code);
-  }
-
-  // Administrador: paso 2 (confirmar identidad) antes de todo,
-  // como Google o un banco. Ya confirmado y sin otros espacios,
-  // entra directo al panel.
-  // Recien agregado como administrador (bienvenida): tambien
-  // va directo al paso 2 para activar su verificacion.
-  if (estadoMfa?.administrador && !administrador && (!seleccionar || bienvenida)) {
-    redirect("/acceso/verificar");
-  }
-
+  // Solo administrador: entra directo al panel. Con un solo
+  // espacio, entra directo a ese espacio.
   if (!seleccionar) {
-
     if (administrador && perfiles.length === 0) {
       redirect("/admin");
     }
 
-    if (perfiles.length === 1 && !estadoMfa?.administrador) {
+    if (perfiles.length === 1 && !administrador) {
       redirect(espacios[perfiles[0].rol].href);
     }
   }
@@ -132,13 +113,11 @@ export default async function Page({ searchParams }) {
   const postulacion = solicitudes.find(x => x.tipo === "asesor")?.estado ?? null;
 
   const espaciosDisponibles = [
-    estadoMfa?.administrador && {
-      href: administrador ? "/admin" : "/acceso/verificar",
+    administrador && {
+      href: "/admin",
       Icono: LuLayoutDashboard,
       nombre: "Panel administrativo",
-      texto: administrador
-        ? "Inventario, ventas, cobranza y equipo."
-        : "Confirma que eres tú para entrar."
+      texto: "Inventario, ventas, cobranza y equipo."
     },
     ...perfiles.map(perfil => ({
       href: espacios[perfil.rol].href,
@@ -150,14 +129,14 @@ export default async function Page({ searchParams }) {
 
   const ROLES = { agente: "Asesor", cliente: "Cliente", inversionista: "Inversionista" };
   const roles = [
-    estadoMfa?.administrador && "Administración",
+    administrador && "Administración",
     ...perfiles.map(p => ROLES[p.rol])
   ].filter(Boolean);
 
   const opciones = [
     { href: "/publicar", Icono: LuCirclePlus, tono: "bg-brand-50 text-brand-600",
       nombre: "Publicar mi propiedad", texto: "La revisamos y la publicamos por ti." },
-    !perfiles.some(p => p.rol === "agente") && !estadoMfa?.administrador && {
+    !perfiles.some(p => p.rol === "agente") && !administrador && {
       href: "/trabaja",
       Icono: postulacion === "pendiente" ? LuClock : LuBriefcase,
       tono: "bg-sky-50 text-sky-600",
@@ -175,10 +154,8 @@ export default async function Page({ searchParams }) {
       nombre: clave?.tieneClave ? "Cambiar mi contraseña" : "Crear una contraseña",
       texto: clave?.tieneClave
         ? `Entras con ${usuario.email} y tu contraseña.`
-        : `Para entrar también con ${usuario.email} y contraseña, sin Google.` },
-    administrador && { href: "/admin/seguridad", Icono: LuShieldCheck,
-      nombre: "Seguridad", texto: "App de códigos, códigos de respaldo y equipos recordados." }
-  ].filter(Boolean);
+        : `Para entrar también con ${usuario.email} y contraseña, sin Google.` }
+  ];
 
   const Fila = ({ href, Icono, tono = "bg-slate-100 text-slate-600", nombre, texto }) => (
     <li>

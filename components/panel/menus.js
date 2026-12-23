@@ -1,7 +1,7 @@
 import {
   LuLayoutDashboard, LuHouse, LuUsers, LuUserCheck, LuTarget, LuCalendar, LuFileText,
   LuCreditCard, LuChartColumn, LuBriefcase, LuShoppingBag, LuDollarSign,
-  LuTruck, LuTrendingUp, LuChartPie, LuShieldCheck
+  LuTruck, LuTrendingUp, LuChartPie
 } from "react-icons/lu";
 
 // Menus de los paneles. Un solo lugar para el menu lateral (computadora),
@@ -12,7 +12,6 @@ import {
 //  - color: tono del icono en la hoja "Mas" (por seccion o por item).
 //  - alias: rutas que pertenecen a otro item (la ficha de un asesor
 //    se abre desde Equipo).
-//  - cuenta: opciones de la propia cuenta (menu del perfil y hoja "Mas").
 
 export const MENUS = {
   admin: {
@@ -77,7 +76,6 @@ export const MENUS = {
       }
     ],
     pestanas: ["/admin", "/admin/leads", "/admin/propiedades", "/admin/ventas"],
-    cuenta: [{ nombre: "Seguridad", Icono: LuShieldCheck, href: "/admin/seguridad" }],
     crear: [
       { nombre: "Nuevo interesado", href: "/admin/leads/nuevo", Icono: LuTarget },
       { nombre: "Nuevo contacto", href: "/admin/clientes/nuevo", Icono: LuUsers },

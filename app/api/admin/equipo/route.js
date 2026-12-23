@@ -68,7 +68,7 @@ export async function POST(request) {
       : await rechazarSolicitud(identidad.id, d.id);
 
     if (!r.ok) {
-      return responder({ error: r.error, confirmar: r.confirmar === true }, r.status);
+      return responder({ error: r.error }, r.status);
     }
 
     return responder(r);

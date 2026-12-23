@@ -39,6 +39,9 @@ export default function AccesoUsuario({
     errorGoogle || ""
   );
   const [terminado, setTerminado] = useState(false);
+  // Con Google disponible, el correo y la contraseña quedan
+  // plegados: casi todos entran con Google en un toque.
+  const [conCorreo, setConCorreo] = useState(false);
 
   const token = useRef(null);
   const iniciado = useRef(false);
@@ -389,17 +392,24 @@ export default function AccesoUsuario({
           }, "Pide una nueva por WhatsApp")))
   );
 
-  // Ingreso: una sola puerta, como los sistemas profesionales.
-  // Con Google (la cuenta se crea sola) o con el correo y la
-  // contraseña que te dio el administrador o que creaste en Mi cuenta.
+  // Ingreso: una sola puerta. Con Google (la cuenta se crea
+  // sola) o, plegado debajo, con el correo y la contraseña que
+  // te dio el administrador o que creaste en Mi cuenta.
   const ingreso = acceso && googleDisponible
     ? [
         h(OpcionesIngreso, { key: "g", desactivado: ocupado, motivos: false }),
         formulario && h("div", { key: "o", className: "flex items-center gap-3 text-xs text-slate-400" },
           h("span", { className: "h-px flex-1 bg-slate-200" }),
-          "o entra con tu correo",
+          "o",
           h("span", { className: "h-px flex-1 bg-slate-200" })),
-        formulario
+        formulario && (conCorreo
+          ? formulario
+          : h("button", {
+              key: "c",
+              type: "button",
+              onClick: () => setConCorreo(true),
+              className: "btn-secondary w-full"
+            }, "Entrar con correo y contraseña"))
       ]
     : [formulario];
 
