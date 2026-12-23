@@ -316,3 +316,18 @@ export function Avatar({ nombre, tam = "md", className = "" }) {
     </span>
   );
 }
+
+// Sección de un formulario: en computadora el título y su ayuda a la
+// izquierda y los campos a la derecha (como los ajustes de Stripe o
+// Linear); en el celular, uno sobre otro.
+export function SeccionForm({ titulo, descripcion, hidden, children }) {
+  return (
+    <section hidden={hidden} className="grid gap-3 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8 [&[hidden]]:hidden">
+      <div className="lg:pt-5">
+        <h2 className="font-display text-base font-semibold text-slate-900">{titulo}</h2>
+        {descripcion && <p className="mt-1 text-sm text-slate-500">{descripcion}</p>}
+      </div>
+      <div className="card space-y-4">{children}</div>
+    </section>
+  );
+}

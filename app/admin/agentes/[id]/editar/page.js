@@ -30,7 +30,7 @@ export default async function EditarAgentePage({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="mx-auto max-w-5xl space-y-5">
         <Encabezado
           titulo="Editar asesor"
           descripcion="Modifica sus datos o su estado de acceso."

@@ -46,7 +46,7 @@ export default async function EditarLeadPage({ params }) {
 
   return (
     <>
-      <div className="animate-entrada mx-auto max-w-4xl space-y-5">
+      <div className="animate-entrada mx-auto max-w-5xl space-y-5">
 
         <Encabezado
           titulo="Editar interesado"

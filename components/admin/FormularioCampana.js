@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import { SeccionForm } from "@/components/ui";
 
 const campo = "input";
 
@@ -61,10 +62,7 @@ export default function FormularioCampana({ campana = null }) {
     <form ref={formRef} onSubmit={guardar} className="space-y-6">
       <AvisoCambios />
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">
-          Información de la campaña
-        </h3>
+      <SeccionForm titulo="Información de la campaña" descripcion="Nombre, canal y objetivo.">
 
         <div className="space-y-4">
           <div>
@@ -125,12 +123,9 @@ export default function FormularioCampana({ campana = null }) {
             </select>
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">
-          Presupuesto e inversión
-        </h3>
+      <SeccionForm titulo="Presupuesto e inversión" descripcion="Cuánto se planea gastar y cuánto se gastó.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -159,12 +154,9 @@ export default function FormularioCampana({ campana = null }) {
             </select>
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">
-          Programación
-        </h3>
+      <SeccionForm titulo="Programación" descripcion="Cuándo empieza y termina.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -191,7 +183,7 @@ export default function FormularioCampana({ campana = null }) {
             />
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
       {error && (
         <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">

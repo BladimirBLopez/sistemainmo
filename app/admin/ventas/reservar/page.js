@@ -44,7 +44,7 @@ export default async function ReservarPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="mx-auto max-w-5xl space-y-5">
         <Encabezado
           titulo="Reservar propiedad"
           descripcion="Registra el anticipo y la fecha de vencimiento. La propiedad queda reservada."

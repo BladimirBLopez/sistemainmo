@@ -24,7 +24,7 @@ export default async function NuevoLeadPage() {
 
   return (
     <>
-      <div className="animate-entrada mx-auto max-w-4xl space-y-5">
+      <div className="animate-entrada mx-auto max-w-5xl space-y-5">
         <Encabezado
           titulo="Nuevo interesado"
           descripcion="Si no eliges asesor, se asigna solo por turno."

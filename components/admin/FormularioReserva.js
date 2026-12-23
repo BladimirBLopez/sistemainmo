@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Campo from "./Campo";
+import { SeccionForm } from "@/components/ui";
 
 const metodos = [
   ["efectivo", "Efectivo"],
@@ -55,8 +56,7 @@ export default function FormularioReserva({
 
   return (
     <form onSubmit={guardar} className="space-y-6">
-      <section className="card space-y-4">
-        <h3 className="section-title">1. Qué se reserva</h3>
+      <SeccionForm titulo="Qué se reserva" descripcion="La propiedad y quién la reserva.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="r-propiedad" etiqueta="Propiedad *" className="sm:col-span-2">
             <select id="r-propiedad" name="propiedad_id" required className="input"
@@ -83,10 +83,9 @@ export default function FormularioReserva({
             </select>
           </Campo>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="card space-y-4">
-        <h3 className="section-title">2. Anticipo y plazo</h3>
+      <SeccionForm titulo="Anticipo y plazo" descripcion="Cuánto dejó y hasta cuándo se guarda la propiedad.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="r-anticipo" etiqueta={`Anticipo (${simbolo}) *`}
             ayuda="Usa punto o coma para los centavos, sin separador de miles.">
@@ -103,10 +102,9 @@ export default function FormularioReserva({
             <input id="r-vence" name="vence_en" type="date" required className="input" />
           </Campo>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="card space-y-4">
-        <h3 className="section-title">3. Detalles</h3>
+      <SeccionForm titulo="Detalles" descripcion="Asesor y notas internas.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="r-agente" etiqueta="Asesor">
             <select id="r-agente" name="agente_id" className="input" defaultValue="">
@@ -120,7 +118,7 @@ export default function FormularioReserva({
             <textarea id="r-notas" name="notas" rows={3} maxLength={1000} className="input" />
           </Campo>
         </div>
-      </section>
+      </SeccionForm>
 
       <div className="barra-guardar">
         <button type="submit" disabled={guardando} className="btn-primary">

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import { SeccionForm } from "@/components/ui";
 
 const campo = "input";
 
@@ -57,8 +58,7 @@ export default function FormularioProyecto({ proyecto = null }) {
     <form ref={formRef} onSubmit={guardar} className="space-y-6">
       <AvisoCambios />
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">Información del proyecto</h3>
+      <SeccionForm titulo="Información del proyecto" descripcion="Nombre, tipo, estado y avance.">
         <div className="space-y-4">
           <div>
             <label className="label">Nombre *</label>
@@ -111,10 +111,9 @@ export default function FormularioProyecto({ proyecto = null }) {
             )}
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">Ubicación</h3>
+      <SeccionForm titulo="Ubicación" descripcion="Dónde se construye.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label">Departamento</label>
@@ -133,10 +132,9 @@ export default function FormularioProyecto({ proyecto = null }) {
             <input name="direccion" maxLength={250} defaultValue={v("direccion")} className={campo} />
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">Presupuesto y fechas</h3>
+      <SeccionForm titulo="Presupuesto y fechas" descripcion="Cuánto cuesta y cuándo se entrega.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label">Presupuesto *</label>
@@ -164,7 +162,7 @@ export default function FormularioProyecto({ proyecto = null }) {
             <input name="fecha_fin_real" type="date" defaultValue={v("fecha_fin_real")} className={campo} />
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
       {error && <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 

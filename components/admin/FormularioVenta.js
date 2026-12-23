@@ -25,6 +25,7 @@ const num = v => {
   return normalizarNumero(t);
 };
 import { dinero, fecha } from "@/lib/formato";
+import { SeccionForm } from "@/components/ui";
 
 export default function FormularioVenta({
   reservas = [], propiedades = [], clientes = [], agentes = [], hoy
@@ -123,8 +124,7 @@ export default function FormularioVenta({
 
   return (
     <form onSubmit={guardar} className="space-y-6">
-      <section className="card space-y-4">
-        <h3 className="section-title">1. Qué se vende</h3>
+      <SeccionForm titulo="Qué se vende" descripcion="La propiedad (o una reserva) y quién la compra.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="v-origen" etiqueta="Propiedad o reserva *" className="sm:col-span-2"
             ayuda="Si eliges una reserva, el cliente y el anticipo se cargan solos.">
@@ -166,10 +166,9 @@ export default function FormularioVenta({
             </select>
           </Campo>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="card space-y-4">
-        <h3 className="section-title">2. Cómo se paga</h3>
+      <SeccionForm titulo="Cómo se paga" descripcion="Forma de pago, precio y plan de cuotas.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="v-modalidad" etiqueta="Forma de pago *">
             <select id="v-modalidad" className="input" value={modalidad}
@@ -252,10 +251,9 @@ export default function FormularioVenta({
             )}
           </div>
         )}
-      </section>
+      </SeccionForm>
 
-      <section className="card space-y-4">
-        <h3 className="section-title">3. Detalles</h3>
+      <SeccionForm titulo="Detalles" descripcion="Asesor, comisión y notas internas.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="v-agente" etiqueta="Asesor">
             <select id="v-agente" className="input" value={agenteId}
@@ -275,7 +273,7 @@ export default function FormularioVenta({
               onChange={e => setNotas(e.target.value)} />
           </Campo>
         </div>
-      </section>
+      </SeccionForm>
 
       <div className="barra-guardar">
         <button type="submit" disabled={guardando} className="btn-primary">

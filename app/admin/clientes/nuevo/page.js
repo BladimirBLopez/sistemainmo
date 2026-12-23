@@ -16,7 +16,7 @@ export default async function NuevoClientePage() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="mx-auto max-w-5xl space-y-5">
         <Encabezado
           titulo="Nuevo contacto"
           descripcion="Si escribe su Gmail, al comprar podrá ver sus pagos en Mi portal."

@@ -13,7 +13,7 @@ export default async function NuevoProyectoPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado titulo="Nuevo proyecto" volver={{ href: "/admin/proyectos", texto: "Proyectos" }} />
         <FormularioProyecto />
       </div>

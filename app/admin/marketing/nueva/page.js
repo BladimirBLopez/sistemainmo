@@ -16,7 +16,7 @@ export default async function NuevaCampanaPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado
           titulo="Nueva campaña"
           descripcion="Una campaña comercial o publicitaria."

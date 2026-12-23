@@ -14,7 +14,7 @@ export default async function NuevoLeadAgente() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="mx-auto max-w-5xl space-y-5">
         <Encabezado
           titulo="Nuevo interesado"
           descripcion="Registra a una persona que busca un inmueble."

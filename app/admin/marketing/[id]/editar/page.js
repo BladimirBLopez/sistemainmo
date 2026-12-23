@@ -42,7 +42,7 @@ export default async function EditarCampanaPage({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado
           titulo="Editar campaña"
           volver={{ href: `/admin/marketing/${id}`, texto: "Volver a la campaña" }}

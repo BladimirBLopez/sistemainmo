@@ -30,7 +30,7 @@ export default async function EditarClientePage({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className="mx-auto max-w-5xl space-y-5">
         <Encabezado titulo="Editar contacto" volver={{ href: `/admin/clientes/${id}`, texto: "Volver a la ficha" }} />
         <FormularioCliente cliente={cliente} />
       </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
 import { ofrecerAviso } from "@/components/admin/avisoAcceso";
+import { SeccionForm } from "@/components/ui";
 
 const clases = "input";
 
@@ -64,10 +65,7 @@ export default function FormularioAgente({ agente = null }) {
   return (
     <form ref={formRef} onSubmit={guardar} className="space-y-5">
       <AvisoCambios />
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">
-          Información del asesor
-        </h3>
+      <SeccionForm titulo="Información del asesor" descripcion="Sus datos y cómo entra al sistema.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -135,7 +133,7 @@ export default function FormularioAgente({ agente = null }) {
             </div>
           )}
         </div>
-      </section>
+      </SeccionForm>
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">

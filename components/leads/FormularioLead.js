@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import { SeccionForm } from "@/components/ui";
 
 const clase = "input";
 
@@ -87,8 +88,7 @@ export default function FormularioLead({
         </>
       )}
 
-      <section className="card">
-        <h3 className="section-title mb-4">Datos de contacto</h3>
+      <SeccionForm titulo="Datos de contacto" descripcion="Cómo ubicar a la persona.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -111,10 +111,9 @@ export default function FormularioLead({
               className={clase} placeholder="correo@ejemplo.com" />
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section hidden={!edicion} className="card">
-        <h3 className="section-title mb-4">Clasificación comercial</h3>
+      <SeccionForm titulo="Clasificación comercial" descripcion="En qué etapa está y qué busca." hidden={!edicion}>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -192,10 +191,9 @@ export default function FormularioLead({
               defaultValue={lead?.zona || ""} className={clase} />
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section hidden={!edicion} className="card">
-        <h3 className="section-title mb-4">Presupuesto estimado</h3>
+      <SeccionForm titulo="Presupuesto estimado" descripcion="Cuánto piensa gastar." hidden={!edicion}>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
@@ -218,11 +216,10 @@ export default function FormularioLead({
             </select>
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
       {modo === "admin" && (
-        <section className="card">
-          <h3 className="section-title mb-3">Asesor responsable</h3>
+        <SeccionForm titulo="Asesor responsable" descripcion="Si no eliges, se asigna solo por turno.">
           <label className="label">Asignar asesor</label>
           <select name="agente_id" defaultValue={lead?.agente_id || ""} className={clase}>
             <option value="">Sin asignar</option>
@@ -232,11 +229,10 @@ export default function FormularioLead({
               </option>
             ))}
           </select>
-        </section>
+        </SeccionForm>
       )}
 
-      <section className="card">
-        <h3 className="section-title mb-4">Información adicional</h3>
+      <SeccionForm titulo="Información adicional" descripcion="De dónde llegó y qué necesita.">
 
         <label className="label">Detalle del origen</label>
         <input name="origen_detalle" maxLength={120}
@@ -258,7 +254,7 @@ export default function FormularioLead({
           defaultValue={lead?.motivo_perdida || ""}
           className={clase}
           placeholder="Explica por qué se perdió la oportunidad comercial..." />
-      </section>
+      </SeccionForm>
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">

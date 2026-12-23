@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { SeccionForm } from "@/components/ui";
 
 
 const clases =
@@ -64,10 +65,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
   return (
     <form onSubmit={guardar} className="space-y-6">
 
-      <section className="card">
-        <h3 className="mb-4 text-lg font-bold text-slate-900">
-          Información personal
-        </h3>
+      <SeccionForm titulo="Información personal" descripcion="Nombre, teléfonos y documento.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -153,12 +151,9 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
             </div>
           </div>
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="card">
-        <h3 className="mb-4 text-lg font-bold text-slate-900">
-          Ubicación y contacto
-        </h3>
+      <SeccionForm titulo="Ubicación y contacto" descripcion="Dónde vive o trabaja.">
 
         <div className="grid gap-4 sm:grid-cols-2">
           {[
@@ -180,12 +175,9 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
             </div>
           ))}
         </div>
-      </section>
+      </SeccionForm>
 
-      <section className="card">
-        <h3 className="mb-4 text-lg font-bold text-slate-900">
-          Seguimiento interno
-        </h3>
+      <SeccionForm titulo="Seguimiento interno" descripcion="Notas que solo ve tu equipo.">
 
         <label className="mb-2 block text-sm font-semibold">
           Observaciones
@@ -212,7 +204,7 @@ export default function FormularioCliente({ cliente = null, modo = "admin" }) {
             <option value="inactivo">Inactivo</option>
           </select>
         </div>
-      </section>
+      </SeccionForm>
 
       <div className="barra-guardar">
         <button

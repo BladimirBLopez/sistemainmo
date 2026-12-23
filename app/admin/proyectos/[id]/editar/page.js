@@ -27,7 +27,7 @@ export default async function EditarProyectoPage({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         <Encabezado titulo="Editar proyecto" volver={{ href: `/admin/proyectos/${id}`, texto: "Volver al proyecto" }} />
         <FormularioProyecto proyecto={{ ...proyecto, id: String(proyecto.id) }} />
       </div>

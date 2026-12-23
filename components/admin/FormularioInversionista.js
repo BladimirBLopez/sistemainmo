@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
+import { SeccionForm } from "@/components/ui";
 
 const campo = "input";
 
@@ -43,8 +44,7 @@ export default function FormularioInversionista() {
   return (
     <form ref={formRef} onSubmit={guardar} className="space-y-6">
       <AvisoCambios />
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-5 text-lg font-bold text-slate-900">Datos del inversionista</h3>
+      <SeccionForm titulo="Datos del inversionista" descripcion="Persona o empresa que invierte.">
         <div className="space-y-4">
           <div>
             <label className="label">Nombre *</label>
@@ -78,7 +78,7 @@ export default function FormularioInversionista() {
             <textarea name="notas" rows={3} maxLength={2000} className={campo} />
           </div>
         </div>
-      </section>
+      </SeccionForm>
       {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
       <div className="barra-guardar">
         <button type="submit" disabled={guardando} className="btn-primary">
