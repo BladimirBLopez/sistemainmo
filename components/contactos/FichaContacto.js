@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LuMessageCircle, LuPhone } from "react-icons/lu";
-import { Seccion, Volver } from "@/components/ui";
+import { Seccion } from "@/components/ui";
+import { CabeceraFicha, ColumnasFicha, Detalles } from "@/components/panel/Ficha";
 import { EtiquetaEstado } from "@/components/leads/UiLead";
 import EtiquetasContacto from "@/components/contactos/EtiquetasContacto";
 import { dinero, enlaceWhatsapp, fecha } from "@/lib/formato";
@@ -34,47 +35,32 @@ export default function FichaContacto({ c, base, extra = null }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Volver href={`${base}/clientes`} texto={base === "/admin" ? "Contactos" : "Mis contactos"} />
-        <Link href={`${base}/clientes/${c.id}/editar`} className="btn-ghost btn-sm">Editar datos</Link>
-      </div>
-
-      <section className="card space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="page-title">{c.nombre_completo}</h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Contacto desde el {fecha(c.creado_en)}{c.estado !== "activo" ? " · inactivo" : ""}
-            </p>
-          </div>
-          <EtiquetasContacto etiquetas={c.etiquetas} />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
-              <LuMessageCircle size={14} aria-hidden="true" /> WhatsApp
+      <CabeceraFicha
+        volver={{ href: `${base}/clientes`, texto: base === "/admin" ? "Contactos" : "Mis contactos" }}
+        nombre={c.nombre_completo}
+        titulo={c.nombre_completo}
+        subtitulo={`Contacto desde el ${fecha(c.creado_en)}${c.estado !== "activo" ? " · inactivo" : ""}`}
+        etiquetas={<EtiquetasContacto etiquetas={c.etiquetas} />}
+        acciones={
+          <>
+            {whatsapp && (
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
+                <LuMessageCircle size={14} aria-hidden="true" /> WhatsApp
+              </a>
+            )}
+            <a href={`tel:${c.telefono.replace(/[^\d+]/g, "")}`} className="btn-secondary btn-sm">
+              <LuPhone size={14} aria-hidden="true" /> Llamar
             </a>
-          )}
-          <a href={`tel:${c.telefono.replace(/[^\d+]/g, "")}`} className="btn-ghost btn-sm">
-            <LuPhone size={14} aria-hidden="true" /> Llamar
-          </a>
-        </div>
+            <Link href={`${base}/clientes/${c.id}/editar`} className="btn-ghost btn-sm">Editar datos</Link>
+          </>
+        }
+      />
 
-        <dl className="grid gap-x-6 gap-y-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-          {datos.map(([k, v]) => (
-            <div key={k}>
-              <dt className="text-xs text-slate-500">{k}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-slate-800">{v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {c.notas && (
-          <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{c.notas}</p>
-        )}
-      </section>
-
+      <ColumnasFicha lateral={
+        <Detalles titulo="Datos" filas={datos}>
+          {c.notas && <p className="whitespace-pre-wrap text-sm text-slate-700">{c.notas}</p>}
+        </Detalles>
+      }>
       <Seccion titulo="Consultas" extra={`${c.consultas.length}`}>
         {c.consultas.length === 0 ? (
           <p className="text-sm text-slate-500">Aún no hizo ninguna consulta.</p>
@@ -142,6 +128,7 @@ export default function FichaContacto({ c, base, extra = null }) {
       </Seccion>
 
       {extra}
+      </ColumnasFicha>
     </div>
   );
 }

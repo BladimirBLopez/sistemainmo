@@ -1,129 +1,57 @@
 "use client";
 
-import { simboloMoneda } from "@/lib/formato";
 import { useState } from "react";
+import { dinero } from "@/lib/formato";
 
-const formatoNum = (n) =>
-  Number(n).toLocaleString("es-BO", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
+const PLAZOS = [12, 24, 36, 48, 60];
 
-export default function SimuladorCuotas({ precio, moneda, propiedadId, titulo }) {
-  const [enganche, setEnganche] = useState("");
-  const [plazo, setPlazo] = useState("12");
-  const [resultado, setResultado] = useState(null);
+// Cuánto pagaría al mes: el cálculo se actualiza mientras escribe.
+// Referencial, sin intereses (el asesor confirma las condiciones).
+export default function SimuladorCuotas({ precio, moneda }) {
+  const total = Number(precio) || 0;
+  const [anticipo, setAnticipo] = useState(String(Math.round(total * 0.3)));
+  const [meses, setMeses] = useState(24);
 
-  const mon = simboloMoneda(moneda);
-  const precioNum = Number(precio);
-
-  function calcular(e) {
-    e.preventDefault();
-    const eng = Number(enganche) || 0;
-    if (eng < 0 || eng >= precioNum) return;
-    const resto = precioNum - eng;
-    const meses = Number(plazo);
-    const cuotaMensual = resto / meses;
-    setResultado({
-      enganche: eng,
-      resto,
-      meses,
-      cuota: cuotaMensual
-    });
-  }
-
-  const plazos = [6, 12, 18, 24, 36, 48, 60];
+  const inicial = Math.min(Math.max(Number(anticipo) || 0, 0), total);
+  const financiar = total - inicial;
+  const cuota = financiar / meses;
+  const porcentaje = total ? Math.round((inicial / total) * 100) : 0;
 
   return (
-    <div className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-bold text-slate-900">
-        Simulador de cuotas
-      </h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Calculá cuánto pagarías al mes
-      </p>
-
-      <form onSubmit={calcular} className="mt-4 space-y-4">
+    <div className="grid gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:grid-cols-[1fr_auto] sm:items-stretch sm:p-6">
+      <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Precio total
+          <label htmlFor="anticipo" className="label">
+            Anticipo <span className="font-normal text-slate-500">({porcentaje}% del precio)</span>
           </label>
-          <p className="text-xl font-bold text-brand-700">
-            {mon} {formatoNum(precioNum)}
-          </p>
+          <input id="anticipo" type="number" inputMode="decimal" min="0" max={total} step="100"
+            value={anticipo} onChange={e => setAnticipo(e.target.value)} className="input num" />
         </div>
 
-        <div>
-          <label htmlFor="enganche" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Enganche / anticipo ({mon})
-          </label>
-          <input
-            id="enganche"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max={precioNum - 1}
-            step="0.01"
-            value={enganche}
-            onChange={(e) => { setEnganche(e.target.value); setResultado(null); }}
-            placeholder="0.00"
-            className="input"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="plazo" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Plazo en meses
-          </label>
-          <select
-            id="plazo"
-            value={plazo}
-            onChange={(e) => { setPlazo(e.target.value); setResultado(null); }}
-            className="input"
-          >
-            {plazos.map((m) => (
-              <option key={m} value={m}>{m} meses</option>
+        <fieldset>
+          <legend className="label">Plazo</legend>
+          <div className="flex flex-wrap gap-2">
+            {PLAZOS.map(m => (
+              <button key={m} type="button" onClick={() => setMeses(m)} aria-pressed={meses === m}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${meses === m
+                  ? "bg-brand-700 text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+                {m} meses
+              </button>
             ))}
-          </select>
-        </div>
+          </div>
+        </fieldset>
+      </div>
 
-        <button type="submit" className="btn-primary w-full">
-          Calcular cuota
-        </button>
-      </form>
+      <div className="flex flex-col justify-center rounded-xl bg-brand-50 px-5 py-4 sm:min-w-[220px]">
+        <p className="text-sm text-brand-800">Pagarías al mes</p>
+        <p className="num mt-1 font-display text-3xl font-semibold tracking-tight text-brand-900">{dinero(Math.round(cuota), moneda)}</p>
+        <p className="mt-1 text-xs text-brand-800/80">Financias {dinero(Math.round(financiar), moneda)} en {meses} cuotas</p>
+      </div>
 
-      {resultado && (
-        <div className="mt-5 space-y-3 rounded-xl bg-brand-50 p-4">
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-600">Enganche</span>
-            <span className="font-semibold text-slate-900">
-              {mon} {formatoNum(resultado.enganche)}
-            </span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-600">Financiar</span>
-            <span className="font-semibold text-slate-900">
-              {mon} {formatoNum(resultado.resto)}
-            </span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-600">Plazo</span>
-            <span className="font-semibold text-slate-900">
-              {resultado.meses} meses
-            </span>
-          </div>
-          <hr className="border-brand-200" />
-          <div className="flex justify-between">
-            <span className="font-bold text-slate-900">Cuota mensual</span>
-            <span className="text-xl font-display font-semibold text-brand-700">
-              {mon} {formatoNum(resultado.cuota)}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500">
-            * Simulación referencial sin intereses. Las condiciones pueden variar.
-          </p>
-        </div>
-      )}
+      <p className="text-xs text-slate-500 sm:col-span-2">
+        Cálculo referencial sin intereses. Tu asesor te confirma las condiciones de pago.
+      </p>
     </div>
   );
 }

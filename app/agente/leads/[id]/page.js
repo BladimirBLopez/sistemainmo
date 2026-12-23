@@ -1,4 +1,3 @@
-import { Volver } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { sql } from "@/lib/db";
@@ -63,9 +62,7 @@ export default async function FichaLeadAgente({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-7xl space-y-5">
-        <Volver href="/agente/leads" texto="Mis interesados" />
-
+      <div className="mx-auto max-w-6xl space-y-5">
         <FichaLead
           lead={lead}
           actividades={actividadesUI}

@@ -11,7 +11,7 @@ import PanelActividadesLead from "@/components/leads/PanelActividadesLead";
 import MatchingPropiedadesLead from "@/components/leads/MatchingPropiedadesLead";
 import PestanasFicha from "@/components/leads/PestanasFicha";
 import { fechaHora, hace } from "@/lib/formato";
-import { Avatar } from "@/components/ui";
+import { CabeceraFicha, ColumnasFicha, Detalles } from "@/components/panel/Ficha";
 
 const ETAPAS = [
   ["nuevo", "Nuevo"],
@@ -26,18 +26,6 @@ const cap = s => {
   const t = String(s || "").replace(/_/g, " ").trim();
   return t ? t[0].toUpperCase() + t.slice(1) : "";
 };
-
-function Dato({ titulo, children }) {
-  if (children == null || children === "") return null;
-  return (
-    <div>
-      <dt className="text-xs font-medium text-slate-500">{titulo}</dt>
-      <dd className="mt-0.5 break-words text-sm font-semibold text-slate-800">
-        {children}
-      </dd>
-    </div>
-  );
-}
 
 export default function FichaLead({
   lead,
@@ -64,111 +52,120 @@ export default function FichaLead({
   const ORIGEN = { web: "la web", whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram",
     portal: "un portal", llamada: "una llamada", referido: "un referido", oficina: "la oficina", otro: "otro medio" };
 
-  return (
+  const acciones = (
     <>
-      <section className="card space-y-5">
-        <div className="flex items-start gap-4">
-          <Avatar nombre={nombre} tam="lg" />
-          <div className="min-w-0 flex-1">
-            <h1 className="page-title break-words">{nombre}</h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Llegó por {ORIGEN[lead.origen] || lead.origen}{lead.origen_detalle ? ` (${lead.origen_detalle})` : ""} · {hace(lead.creado_en)}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <EtiquetaEstado estado={lead.estado} />
-              <PuntoPrioridad prioridad={lead.prioridad} />
-              {esAdmin && <AvatarAgente nombre={lead.agente_nombre} />}
-            </div>
-          </div>
-        </div>
+      {wa && (
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
+          <MessageCircle size={14} aria-hidden="true" /> WhatsApp
+        </a>
+      )}
+      {tel && (
+        <a href={`tel:${tel}`} className="btn-secondary btn-sm">
+          <Phone size={14} aria-hidden="true" /> Llamar
+        </a>
+      )}
+      {esAdmin && (
+        <Link href={`/admin/leads/${id}/editar`} className="btn-ghost btn-sm">Editar</Link>
+      )}
+    </>
+  );
 
-        <div className="flex flex-wrap gap-2">
-          {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
-              <MessageCircle size={14} aria-hidden="true" /> WhatsApp
-            </a>
-          )}
-          {tel && (
-            <a href={`tel:${tel}`} className="btn-ghost btn-sm">
-              <Phone size={14} aria-hidden="true" /> Llamar
-            </a>
-          )}
-          {esAdmin && (
-            <Link href={`/admin/leads/${id}/editar`} className="btn-ghost btn-sm">Editar</Link>
-          )}
-        </div>
-
-        {idx >= 0 ? (
-          <div>
-            <div className="grid grid-cols-6 gap-1" aria-hidden="true">
-              {ETAPAS.map(([clave], i) => (
-                <span key={clave} className={`h-1.5 rounded-full ${i <= idx ? "bg-brand-700" : "bg-slate-200"}`} />
-              ))}
-            </div>
-            <p className="mt-1.5 text-xs text-slate-500">
-              Etapa {idx + 1} de {ETAPAS.length}: <strong className="font-semibold text-slate-800">{ETAPAS[idx][1]}</strong>
-            </p>
-          </div>
-        ) : (
-          <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-            Esta consulta está <strong>{cap(lead.estado)}</strong>
-            {lead.motivo_perdida ? `. Motivo: ${lead.motivo_perdida}` : "."}
-          </p>
-        )}
-
-        <dl className="grid gap-x-6 gap-y-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-          <Dato titulo="Lo que busca">{busca || "Aún no lo sabemos"}</Dato>
-          {lead.propiedad_titulo && (
-            <Dato titulo="Inmueble consultado">
-              {propiedadId ? (
-                <Link href={`${base}/propiedades/${propiedadId}`} className="text-brand-700 hover:underline">
-                  {lead.propiedad_titulo}
-                </Link>
-              ) : lead.propiedad_titulo}
-            </Dato>
-          )}
-          <Dato titulo="Celular">{lead.telefono}</Dato>
-          <Dato titulo="Correo">{lead.email}</Dato>
-          {lead.mensaje && (
-            <div className="sm:col-span-2">
-              <dt className="text-xs font-medium text-slate-500">Lo que escribió</dt>
-              <dd className="mt-0.5 whitespace-pre-wrap text-sm text-slate-700">{lead.mensaje}</dd>
-            </div>
-          )}
-        </dl>
-
+  const lateral = (
+    <>
+      <Detalles titulo="Contacto" filas={[
+        ["Celular", lead.telefono],
+        ["Correo", lead.email],
+        ["Llegó por", `${ORIGEN[lead.origen] || lead.origen}${lead.origen_detalle ? ` (${lead.origen_detalle})` : ""}`],
+        esAdmin && ["Asesor", lead.agente_nombre || "Sin asignar"]
+      ].filter(Boolean)}>
         {clienteId && (
-          <Link href={`${base}/clientes/${clienteId}`} className="inline-flex text-sm font-medium text-brand-700 hover:underline">
-            Ver ficha de {lead.cliente_nombre || "la persona"} y sus otras consultas
+          <Link href={`${base}/clientes/${clienteId}`} className="text-sm font-medium text-brand-700 hover:underline">
+            Ver la ficha de {lead.cliente_nombre?.split(" ")[0] || "la persona"} y sus otras consultas
           </Link>
         )}
-      </section>
+      </Detalles>
 
-      <PestanasFicha
-        pestanas={[
-          ["actividad", `Actividad (${actividades.length})`],
-          ["casas", "Inmuebles sugeridos"]
-        ]}
-        paneles={{
-          actividad: (
-            <PanelActividadesLead leadId={id} modo={modo} actividades={actividades} />
-          ),
-          casas: <MatchingPropiedadesLead leadId={id} modo={modo} />
-        }}
+      <Detalles titulo="Lo que busca" filas={[
+        ["Búsqueda", busca || "Aún no lo sabemos"],
+        lead.propiedad_titulo && ["Inmueble consultado", propiedadId ? (
+          <Link href={`${base}/propiedades/${propiedadId}`} className="text-brand-700 hover:underline">
+            {lead.propiedad_titulo}
+          </Link>
+        ) : lead.propiedad_titulo]
+      ].filter(Boolean)} />
+
+      <Detalles titulo="Datos del sistema" filas={[
+        ["Registrado", lead.creado_en ? fechaHora(lead.creado_en) : null],
+        ["Último contacto", lead.ultimo_contacto_en ? fechaHora(lead.ultimo_contacto_en) : null],
+        ["Actualizado", lead.actualizado_en ? fechaHora(lead.actualizado_en) : null],
+        ["Ganado el", lead.convertido_en ? fechaHora(lead.convertido_en) : null],
+        ["Número", `#${id}`]
+      ]} />
+    </>
+  );
+
+  return (
+    <div className="space-y-5">
+      <CabeceraFicha
+        volver={{ href: `${base}/leads`, texto: esAdmin ? "Interesados" : "Mis interesados" }}
+        nombre={nombre}
+        titulo={nombre}
+        subtitulo={`Llegó por ${ORIGEN[lead.origen] || lead.origen} · ${hace(lead.creado_en)}`}
+        etiquetas={
+          <>
+            <EtiquetaEstado estado={lead.estado} />
+            <PuntoPrioridad prioridad={lead.prioridad} />
+            {esAdmin && <AvatarAgente nombre={lead.agente_nombre} />}
+          </>
+        }
+        acciones={acciones}
       />
 
-      <details className="card">
-        <summary className="cursor-pointer text-sm font-semibold text-slate-600">
-          Datos del sistema
-        </summary>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Dato titulo="Registrado">{lead.creado_en ? fechaHora(lead.creado_en) : null}</Dato>
-          <Dato titulo="Último contacto">{lead.ultimo_contacto_en ? fechaHora(lead.ultimo_contacto_en) : null}</Dato>
-          <Dato titulo="Última actualización">{lead.actualizado_en ? fechaHora(lead.actualizado_en) : null}</Dato>
-          <Dato titulo="Ganado el">{lead.convertido_en ? fechaHora(lead.convertido_en) : null}</Dato>
-          <Dato titulo="Número de consulta">#{id}</Dato>
-        </dl>
-      </details>
-    </>
+      <ColumnasFicha lateral={lateral}>
+        <section className="card">
+          {idx >= 0 ? (
+            <ol className="grid grid-cols-6 gap-1.5">
+              {ETAPAS.map(([clave, texto], i) => (
+                <li key={clave} aria-current={i === idx ? "step" : undefined}>
+                  <span className={`block h-1.5 rounded-full ${i <= idx ? "bg-brand-700" : "bg-slate-200"}`} />
+                  <span className={`mt-2 hidden truncate text-xs sm:block ${i === idx ? "font-semibold text-slate-900" : i < idx ? "text-slate-600" : "text-slate-400"}`}>
+                    {texto}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {idx >= 0 ? (
+            <p className="mt-2 text-xs text-slate-500 sm:hidden">
+              Etapa {idx + 1} de {ETAPAS.length}: <strong className="font-semibold text-slate-800">{ETAPAS[idx][1]}</strong>
+            </p>
+          ) : (
+            <p className="text-sm text-slate-600">
+              Esta consulta está <strong>{cap(lead.estado)}</strong>
+              {lead.motivo_perdida ? `. Motivo: ${lead.motivo_perdida}` : "."}
+            </p>
+          )}
+          {lead.mensaje && (
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <p className="text-xs font-medium text-slate-500">Lo que escribió</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{lead.mensaje}</p>
+            </div>
+          )}
+        </section>
+
+        <PestanasFicha
+          pestanas={[
+            ["actividad", `Actividad (${actividades.length})`],
+            ["casas", "Inmuebles sugeridos"]
+          ]}
+          paneles={{
+            actividad: (
+              <PanelActividadesLead leadId={id} modo={modo} actividades={actividades} />
+            ),
+            casas: <MatchingPropiedadesLead leadId={id} modo={modo} />
+          }}
+        />
+      </ColumnasFicha>
+    </div>
   );
 }

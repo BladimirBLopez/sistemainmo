@@ -5,7 +5,9 @@ import { notFound, redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Indicadores, Volver } from "@/components/ui";
+import { LuShoppingBag } from "react-icons/lu";
+import { Anillo, Volver } from "@/components/ui";
+import { CabeceraFicha, ColumnasFicha, Detalles } from "@/components/panel/Ficha";
 import { RegistrarPago, AnularPago, AnularVenta } from "@/components/admin/AccionesVenta";
 import CrearContrato from "@/components/admin/CrearContrato";
 import BotonComprobante from "@/components/admin/BotonComprobante";
@@ -97,74 +99,82 @@ export default async function DetalleVentaPage({ params }) {
   const estadoBadge = e => (
     <span className={`${badges[e] || "badge-neutral"} capitalize`}>{e}</span>
   );
-  const dato = (etiqueta, valor) => (
-    <div>
-      <dt className="text-xs text-slate-500">{etiqueta}</dt>
-      <dd className="font-semibold text-slate-900">{valor}</dd>
-    </div>
-  );
-
   return (
     <>
-      <div className="animate-entrada mx-auto max-w-4xl space-y-5">
-        <Volver href="/admin/ventas" texto="Ventas" />
-
+      <div className="animate-entrada mx-auto max-w-6xl space-y-5">
         {fallo && (
-          <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-            No se pudo cargar la venta.
-          </p>
+          <>
+            <Volver href="/admin/ventas" texto="Ventas" />
+            <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
+              No se pudo cargar la venta.
+            </p>
+          </>
         )}
 
         {venta && (
           <>
-            <section className="card space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h1 className="page-title">{venta.titulo}</h1>
-                  <p className="page-sub">
-                    Comprador:{" "}
-                    <Link href={`/admin/clientes/${venta.cliente_id}`} className="font-medium text-brand-700 hover:underline">
-                      {venta.cliente}
-                    </Link>
+            <CabeceraFicha
+              volver={{ href: "/admin/ventas", texto: "Ventas" }}
+              Icono={LuShoppingBag}
+              titulo={venta.titulo}
+              subtitulo={
+                <>
+                  Comprador:{" "}
+                  <Link href={`/admin/clientes/${venta.cliente_id}`} className="font-medium text-brand-700 hover:underline">
+                    {venta.cliente}
+                  </Link>
+                </>
+              }
+              etiquetas={
+                <>
+                  {estadoBadge(venta.estado)}
+                  <span className="badge-neutral">{modalidades[venta.modalidad] || venta.modalidad}</span>
+                </>
+              }
+              acciones={venta.estado === "activa" ? <CrearContrato ventaId={venta.id} /> : null}
+            />
+
+            <ColumnasFicha resumenPrimero lateral={
+              <>
+                <section className="card">
+                  <div className="flex items-center gap-4">
+                    <Anillo valor={pct} tono={pct >= 100 ? "ok" : "marca"} tam={72} etiqueta={`${pct}% cobrado`} />
+                    <div className="min-w-0">
+                      <p className="text-sm text-slate-500">Saldo por cobrar</p>
+                      <p className="num font-display text-2xl font-semibold tracking-tight text-slate-900">
+                        {dinero(Number(venta.precio) - Number(venta.pagado), venta.moneda)}
+                      </p>
+                    </div>
+                  </div>
+                  <dl className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <dt className="text-slate-500">Precio</dt>
+                      <dd className="num font-medium text-slate-900">{dinero(venta.precio, venta.moneda)}</dd>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <dt className="text-slate-500">Cobrado</dt>
+                      <dd className="num font-medium text-emerald-700">{dinero(venta.pagado, venta.moneda)}</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <Detalles titulo="Detalles" filas={[
+                  ["Modalidad", modalidades[venta.modalidad] || venta.modalidad],
+                  ["Fecha de venta", fecha(venta.fecha_venta)],
+                  ["Asesor", venta.agente || "Sin asesor"],
+                  ["Comisión", venta.comision ? `${venta.comision}%` : "—"],
+                  ["Inmueble", <Link key="i" href={`/admin/propiedades/${venta.propiedad_id}`} className="text-brand-700 hover:underline">Ver ficha</Link>]
+                ]}>
+                  {venta.notas && <p className="text-sm text-slate-700">{venta.notas}</p>}
+                </Detalles>
+
+                {venta.motivo_anulacion && (
+                  <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                    Motivo de anulación: {venta.motivo_anulacion}
                   </p>
-                </div>
-                {estadoBadge(venta.estado)}
-              </div>
-
-              <div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-emerald-500"
-                    style={{ width: `${pct}%` }} />
-                </div>
-                <p className="mt-1 text-xs text-slate-500">{pct}% cobrado</p>
-              </div>
-
-              <Indicadores items={[
-                { titulo: "Precio", valor: dinero(venta.precio, venta.moneda) },
-                { titulo: "Pagado", valor: dinero(venta.pagado, venta.moneda), tono: "ok" },
-                { titulo: "Saldo", valor: dinero(Number(venta.precio) - Number(venta.pagado), venta.moneda) }
-              ]} />
-
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
-                {dato("Modalidad", modalidades[venta.modalidad] || venta.modalidad)}
-                {dato("Fecha de venta", fecha(venta.fecha_venta))}
-                {dato("Asesor", venta.agente || "Sin asesor")}
-                {dato("Comisión", venta.comision ? `${venta.comision}%` : "—")}
-              </dl>
-
-              {venta.notas && <p className="text-sm text-slate-700">{venta.notas}</p>}
-              {venta.estado === "activa" && (
-                <div className="flex flex-wrap gap-2">
-                  <CrearContrato ventaId={venta.id} />
-                </div>
-              )}
-              {venta.motivo_anulacion && (
-                <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-                  Motivo de anulación: {venta.motivo_anulacion}
-                </p>
-              )}
-            </section>
-
+                )}
+              </>
+            }>
             <section className="card">
               <h3 className="section-title mb-4">Cuotas</h3>
               <div className="space-y-3">
@@ -265,6 +275,7 @@ export default async function DetalleVentaPage({ params }) {
                 <AnularVenta id={venta.id} />
               </section>
             )}
+            </ColumnasFicha>
           </>
         )}
       </div>

@@ -18,7 +18,7 @@ export default async function ContactoAgentePage({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <FichaContacto c={contacto} base="/agente" />
       </div>
     </>

@@ -15,7 +15,7 @@ export default async function ContactoPage({ params }) {
 
   return (
     <>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <FichaContacto c={contacto} base="/admin"
           extra={contacto.etiquetas.includes("cliente") ? <EstadoCuentaCliente clienteId={id} /> : null} />
       </div>

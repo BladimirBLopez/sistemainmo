@@ -1,5 +1,5 @@
 "use client";
-import { Encabezado, Indicadores, Pestanas } from "@/components/ui";
+import { Encabezado, Pestanas } from "@/components/ui";
 import ConsultaWhatsapp from "@/components/panel/ConsultaWhatsapp";
 import { dinero, fecha } from "@/lib/formato";
 import { estadoParaPropietario } from "@/lib/captacion-opciones";
@@ -101,6 +101,8 @@ export default function ClientePortal() {
   const totalPendiente = sumaPorMoneda(cuotas, c => Number(c.monto || 0) - Number(c.pagado || 0));
 
   const nombre = (data.cliente?.nombre_completo || "").trim().split(/\s+/)[0];
+  // La cuota que toca pagar: la vencida más antigua o la siguiente.
+  const proxima = cuotas.find(c => c.estado === "vencida") || cuotas.find(c => c.estado !== "pagada");
   const descripcion = ventas.length && propias.length
     ? "Tus compras y tus inmuebles, al día."
     : ventas.length
@@ -169,10 +171,32 @@ export default function ClientePortal() {
       {ventas.length > 0 && (
       <section className="space-y-4">
       <h2 className="section-title">Mis compras</h2>
-      <Indicadores items={[
-        { icono: LuCircleCheck, titulo: "Pagado", valor: totalPagado, tono: "ok" },
-        { icono: LuWallet, titulo: "Por pagar", valor: totalPendiente, tono: "alerta" }
-      ]} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:order-2">
+      {proxima && (
+        <div className={`rounded-2xl p-5 ${proxima.estado === "vencida" ? "bg-red-50 ring-1 ring-red-100" : "bg-brand-700 text-white"}`}>
+          <p className={`text-sm ${proxima.estado === "vencida" ? "font-medium text-red-700" : "text-brand-100"}`}>
+            {proxima.estado === "vencida" ? "Tienes una cuota vencida" : "Tu próxima cuota"}
+          </p>
+          <p className={`num mt-1 font-display text-3xl font-semibold tracking-tight ${proxima.estado === "vencida" ? "text-red-800" : ""}`}>
+            {dinero(Number(proxima.monto) - Number(proxima.pagado || 0), proxima.moneda)}
+          </p>
+          <p className={`mt-1 text-sm ${proxima.estado === "vencida" ? "text-red-700" : "text-brand-100"}`}>
+            {CONCEPTOS[proxima.concepto] || "Cuota"} {proxima.concepto === "cuota" ? proxima.numero : ""} · vence el {fecha(proxima.vence)}
+          </p>
+        </div>
+      )}
+
+      <dl className="card divide-y divide-slate-100 !py-2">
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="flex items-center gap-2 text-sm text-slate-500"><LuCircleCheck size={16} className="text-emerald-600" aria-hidden="true" /> Pagado</dt>
+          <dd className="num text-right font-semibold text-emerald-700">{totalPagado}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="flex items-center gap-2 text-sm text-slate-500"><LuWallet size={16} className="text-amber-600" aria-hidden="true" /> Por pagar</dt>
+          <dd className="num text-right font-semibold text-slate-900">{totalPendiente}</dd>
+        </div>
+      </dl>
 
       {ventas.map(v => (
         <div key={v.id} className="card">
@@ -182,24 +206,26 @@ export default function ClientePortal() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-display font-semibold text-slate-900">{v.propiedad || "Propiedad"}</p>
-              <p className="text-xs text-slate-400">{[v.proyecto, dinero(v.precio, v.moneda)].filter(Boolean).join(" · ")}</p>
+              <p className="text-xs text-slate-500">{[v.proyecto, dinero(v.precio, v.moneda)].filter(Boolean).join(" · ")}</p>
             </div>
             <Estado e={v.estado} />
           </div>
           {v.avance_proyecto != null && (
             <div className="mt-4">
-              <div className="flex justify-between text-xs text-slate-500 mb-1.5">
-                <span>Avance del proyecto</span>
-                <span className="font-semibold num">{v.avance_proyecto}%</span>
+              <div className="mb-1.5 flex justify-between text-xs text-slate-500">
+                <span>Avance de la obra</span>
+                <span className="num font-semibold">{v.avance_proyecto}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-brand-500 transition-all duration-500" style={{ width: v.avance_proyecto + "%" }} />
+                <div className="h-full rounded-full bg-gold-500" style={{ width: v.avance_proyecto + "%" }} />
               </div>
             </div>
           )}
         </div>
       ))}
+      </aside>
 
+      <div className="min-w-0 space-y-4 lg:order-1">
       <Pestanas items={[["cuotas", "Cuotas"], ["pagos", "Pagos"]]} activa={tab} alCambiar={setTab} />
 
       {tab === "cuotas" && (
@@ -245,6 +271,8 @@ export default function ClientePortal() {
           </ul>
         )
       )}
+      </div>
+      </div>
       </section>
       )}
 

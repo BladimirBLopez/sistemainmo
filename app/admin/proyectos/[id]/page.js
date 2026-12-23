@@ -5,7 +5,9 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Indicadores, Seccion, Volver } from "@/components/ui";
+import { LuBuilding2, LuExternalLink, LuPencil } from "react-icons/lu";
+import { Anillo, Indicadores, Seccion } from "@/components/ui";
+import { CabeceraFicha, ColumnasFicha, Detalles } from "@/components/panel/Ficha";
 import EtapasProyecto from "@/components/admin/EtapasProyecto";
 import { ESTADOS_UNIDAD } from "@/lib/proyectos-opciones";
 
@@ -67,7 +69,6 @@ export default async function ProyectoPage({ params }) {
   };
 
   const datos = [
-    ["Estado", ESTADOS[proyecto.estado] || proyecto.estado],
     ["Tipo", TIPOS[proyecto.tipo] || proyecto.tipo],
     ["Ubicación", [proyecto.zona, proyecto.ciudad, proyecto.departamento].filter(Boolean).join(", ") || "—"],
     ["Inicio", fecha(proyecto.fecha_inicio)],
@@ -75,37 +76,32 @@ export default async function ProyectoPage({ params }) {
     ["Fin real", fecha(proyecto.fecha_fin_real)]
   ];
 
+  const ESTADO_BADGE = { planificacion: "badge-neutral", en_obra: "badge-gold", pausado: "badge-warn", terminado: "badge-ok", cancelado: "badge-bad" };
+  const vendidas = unidades.filter(u => u.estado_comercial !== "disponible").length;
+  const publicado = unidades.length > 0;
+
   return (
     <>
-      <div className="mx-auto max-w-5xl space-y-6">
-        <Volver href="/admin/proyectos" texto="Proyectos" />
-
-        <section className="card">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="page-title">{proyecto.nombre}</h1>
-              {proyecto.descripcion && <p className="mt-2 text-sm text-slate-500">{proyecto.descripcion}</p>}
-            </div>
-            <Link href={`/admin/proyectos/${id}/editar`}
-              className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700">
-              Editar
-            </Link>
-          </div>
-
-          <div className="mt-5 h-3 w-full rounded-full bg-slate-100">
-            <div className="h-3 rounded-full bg-gold-500" style={{ width: `${proyecto.avance_porcentaje}%` }} />
-          </div>
-          <p className="mt-1 text-xs text-slate-500">{proyecto.avance_porcentaje}% de avance</p>
-
-          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {datos.map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">{k}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+      <div className="mx-auto max-w-6xl space-y-5">
+        <CabeceraFicha
+          volver={{ href: "/admin/proyectos", texto: "Proyectos" }}
+          Icono={LuBuilding2}
+          titulo={proyecto.nombre}
+          subtitulo={[proyecto.zona, proyecto.ciudad].filter(Boolean).join(", ") || null}
+          etiquetas={<span className={ESTADO_BADGE[proyecto.estado] || "badge-neutral"}>{ESTADOS[proyecto.estado] || proyecto.estado}</span>}
+          acciones={
+            <>
+              {publicado && (
+                <a href={`/proyecto/${id}`} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">
+                  <LuExternalLink size={14} aria-hidden="true" /> Ver en la web
+                </a>
+              )}
+              <Link href={`/admin/proyectos/${id}/editar`} className="btn-secondary btn-sm">
+                <LuPencil size={14} aria-hidden="true" /> Editar
+              </Link>
+            </>
+          }
+        />
 
         <Indicadores items={[
           { titulo: "Presupuesto", valor: dinero(proyecto.presupuesto, proyecto.moneda) },
@@ -113,6 +109,25 @@ export default async function ProyectoPage({ params }) {
           { titulo: "Comprometido por inversionistas", valor: sumar(inversiones, "monto") },
           { titulo: "Aportado", valor: sumar(inversiones, "aportado"), tono: "ok" }
         ]} />
+
+        <ColumnasFicha lateral={
+          <>
+            <section className="card">
+              <div className="flex items-center gap-4">
+                <Anillo valor={proyecto.avance_porcentaje} tono="obra" tam={72} etiqueta={`${proyecto.avance_porcentaje}% de avance`} />
+                <div>
+                  <p className="text-sm text-slate-500">Avance de obra</p>
+                  <p className="text-sm text-slate-700">
+                    {unidades.length ? `${vendidas} de ${unidades.length} unidades vendidas o reservadas` : "Sin unidades todavía"}
+                  </p>
+                </div>
+              </div>
+            </section>
+            <Detalles titulo="Datos del proyecto" filas={datos}>
+              {proyecto.descripcion && <p className="text-sm text-slate-600">{proyecto.descripcion}</p>}
+            </Detalles>
+          </>
+        }>
 
         <EtapasProyecto proyectoId={String(id)} etapas={etapas} modo={proyecto.avance_modo} />
 
@@ -152,18 +167,17 @@ export default async function ProyectoPage({ params }) {
           )}
         </Seccion>
 
-        <section className="card">
-          <h3 className="font-bold text-slate-900">Unidades del proyecto</h3>
+        <Seccion titulo="Unidades del proyecto" extra={unidades.length ? `${unidades.length}` : null}>
           {unidades.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">
+            <p className="text-sm text-slate-500">
               Aún no hay propiedades enlazadas. Se asignarán desde el formulario de propiedad.
             </p>
           ) : (
-            <div className="mt-3 divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100">
               {unidades.map(u => (
                 <Link key={String(u.id)} href={`/admin/propiedades/${u.id}`}
                   className="flex items-center justify-between gap-3 py-3 hover:text-brand-600">
-                  <span className="font-semibold text-slate-800">{u.titulo}</span>
+                  <span className="text-sm font-medium text-slate-800">{u.titulo}</span>
                   <span className={`${ESTADOS_UNIDAD[u.estado_comercial]?.[1] || "badge-neutral"} shrink-0 text-[11px]`}>
                     {ESTADOS_UNIDAD[u.estado_comercial]?.[0] || u.estado_comercial}
                   </span>
@@ -171,7 +185,8 @@ export default async function ProyectoPage({ params }) {
               ))}
             </div>
           )}
-        </section>
+        </Seccion>
+        </ColumnasFicha>
       </div>
     </>
   );

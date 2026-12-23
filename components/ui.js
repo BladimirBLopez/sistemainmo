@@ -62,7 +62,8 @@ export function Anillo({ valor, tono = "marca", tam = 44, etiqueta }) {
         <circle cx="18" cy="18" r="15.9155" fill="none" stroke={ANILLO_TONO[tono] || ANILLO_TONO.marca}
           strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${pct} ${100 - pct}`} />
       </svg>
-      <span className="num absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-slate-700">{pct}%</span>
+      <span className="num absolute inset-0 flex items-center justify-center font-semibold text-slate-700"
+        style={{ fontSize: Math.max(10, Math.round(tam * 0.22)) }}>{pct}%</span>
     </span>
   );
 }

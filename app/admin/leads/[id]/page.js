@@ -3,7 +3,6 @@ import { redirect, notFound } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Volver } from "@/components/ui";
 import FichaLead from "@/components/leads/FichaLead";
 
 export const dynamic = "force-dynamic";
@@ -55,9 +54,7 @@ export default async function FichaLeadAdmin({ params }) {
 
   return (
     <>
-      <div className="animate-entrada mx-auto max-w-7xl space-y-5">
-        <Volver href="/admin/leads" texto="Interesados" />
-
+      <div className="animate-entrada mx-auto max-w-6xl space-y-5">
         <FichaLead
           lead={lead}
           actividades={actividadesUI}

@@ -3,21 +3,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  LuChevronLeft, LuChevronRight, LuX, LuMaximize2
+  LuChevronLeft, LuChevronRight, LuX, LuMaximize2, LuLayoutGrid
 } from "react-icons/lu";
 import { AMBIENTES } from "@/lib/ambientes-fotos";
 import { IconoAmbiente } from "@/lib/ambientes-iconos";
 
 const PESTANA =
-  "shrink-0 rounded-full px-4 py-2 text-xs font-bold transition";
+  "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition";
 const FLECHA =
   "absolute top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center " +
   "justify-center rounded-full bg-white/90 text-slate-800 shadow " +
   "md:flex";
 
 const VACIO =
-  "flex aspect-video items-center justify-center rounded-2xl " +
-  "bg-slate-200 text-slate-500";
+  "flex aspect-video items-center justify-center " +
+  "bg-slate-100 text-sm text-slate-500 md:aspect-[16/6]";
 const PISTA =
   "flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]";
 const DIAPO =
@@ -27,6 +27,42 @@ const CHIP =
   "px-3 py-1 text-xs text-white";
 const CERRAR =
   "flex h-12 w-12 items-center justify-center rounded-full bg-white/10";
+
+// Mosaico de la computadora (como los portales inmobiliarios): la
+// primera foto grande y hasta 4 chicas al costado.
+const LUGAR_MOSAICO = {
+  1: ["col-span-4 row-span-2"],
+  2: ["col-span-2 row-span-2", "col-span-2 row-span-2"],
+  3: ["col-span-2 row-span-2", "col-span-2", "col-span-2"],
+  4: ["col-span-2 row-span-2", "col-span-2", "", ""],
+  5: ["col-span-2 row-span-2", "", "", "", ""]
+};
+
+function Mosaico({ lista, titulo, abrir }) {
+  const fotos = lista.slice(0, 5);
+  const lugares = LUGAR_MOSAICO[fotos.length];
+
+  return (
+    <div className="relative hidden h-[clamp(320px,42vw,480px)] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl md:grid">
+      {fotos.map((f, n) => (
+        <button key={f.id} type="button" onClick={() => abrir(n)}
+          aria-label={`Ampliar foto ${n + 1}`}
+          className={`group relative overflow-hidden bg-slate-200 ${lugares[n]}`}>
+          <Image src={f.url} alt={`${titulo} - foto ${n + 1}`} fill
+            sizes={n === 0 ? "(max-width: 1280px) 50vw, 600px" : "300px"}
+            priority={n === 0}
+            className="object-cover transition duration-300 group-hover:scale-[1.03]" />
+        </button>
+      ))}
+      {lista.length > 1 && (
+        <button type="button" onClick={() => abrir(0)}
+          className="absolute bottom-4 right-4 flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 shadow-md ring-1 ring-slate-900/5 hover:bg-slate-50">
+          <LuLayoutGrid size={16} aria-hidden="true" /> Ver las {lista.length} fotos
+        </button>
+      )}
+    </div>
+  );
+}
 
 function usarIndice(ref) {
   const [i, setI] = useState(0);
@@ -86,16 +122,16 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
 
   if (!fotos.length) {
     return (
-      <div className={VACIO}>
+      <div className={`${VACIO} sm:rounded-2xl`}>
         Fotografías próximamente
       </div>
     );
   }
 
   return (
-    <section className="space-y-3">
+    <section className="flex flex-col gap-3">
       {pestanas.length > 1 && (
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+        <div className="order-last flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:px-0 md:order-none">
           {[["todas", "Todas", fotos.length], ...pestanas].map(
             ([k, nombre, n]) => (
               <button key={k} type="button" onClick={() => setFiltro(k)}
@@ -109,7 +145,9 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl bg-slate-200">
+      <Mosaico lista={lista} titulo={titulo} abrir={setAbierta} />
+
+      <div className="relative overflow-hidden bg-slate-200 sm:rounded-2xl md:hidden">
         <div ref={pista} onScroll={alDesplazar}
           className={PISTA}>
           {lista.map((f, n) => (
