@@ -18,9 +18,9 @@ export default function OpcionesIngreso({ desactivado = false, motivos = true })
         className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-brand-300 hover:bg-slate-50">
         <FcGoogle size={20} aria-hidden="true" /> Continuar con Google
       </a>
-      <p className="text-center text-xs text-slate-500">
+      {motivos && <p className="text-center text-xs text-slate-500">
         Si es tu primera vez, tu cuenta se crea sola con Google.
-      </p>
+      </p>}
       {motivos && <ul className="space-y-2 border-t border-slate-100 pt-4">
         {MOTIVOS.map(({ Icono, texto }) => (
           <li key={texto} className="flex items-start gap-2.5 text-sm text-slate-600">

@@ -22,7 +22,7 @@ import {
 import OpcionesIngreso from "@/components/OpcionesIngreso";
 import { CampoClave } from "@/components/FormularioClave";
 import { enlaceWhatsappEmpresa } from "@/lib/empresa";
-import Marca from "@/components/panel/Marca";
+import PantallaAcceso from "@/components/PantallaAcceso";
 
 export default function AccesoUsuario({
   modalidad,
@@ -403,43 +403,54 @@ export default function AccesoUsuario({
       ]
     : [formulario];
 
-  return h("main", {
-    className: "flex min-h-screen items-center justify-center p-4"
-  },
-    h("section", { className: "w-full max-w-sm space-y-4" },
-      h("a", { href: "/", className: "flex justify-center" },
-        h(Marca, { etiqueta: "Constructora y bienes raíces" })),
+  // Sin envío de correos: recuperar la contraseña es por WhatsApp.
+  const recuperarPorWhatsapp = listo && !acceso && !puedeEnviar && !terminado;
 
-      h("div", { className: "card space-y-4 !p-6" },
+  return h(PantallaAcceso, null,
+    h("div", { className: "space-y-5" },
+      h("div", null,
         h("h1", {
-          className: "page-title"
-        }, acceso ? "Entra o crea tu cuenta" : titulo),
+          className: "font-display text-[1.75rem] font-semibold tracking-tight text-slate-900"
+        }, acceso ? "Entra a tu cuenta" : titulo),
+        h("p", { className: "mt-1 text-sm text-slate-500" },
+          acceso
+            ? "Si es tu primera vez con Google, tu cuenta se crea sola."
+            : "Te ayudamos a volver a entrar.")),
 
-        error && h("p", {
-          role: "alert",
-          className: "alert alert-bad"
-        }, error),
+      error && h("p", {
+        role: "alert",
+        className: "alert alert-bad"
+      }, error),
 
-        mensaje && h("p", {
-          role: "status",
-          className: "alert alert-ok"
-        }, mensaje),
+      mensaje && h("p", {
+        role: "status",
+        className: "alert alert-ok"
+      }, mensaje),
 
-        !listo && !error && h("p", null, "Preparando acceso seguro..."),
+      !listo && !error && h("p", { className: "text-sm text-slate-500" }, "Preparando acceso seguro..."),
 
-        ...ingreso,
+      ...ingreso,
 
-        listo && !puedeEnviar && !terminado && !(acceso && googleDisponible) &&
-          h("p", { className: "alert alert-warn" },
-            "Esta operación no está disponible actualmente."
-          ),
+      recuperarPorWhatsapp && h("div", { className: "space-y-4" },
+        h("p", { className: "text-sm text-slate-600" },
+          "Escríbenos por WhatsApp desde tu número registrado y te enviamos una contraseña provisoria. Al entrar la cambias por una tuya."),
+        h("a", {
+          href: enlaceWhatsappEmpresa("Hola, olvidé mi contraseña de Bolivia Market."),
+          target: "_blank",
+          rel: "noopener noreferrer",
+          className: "btn-primary w-full"
+        }, "Pedir por WhatsApp")),
 
-        listo && !acceso && h("a", {
-          href: "/acceso",
-          rel: "noreferrer",
-          className: "block text-center text-sm text-slate-600 hover:text-brand-800"
-        }, "Volver a entrar")
-      )
+      listo && acceso && !puedeEnviar && !terminado && !googleDisponible &&
+        h("p", { className: "alert alert-warn" },
+          "El ingreso no está disponible en este momento. Intenta de nuevo en unos minutos."
+        ),
+
+      listo && !acceso && h("a", {
+        href: "/acceso",
+        rel: "noreferrer",
+        className: "block text-center text-sm font-medium text-slate-600 hover:text-brand-800"
+      }, "Volver a entrar")
     )
   );
 }

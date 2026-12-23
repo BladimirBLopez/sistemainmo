@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LuEye, LuEyeOff } from "react-icons/lu";
-import Marca from "@/components/panel/Marca";
+import PantallaAcceso from "@/components/PantallaAcceso";
 import { cerrarSesion } from "@/components/BotonSalir";
 
 export function CampoClave({ id, etiqueta, autoComplete, ayuda }) {
@@ -61,13 +61,10 @@ export default function FormularioClave({ email, obligatoria, pedirActual, tiene
   const titulo = obligatoria ? "Crea tu contraseña" : tieneClave ? "Cambiar contraseña" : "Crear una contraseña";
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-lienzo p-4">
-      <section className="w-full max-w-sm space-y-4">
-        <div className="flex justify-center"><Marca etiqueta="Constructora y bienes raíces" /></div>
-
-        <form onSubmit={guardar} className="card space-y-4 !p-6">
+    <PantallaAcceso>
+        <form onSubmit={guardar} className="space-y-4">
           <div>
-            <h1 className="page-title">{titulo}</h1>
+            <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-slate-900">{titulo}</h1>
             <p className="mt-1 text-sm text-slate-500">
               {obligatoria
                 ? "Entraste con una contraseña provisoria. Elige la tuya para seguir."
@@ -103,7 +100,6 @@ export default function FormularioClave({ email, obligatoria, pedirActual, tiene
             </>
           )}
         </form>
-      </section>
-    </main>
+    </PantallaAcceso>
   );
 }

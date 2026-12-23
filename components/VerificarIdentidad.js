@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LuFingerprint, LuLock, LuSmartphone } from "react-icons/lu";
 import { ejecutarMfa } from "@/lib/mfa-cliente";
 import BotonSalir from "@/components/BotonSalir";
-import Marca from "@/components/panel/Marca";
+import PantallaAcceso from "@/components/PantallaAcceso";
 import FormaConfirmar from "@/components/seguridad/FormaConfirmar";
 import ActivarApp from "@/components/seguridad/ActivarApp";
 import { CasillaRecordar } from "@/components/seguridad/CampoCodigo";
@@ -160,11 +160,9 @@ function PrimeraVez({ nombre, pidePassword, recienEntro }) {
 // respaldo. Sin ningún método todavía: elegir y activar uno.
 export default function VerificarIdentidad({ nombre, tieneFactor, metodos, pidePassword, recienEntro }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
-      <Marca etiqueta="Administración" />
-
-      <div className="card mt-4 space-y-5 !p-6">
-        <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+    <PantallaAcceso etiqueta="Administración" ancho="max-w-md">
+      <div className="space-y-5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
           <LuLock size={20} aria-hidden="true" />
         </span>
 
@@ -178,12 +176,12 @@ export default function VerificarIdentidad({ nombre, tieneFactor, metodos, pideP
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+      <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm">
         <a href="/acceso?seleccionar=1" className="font-medium text-slate-600 hover:text-brand-800">
           Entrar sin el panel
         </a>
         <BotonSalir compacto />
       </div>
-    </main>
+    </PantallaAcceso>
   );
 }

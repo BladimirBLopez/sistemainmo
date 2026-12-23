@@ -16,8 +16,11 @@ import {
 import { createElement as h } from "react";
 import {
   LuBriefcase, LuChevronRight, LuLayoutDashboard, LuHouse,
-  LuClock, LuCirclePlus, LuSearch, LuTrendingUp, LuKeyRound
+  LuClock, LuCirclePlus, LuSearch, LuTrendingUp, LuKeyRound, LuShieldCheck, LuArrowRight
 } from "react-icons/lu";
+import Marca from "@/components/panel/Marca";
+import { Avatar } from "@/components/ui";
+import { EMPRESA } from "@/lib/empresa";
 
 import AccesoUsuario from "@/components/AccesoUsuario";
 import { estadoClave } from "@/lib/clave-usuario";
@@ -145,119 +148,134 @@ export default async function Page({ searchParams }) {
     }))
   ].filter(Boolean);
 
-  const tarjeta = "card flex items-center gap-4 !p-4 transition hover:border-brand-300 hover:shadow-lift";
+  const ROLES = { agente: "Asesor", cliente: "Cliente", inversionista: "Inversionista" };
+  const roles = [
+    estadoMfa?.administrador && "Administración",
+    ...perfiles.map(p => ROLES[p.rol])
+  ].filter(Boolean);
 
-  return (
-    <main className="mx-auto mt-10 max-w-lg space-y-6 px-4 pb-12">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">Mi cuenta</p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">Hola, {usuario.nombre}</h1>
-      </header>
+  const opciones = [
+    { href: "/publicar", Icono: LuCirclePlus, tono: "bg-brand-50 text-brand-600",
+      nombre: "Publicar mi propiedad", texto: "La revisamos y la publicamos por ti." },
+    !perfiles.some(p => p.rol === "agente") && !estadoMfa?.administrador && {
+      href: "/trabaja",
+      Icono: postulacion === "pendiente" ? LuClock : LuBriefcase,
+      tono: "bg-sky-50 text-sky-600",
+      nombre: postulacion === "pendiente" ? "Tu postulación está en revisión" : "Trabaja con nosotros",
+      texto: postulacion === "pendiente"
+        ? "Te escribiremos por WhatsApp. Al aprobarla verás aquí tu espacio comercial."
+        : "Únete como asesor inmobiliario."
+    },
+    { href: "/", Icono: LuSearch, tono: "bg-slate-100 text-slate-600",
+      nombre: "Buscar propiedades", texto: "Venta, alquiler y anticrético." }
+  ].filter(Boolean);
 
-      {bienvenida && perfiles.length > 0 && (
-        <p role="status" className="alert alert-ok">
-          Encontramos tus datos en Bolivia Market y los conectamos a tu cuenta.
-          Ya puedes entrar a {perfiles.length === 1 ? "tu espacio" : "tus espacios"} aquí abajo.
-        </p>
-      )}
+  const cuenta = [
+    { href: "/acceso/clave", Icono: LuKeyRound,
+      nombre: clave?.tieneClave ? "Cambiar mi contraseña" : "Crear una contraseña",
+      texto: clave?.tieneClave
+        ? `Entras con ${usuario.email} y tu contraseña.`
+        : `Para entrar también con ${usuario.email} y contraseña, sin Google.` },
+    administrador && { href: "/admin/seguridad", Icono: LuShieldCheck,
+      nombre: "Seguridad", texto: "App de códigos, códigos de respaldo y equipos recordados." }
+  ].filter(Boolean);
 
-      {espaciosDisponibles.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-slate-500">Tus espacios</h2>
-          {espaciosDisponibles.map(({ href, Icono, nombre, texto }) => (
-            <a key={href} href={href} className={tarjeta}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <Icono size={20} aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-slate-900">{nombre}</span>
-                <span className="block text-xs text-slate-500">{texto}</span>
-              </span>
-              <LuChevronRight className="text-slate-400" aria-hidden="true" />
-            </a>
-          ))}
-        </section>
-      )}
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-500">
-          {espaciosDisponibles.length ? "También puedes" : "¿Qué quieres hacer?"}
-        </h2>
-        <a href="/publicar" className={tarjeta}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-            <LuCirclePlus size={20} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-slate-900">Publicar mi propiedad</span>
-            <span className="block text-xs text-slate-500">La revisamos y la publicamos por ti.</span>
-          </span>
-          <LuChevronRight className="text-slate-400" aria-hidden="true" />
-        </a>
-        {!perfiles.some(p => p.rol === "agente") && !estadoMfa?.administrador && (
-          <a href="/trabaja" className={tarjeta}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              {postulacion === "pendiente"
-                ? <LuClock size={20} aria-hidden="true" />
-                : <LuBriefcase size={20} aria-hidden="true" />}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-slate-900">
-                {postulacion === "pendiente" ? "Tu postulación está en revisión" : "Trabaja con nosotros"}
-              </span>
-              <span className="block text-xs text-slate-500">
-                {postulacion === "pendiente"
-                  ? "Te escribiremos por WhatsApp. Al aprobarla verás aquí tu espacio comercial."
-                  : "Únete como asesor inmobiliario."}
-              </span>
-            </span>
-            <LuChevronRight className="text-slate-400" aria-hidden="true" />
-          </a>
-        )}
-        <a href="/" className={tarjeta}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-            <LuSearch size={20} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-slate-900">Buscar propiedades</span>
-            <span className="block text-xs text-slate-500">Venta, alquiler y anticrético.</span>
-          </span>
-          <LuChevronRight className="text-slate-400" aria-hidden="true" />
-        </a>
-      </section>
-
-      <a href="/acceso/clave" className={tarjeta}>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-          <LuKeyRound size={20} aria-hidden="true" />
+  const Fila = ({ href, Icono, tono = "bg-slate-100 text-slate-600", nombre, texto }) => (
+    <li>
+      <a href={href} className="flex items-center gap-4 px-4 py-3.5 transition hover:bg-slate-50 sm:px-5">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tono}`}>
+          <Icono size={19} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-slate-900">
-            {clave?.tieneClave ? "Cambiar mi contraseña" : "Crear una contraseña"}
-          </span>
-          <span className="block text-xs text-slate-500">
-            {clave?.tieneClave
-              ? `Entras con ${usuario.email} y tu contraseña.`
-              : `Para entrar también con ${usuario.email} y contraseña, sin Google.`}
-          </span>
+          <span className="block text-sm font-semibold text-slate-900">{nombre}</span>
+          <span className="block text-xs text-slate-500">{texto}</span>
         </span>
-        <LuChevronRight className="text-slate-400" aria-hidden="true" />
+        <LuChevronRight className="shrink-0 text-slate-400" aria-hidden="true" />
       </a>
+    </li>
+  );
 
-      <section className="card">
-        {h(AccesoUsuario, {
-          modalidad: "sesion",
-          correoDisponible: false,
-          googleDisponible: Boolean(
-            vinculacion.disponible &&
-            process.env.GOOGLE_CLIENT_ID &&
-            process.env.GOOGLE_CLIENT_SECRET
-          ),
-          resultadoVinculacion:
-            parametros?.vinculacion === "ok" &&
-            vinculacion.vinculada ? "ok"
-            : parametros?.vinculacion === "error" ? "error"
-            : null
-        })}
-      </section>
-    </main>
+  const Grupo = ({ titulo, items }) => (
+    <section className="space-y-2.5">
+      <h2 className="text-sm font-semibold text-slate-500">{titulo}</h2>
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
+        {items.map(x => <Fila key={x.href} {...x} />)}
+      </ul>
+    </section>
+  );
+
+  return (
+    <div className="min-h-dvh bg-lienzo">
+      <header className="border-b border-slate-200/70 bg-white">
+        <div className="mx-auto flex h-14 max-w-3xl items-center px-4">
+          <a href="/"><Marca etiqueta="Mi cuenta" /></a>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl space-y-8 px-4 pb-16 pt-8">
+        <section className="flex items-center gap-4">
+          <Avatar nombre={usuario.nombre || usuario.email} tam="lg" />
+          <div className="min-w-0">
+            <h1 className="page-title truncate">{usuario.nombre ? `Hola, ${usuario.nombre.split(" ")[0]}` : "Mi cuenta"}</h1>
+            <p className="truncate text-sm text-slate-500">{usuario.email}</p>
+            {roles.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {roles.map(r => <span key={r} className="badge-neutral">{r}</span>)}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {bienvenida && perfiles.length > 0 && (
+          <p role="status" className="alert alert-ok">
+            Encontramos tus datos en {EMPRESA.nombre} y los conectamos a tu cuenta.
+            Ya puedes entrar a {perfiles.length === 1 ? "tu espacio" : "tus espacios"} aquí abajo.
+          </p>
+        )}
+
+        {espaciosDisponibles.length > 0 && (
+          <section className="space-y-2.5">
+            <h2 className="text-sm font-semibold text-slate-500">Tus espacios</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {espaciosDisponibles.map(({ href, Icono, nombre, texto }) => (
+                <a key={href} href={href}
+                  className="group flex items-start gap-4 rounded-2xl border border-slate-200/70 bg-white p-5 transition hover:border-brand-300 hover:shadow-md">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white">
+                    <Icono size={20} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2 font-semibold text-slate-900">
+                      {nombre}
+                      <LuArrowRight size={16} className="shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-700" aria-hidden="true" />
+                    </span>
+                    <span className="mt-0.5 block text-sm text-slate-500">{texto}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <Grupo titulo="Tu cuenta" items={cuenta} />
+        <Grupo titulo={espaciosDisponibles.length ? "También puedes" : "¿Qué quieres hacer?"} items={opciones} />
+
+        <section className="rounded-2xl border border-slate-200/70 bg-white p-5">
+          {h(AccesoUsuario, {
+            modalidad: "sesion",
+            correoDisponible: false,
+            googleDisponible: Boolean(
+              vinculacion.disponible &&
+              process.env.GOOGLE_CLIENT_ID &&
+              process.env.GOOGLE_CLIENT_SECRET
+            ),
+            resultadoVinculacion:
+              parametros?.vinculacion === "ok" &&
+              vinculacion.vinculada ? "ok"
+              : parametros?.vinculacion === "error" ? "error"
+              : null
+          })}
+        </section>
+      </main>
+    </div>
   );
 }
