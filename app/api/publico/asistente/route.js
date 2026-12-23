@@ -5,6 +5,9 @@ import {
 } from "@/lib/propiedades-publicas";
 
 import { NextResponse } from "next/server";
+import { leerCambio } from "@/lib/http-json";
+import { utmOpcional } from "@/lib/zod-campos";
+import { ipVisitante } from "@/lib/login-ip";
 import { createHash } from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
@@ -44,13 +47,7 @@ const entrada = z.object({
   }).optional(),
   propiedad_id: z.string().regex(/^[1-9]\d{0,18}$/).nullish(),
   ya_registrado: z.boolean().optional(),
-  utm: z.object({
-    utm_source: z.string().trim().max(100).optional(),
-    utm_medium: z.string().trim().max(100).optional(),
-    utm_campaign: z.string().trim().max(100).optional(),
-    utm_content: z.string().trim().max(100).optional(),
-    utm_term: z.string().trim().max(100).optional()
-  }).optional(),
+  utm: utmOpcional,
   web: z.string().max(0).optional()
 });
 
@@ -87,29 +84,15 @@ const limpiarNombre = v => {
 };
 const dig = s => String(s || "").replace(/\D/g, "");
 
-function ipDe(request) {
-  const xff = request.headers.get("x-forwarded-for") || "";
-  return xff.split(",")[0].trim() || request.headers.get("x-real-ip") || "desconocida";
-}
 
 const salir = (obj, status = 200) =>
   NextResponse.json(obj, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin) {
-      return salir({ error: "Origen no permitido" }, 403);
-    }
-    if (!request.headers.get("content-type")?.startsWith("application/json")) {
-      return salir({ error: "Se requiere JSON" }, 415);
-    }
-    const texto = await request.text();
-    if (texto.length > 9000) return salir({ error: "Solicitud demasiado grande" }, 413);
+    const { datos: crudo, respuesta: invalida } = await leerCambio(request, 9000);
+    if (invalida) return invalida;
 
-    let crudo;
-    try { crudo = JSON.parse(texto); } catch {
-      return salir({ error: "Datos incorrectos" }, 400);
-    }
     if (crudo && typeof crudo.web === "string" && crudo.web.length > 0) {
       return salir({ respuesta: "", filtros: {}, resultados: [] });
     }
@@ -121,7 +104,7 @@ export async function POST(request) {
     if (!process.env.GEMINI_API_KEY) {
       return salir({ error: "Asistente no disponible", respaldo: true }, 503);
     }
-    const lim = await reservarMensajeIA(hashIp(ipDe(request)));
+    const lim = await reservarMensajeIA(hashIp(ipVisitante(request)));
     if (!lim.ok) {
       return salir({
         error: lim.motivo === "ip"
@@ -261,7 +244,7 @@ ${JSON.stringify({
     if (quiereContacto) {
       try {
         const hash = createHash("sha256")
-          .update(`chat|${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
+          .update(`chat|${process.env.SESSION_SECRET || ""}|${ipVisitante(request)}`)
           .digest("hex");
         const intentosCaptacion = await reservarCaptacionLead(hash);
         const existente = intentosCaptacion <= LEADS_POR_HORA ? await buscarLeadAbierto(telefono) : null;

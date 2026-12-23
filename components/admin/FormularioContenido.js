@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -25,22 +26,7 @@ export default function FormularioContenido({ campanas, contenido = null }) {
         new FormData(formulario).entries()
       );
 
-      const respuesta = await fetch(
-        contenido
-          ? "/api/admin/marketing/contenidos/" + contenido.id
-          : "/api/admin/marketing/contenidos",
-        {
-          method: contenido ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        }
-      );
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo guardar");
-      }
+      await enviarJson(contenido ? "/api/admin/marketing/contenidos/" + contenido.id : "/api/admin/marketing/contenidos", datos, { metodo: contenido ? "PUT" : "POST" });
 
       if (contenido) {
         formulario.dispatchEvent(new Event("guardado"));

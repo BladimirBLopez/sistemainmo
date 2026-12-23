@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -22,13 +23,7 @@ export default function FormularioInversionista() {
     setError("");
     try {
       const datos = Object.fromEntries(new FormData(evento.currentTarget).entries());
-      const respuesta = await fetch("/api/admin/inversionistas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos)
-      });
-      const resultado = await respuesta.json();
-      if (!respuesta.ok) throw new Error(resultado.error || "No se pudo guardar");
+      await enviarJson("/api/admin/inversionistas", datos);
       toast.success("Inversionista registrado");
       formRef.current?.dispatchEvent(new Event("guardado"));
       router.push("/admin/inversionistas");

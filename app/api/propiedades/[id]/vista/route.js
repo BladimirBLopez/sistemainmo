@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ipVisitante } from "@/lib/login-ip";
 import { createHash } from "crypto";
 import { sql } from "@/lib/db";
 import { reservarVista } from "@/lib/limites";
@@ -16,8 +17,7 @@ export async function POST(request, { params }) {
   const ua = request.headers.get("user-agent") || "";
   if (!ua || BOT.test(ua)) return vacio(204);
 
-  const ip = (request.headers.get("x-forwarded-for") || "")
-    .split(",")[0].trim() || "0";
+  const ip = ipVisitante(request);
 
   const salt = process.env.VISTAS_SALT;
   if (!salt) return vacio(204);

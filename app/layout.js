@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import RegistrarApp from "@/components/RegistrarApp";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import { EMPRESA } from "@/lib/empresa";
 
 // Geist: la letra de Vercel, pensada para interfaces (SaaS).
 const geist = Geist({
@@ -16,9 +17,9 @@ export const metadata = {
     default: "BOLIVIA MARKET | Constructora y Bienes Raíces",
     template: "%s | BOLIVIA MARKET"
   },
-  description: "Bolivia Market, constructora y bienes raíces. Venta, alquiler y anticrético de propiedades en Bolivia.",
-  applicationName: "Bolivia Market",
-  appleWebApp: { capable: true, title: "Bolivia Market", statusBarStyle: "default" }
+  description: `${EMPRESA.nombre}, constructora y bienes raíces. Venta, alquiler y anticrético de propiedades en Bolivia.`,
+  applicationName: EMPRESA.nombre,
+  appleWebApp: { capable: true, title: EMPRESA.nombre, statusBarStyle: "default" }
 };
 
 // viewportFit "cover": la app usa toda la pantalla y cada barra deja

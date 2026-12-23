@@ -1,9 +1,10 @@
+import { EMPRESA } from "@/lib/empresa";
 // Permite instalar el sistema como app en el celular (icono en la
 // pantalla de inicio, abre a pantalla completa).
 export default function manifest() {
   return {
-    name: "Bolivia Market",
-    short_name: "Bolivia Market",
+    name: EMPRESA.nombre,
+    short_name: EMPRESA.nombre,
     description: "Constructora y bienes raíces en Bolivia.",
     id: "/",
     // /acceso lleva a cada persona a su espacio (o a Entrar si no tiene sesion).

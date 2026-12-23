@@ -64,7 +64,7 @@ function Mosaico({ lista, titulo, abrir }) {
   );
 }
 
-function usarIndice(ref) {
+function useIndice(ref) {
   const [i, setI] = useState(0);
   const alDesplazar = () => {
     const el = ref.current;
@@ -79,8 +79,8 @@ export default function GaleriaPublica({ fotos = [], titulo = "" }) {
   const [abierta, setAbierta] = useState(null);
   const pista = useRef(null);
   const pistaGrande = useRef(null);
-  const [i, setI, alDesplazar] = usarIndice(pista);
-  const [g, setG, alDesplazarG] = usarIndice(pistaGrande);
+  const [i, setI, alDesplazar] = useIndice(pista);
+  const [g, setG, alDesplazarG] = useIndice(pistaGrande);
 
   const pestanas = useMemo(() => {
     const cuenta = {};

@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -18,13 +19,7 @@ export default function FormularioEtapa({ proyectoId, etapa = null, alTerminar, 
       if (estado === "pendiente") datos.avance_porcentaje = 0;
       if (estado === "terminada") datos.avance_porcentaje = 100;
       const base = `/api/admin/proyectos/${proyectoId}/etapas`;
-      const respuesta = await fetch(editando ? `${base}/${etapa.id}` : base, {
-        method: editando ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos)
-      });
-      const resultado = await respuesta.json();
-      if (!respuesta.ok) throw new Error(resultado.error || "No se pudo guardar");
+      await enviarJson(editando ? `${base}/${etapa.id}` : base, datos, { metodo: editando ? "PUT" : "POST" });
       toast.success(editando ? "Etapa actualizada" : "Etapa registrada");
       alTerminar?.();
     } catch (fallo) {

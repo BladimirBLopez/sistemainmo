@@ -1,6 +1,7 @@
 "use client";
 
-import { normalizarNumero } from "@/lib/normalizar-numero";
+import { enviarJson } from "@/lib/enviar-json";
+import { datosFormulario } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -22,22 +23,9 @@ export default function FormularioGasto({ campanas, fechaActual }) {
     setError("");
 
     try {
-      const datos = Object.fromEntries(
-        new FormData(formulario).entries()
-      );
-      for (const el of formulario.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
+      const datos = datosFormulario(formulario);
 
-      const respuesta = await fetch("/api/admin/marketing/gastos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos)
-      });
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo registrar el gasto");
-      }
+      await enviarJson("/api/admin/marketing/gastos", datos, { error: "No se pudo registrar el gasto" });
 
       formulario.reset();
       formulario.elements.fecha.value = fechaActual;

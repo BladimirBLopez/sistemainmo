@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
-import { error, leerCambio, responder, rutasPanel } from "@/lib/panel/actor";
+import { error, responder, rutasPanel } from "@/lib/panel/actor";
+import { leerCambio } from "@/lib/http-json";
 import { validarProveedor } from "@/lib/validacion-obra";
 
 export const runtime = "nodejs";

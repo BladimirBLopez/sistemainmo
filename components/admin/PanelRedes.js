@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import HojaInferior from "@/components/HojaInferior";
 import GeneradorVideo from "./GeneradorVideo";
+import { EMPRESA } from "@/lib/empresa";
 
 const FORMATOS = [["feed", "Post 4:5"], ["historia", "Historia 9:16"]];
 const PLANTILLAS = [["1", "Clásica"], ["2", "Collage"], ["3", "Minimal"]];
@@ -176,7 +177,7 @@ export default function PanelRedes({ propiedadId, modo = "admin", alCerrar }) {
     const archivo = new File([blob], nombre(formato), { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [archivo] })) {
       try {
-        await navigator.share({ files: [archivo], text: textos[pestana] || "", title: "Bolivia Market" });
+        await navigator.share({ files: [archivo], text: textos[pestana] || "", title: EMPRESA.nombre });
       } catch (e) {
         if (e?.name !== "AbortError") setAviso("No se pudo compartir. Usa Descargar.");
       }

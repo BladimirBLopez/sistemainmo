@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { leerCambio } from "@/lib/http-json";
+import { utmOpcional } from "@/lib/zod-campos";
+import { ipVisitante } from "@/lib/login-ip";
 import { createHash } from "crypto";
 import { z } from "zod";
 import { sql } from "@/lib/db";
@@ -23,39 +26,15 @@ const esquema = z.object({
   zona: z.string().trim().max(120).nullish(),
   presupuesto_max: z.number().finite().min(0).max(1e12).nullish(),
   moneda: z.enum(["BOB", "USD"]).nullish(),
-  utm: z.object({
-    utm_source: z.string().trim().max(100).optional(),
-    utm_medium: z.string().trim().max(100).optional(),
-    utm_campaign: z.string().trim().max(100).optional(),
-    utm_content: z.string().trim().max(100).optional(),
-    utm_term: z.string().trim().max(100).optional()
-  }).optional(),
+  utm: utmOpcional,
   web: z.string().max(0).optional()
 });
 
-function ipDe(request) {
-  const xff = request.headers.get("x-forwarded-for") || "";
-  return xff.split(",")[0].trim() || request.headers.get("x-real-ip") || "desconocida";
-}
 
 export async function POST(request) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin) {
-      return NextResponse.json({ error: "Origen no permitido" }, { status: 403 });
-    }
-    if (!request.headers.get("content-type")?.startsWith("application/json")) {
-      return NextResponse.json({ error: "Se requiere JSON" }, { status: 415 });
-    }
-
-    const texto = await request.text();
-    if (texto.length > 4096) {
-      return NextResponse.json({ error: "Solicitud demasiado grande" }, { status: 413 });
-    }
-
-    let crudo;
-    try { crudo = JSON.parse(texto); } catch {
-      return NextResponse.json({ error: "Datos incorrectos" }, { status: 400 });
-    }
+    const { datos: crudo, respuesta } = await leerCambio(request, 4096);
+    if (respuesta) return respuesta;
 
     // Campo trampa: los bots lo llenan; se responde "ok" sin guardar.
     if (crudo && typeof crudo.web === "string" && crudo.web.length > 0) {
@@ -70,7 +49,7 @@ export async function POST(request) {
     const u = d.utm || {};
 
     const hash = createHash("sha256")
-      .update(`${process.env.SESSION_SECRET || ""}|${ipDe(request)}`)
+      .update(`${process.env.SESSION_SECRET || ""}|${ipVisitante(request)}`)
       .digest("hex");
 
     const intentosCaptacion = await reservarCaptacionLead(hash);

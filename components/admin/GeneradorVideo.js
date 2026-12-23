@@ -8,6 +8,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { LuBedDouble, LuBath, LuCar, LuRuler } from "react-icons/lu";
 import { AMBIENTES } from "@/lib/ambientes-fotos";
+import { EMPRESA } from "@/lib/empresa";
 
 const W = 1080;
 const H = 1920;
@@ -281,7 +282,7 @@ export default function GeneradorVideo({ api, propiedadId, texto = "" }) {
     const archivo = new File([video], nombre, { type: "video/mp4" });
     if (navigator.canShare?.({ files: [archivo] })) {
       try {
-        await navigator.share({ files: [archivo], text, title: "Bolivia Market" });
+        await navigator.share({ files: [archivo], text: texto, title: EMPRESA.nombre });
       } catch (e) {
         if (e?.name !== "AbortError") descargar();
       }

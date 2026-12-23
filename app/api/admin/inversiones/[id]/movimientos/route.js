@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sql } from "@/lib/db";
-import { rutasPanel, leerCambio, responder, error, idValido } from "@/lib/panel/actor";
+import { rutasPanel, responder, error, idValido } from "@/lib/panel/actor";
+import { leerCambio } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

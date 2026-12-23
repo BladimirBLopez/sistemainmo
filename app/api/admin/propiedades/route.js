@@ -1,8 +1,7 @@
 import { normalizarNumero } from "@/lib/normalizar-numero";
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { COOKIE_NAME } from "@/lib/auth";
-import { verificarSesion } from "@/lib/auth-admin";
+import { leerAdminCambio } from "@/lib/api-admin";
 import {
   validarPropiedad,
   esquemaDatosDinamicos,
@@ -43,55 +42,8 @@ function leerJson(valor, defecto) {
 }
 
 export async function POST(request) {
-  const token = request.cookies.get(COOKIE_NAME)?.value;
-
-  if (!(await verificarSesion(token))) {
-    return fallo("No autorizado", 401);
-  }
-
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return fallo("Origen no permitido", 403);
-  }
-
-  if (!request.headers.get("content-type")?.startsWith("application/json")) {
-    return fallo("Se requiere JSON", 415);
-  }
-
-  let datos;
-
-  try {
-    const limite = 65536;
-    const lector = request.body?.getReader();
-
-    if (!lector) throw new Error("Solicitud vacía");
-
-    const partes = [];
-    let total = 0;
-
-    while (true) {
-      const { done, value } = await lector.read();
-      if (done) break;
-
-      total += value.byteLength;
-
-      if (total > limite) {
-        await lector.cancel();
-        return fallo("Solicitud demasiado grande", 413);
-      }
-
-      partes.push(Buffer.from(value));
-    }
-
-    datos = JSON.parse(
-      Buffer.concat(partes).toString("utf8")
-    );
-  } catch {
-    return fallo("Datos incorrectos", 400);
-  }
-
-  if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
-    return fallo("Datos incorrectos", 400);
-  }
+  const { datos, respuesta } = await leerAdminCambio(request, 65536);
+  if (respuesta) return respuesta;
 
   const limites = {
     titulo: 150,

@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -33,20 +34,7 @@ export default function FormularioAgente({ agente = null }) {
         estado: formulario.get("estado") || "activo"
       };
 
-      const respuesta = await fetch(
-        agente ? `/api/admin/agentes/${agente.id}` : "/api/admin/agentes",
-        {
-          method: agente ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        }
-      );
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo guardar el asesor");
-      }
+      const resultado = await enviarJson(agente ? `/api/admin/agentes/${agente.id}` : "/api/admin/agentes", datos, { metodo: agente ? "PUT" : "POST", error: "No se pudo guardar el asesor" });
 
       toast.success(agente ? "Asesor actualizado" : "Asesor registrado");
       ofrecerAviso(resultado.aviso);

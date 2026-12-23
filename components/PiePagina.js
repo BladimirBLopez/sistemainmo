@@ -36,7 +36,7 @@ export default function PiePagina({ conSesion = false }) {
           <Link href="/#servicios" className="block hover:text-white">Administración de alquileres</Link>
         </nav>
         <nav aria-label="Empresa" className="space-y-2">
-          <p className="font-medium text-white">Bolivia Market</p>
+          <p className="font-medium text-white">{EMPRESA.nombre}</p>
           <Link href="/trabaja" className="block hover:text-white">Trabaja con nosotros</Link>
           <Link href={conSesion ? "/acceso?seleccionar=1" : "/acceso"} className="block hover:text-white">
             {conSesion ? "Mi cuenta" : "Entrar"}
@@ -46,7 +46,7 @@ export default function PiePagina({ conSesion = false }) {
         </nav>
       </div>
       <p className="mx-auto max-w-6xl border-t border-white/10 px-4 py-4 text-xs text-brand-100/50">
-        © {new Date().getFullYear()} Bolivia Market. Precios y disponibilidad sujetos a confirmación.
+        © {new Date().getFullYear()} {EMPRESA.nombre}. Precios y disponibilidad sujetos a confirmación.
       </p>
     </footer>
   );

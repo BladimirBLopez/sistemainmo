@@ -4,13 +4,12 @@ import {
   EtiquetaEstado,
   PuntoPrioridad,
   AvatarAgente,
-  linkWhatsapp,
   resumenBusqueda
 } from "@/components/leads/UiLead";
 import PanelActividadesLead from "@/components/leads/PanelActividadesLead";
 import MatchingPropiedadesLead from "@/components/leads/MatchingPropiedadesLead";
 import PestanasFicha from "@/components/leads/PestanasFicha";
-import { fechaHora, hace } from "@/lib/formato";
+import { enlaceWhatsapp, fechaHora, hace } from "@/lib/formato";
 import { CabeceraFicha, ColumnasFicha, Detalles } from "@/components/panel/Ficha";
 
 const ETAPAS = [
@@ -46,7 +45,7 @@ export default function FichaLead({
     ", te escribo por tu consulta" +
     (lead.propiedad_titulo ? " sobre " + lead.propiedad_titulo : "") +
     ". ¿Cuándo podemos hablar?";
-  const wa = linkWhatsapp(lead.telefono, textoWa);
+  const wa = enlaceWhatsapp(lead.telefono, textoWa);
   const tel = String(lead.telefono || "").replace(/[^\d+]/g, "");
 
   const ORIGEN = { web: "la web", whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram",

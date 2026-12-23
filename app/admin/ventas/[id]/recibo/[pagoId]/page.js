@@ -74,7 +74,7 @@ export default async function ReciboPage({ params }) {
         <section className="card print:rounded-none print:shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-4">
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Bolivia Market</h1>
+              <h1 className="text-xl font-bold text-slate-900">{EMPRESA.nombre}</h1>
               <p className="text-xs text-slate-500">{EMPRESA.rubro} · {EMPRESA.direccion} · {EMPRESA.telefonoVisible}</p>
             </div>
             <div className="text-right">

@@ -1,25 +1,14 @@
 import FilaLead from "@/components/leads/FilaLead";
+import { FiltrosLeads, VistasLeads } from "@/components/leads/ControlesLeads";
+import { ESTADOS, PRIORIDADES } from "@/components/leads/UiLead";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
 import { sql } from "@/lib/db";
-import { Encabezado, Filtros, Vacio, Vistas } from "@/components/ui";
+import { Encabezado, Vacio } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-const estados = {
-  nuevo: "Nuevo",
-  contactado: "Contactado",
-  calificado: "Calificado",
-  visita_programada: "Visita programada",
-  negociacion: "En negociación",
-  ganado: "Ganado",
-  perdido: "Perdido",
-  pausado: "Pausado"
-};
-
-const prioridades = ["baja", "media", "alta", "urgente"];
 
 export default async function LeadsPage({ searchParams }) {
   const store = await cookies();
@@ -30,8 +19,8 @@ export default async function LeadsPage({ searchParams }) {
 
   const p = searchParams ? await searchParams : {};
   const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";
-  const estado = Object.hasOwn(estados, p.estado) ? p.estado : "";
-  const prioridad = prioridades.includes(p.prioridad) ? p.prioridad : "";
+  const estado = Object.hasOwn(ESTADOS, p.estado) ? p.estado : "";
+  const prioridad = Object.hasOwn(PRIORIDADES, p.prioridad) ? p.prioridad : "";
   const agenteId = typeof p.agente_id === "string" &&
     /^[1-9]\d{0,18}$/.test(p.agente_id) ? p.agente_id : "";
   // seguimiento=vencido: solo los que tienen la proxima accion atrasada.
@@ -118,31 +107,10 @@ export default async function LeadsPage({ searchParams }) {
           accion={{ href: "/admin/leads/nuevo", texto: "Nuevo" }}
         />
 
-        <Vistas activa={activa} items={[
-          { clave: "todos", texto: "Todos", n: datos.total, href: enlace({}) },
-          { clave: "vencidos", texto: "Seguimiento atrasado", n: datos.pendientes, tono: "peligro", href: enlace({ seguimiento: "vencido" }) },
-          { clave: "nuevos", texto: "Nuevos", n: datos.nuevos, href: enlace({ estado: "nuevo" }) },
-          { clave: "negociacion", texto: "En negociación", n: datos.negociacion, href: enlace({ estado: "negociacion" }) }
-        ]} />
+        <VistasLeads datos={datos} activa={activa} enlace={enlace} />
 
-        <Filtros
-          busqueda={q}
-          placeholder="Nombre, teléfono, correo o ciudad"
-          activos={[estado, prioridad, agenteId].filter(Boolean).length}
-          limpiar="/admin/leads"
-        >
-          {vencidos && <input type="hidden" name="seguimiento" value="vencido" />}
-          <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
-            <option value="">Todos los estados</option>
-            {Object.entries(estados).map(([v, t]) => (
-              <option key={v} value={v}>{t}</option>
-            ))}
-          </select>
-
-          <select name="prioridad" defaultValue={prioridad} className="input" aria-label="Prioridad">
-            <option value="">Todas las prioridades</option>
-            {prioridades.map(v => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
-          </select>
+        <FiltrosLeads q={q} estado={estado} prioridad={prioridad} vencidos={vencidos}
+          placeholder="Nombre, teléfono, correo o ciudad" activos={[estado, prioridad, agenteId].filter(Boolean).length} limpiar="/admin/leads">
 
           <select name="agente_id" defaultValue={agenteId} className="input" aria-label="Asesor">
             <option value="">Todos los asesores</option>
@@ -150,7 +118,7 @@ export default async function LeadsPage({ searchParams }) {
               <option key={String(a.id)} value={a.id}>{a.nombre_completo}</option>
             ))}
           </select>
-        </Filtros>
+        </FiltrosLeads>
 
         <section className="card">
           <p className="mb-1 text-xs text-slate-500">

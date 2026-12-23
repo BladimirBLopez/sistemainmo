@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Vacio } from "@/components/ui";
-import { enlaceWhatsapp as linkWhatsapp } from "@/lib/formato";
+import { enlaceWhatsapp } from "@/lib/formato";
 import { ofrecerAviso } from "@/components/admin/avisoAcceso";
 import { accionEquipo } from "./accionEquipo";
+import { EMPRESA } from "@/lib/empresa";
 
 const TIPO = {
   asesor: "Quiere ser asesor",
@@ -78,7 +79,7 @@ export default function ListaSolicitudes({ solicitudes }) {
               className="btn-primary btn-sm">
               {ocupado === "aprobar" + s.id ? "Aprobando…" : "Aprobar"}
             </button>
-            <a href={linkWhatsapp(s.telefono, `Hola ${s.nombre}, te escribimos de Bolivia Market por tu solicitud.`)}
+            <a href={enlaceWhatsapp(s.telefono, `Hola ${s.nombre}, te escribimos de ${EMPRESA.nombre} por tu solicitud.`)}
               target="_blank" rel="noreferrer noopener" className="btn-ghost btn-sm">
               Escribir por WhatsApp
             </a>

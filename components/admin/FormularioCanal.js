@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -27,20 +28,7 @@ export default function FormularioCanal({ campanaId }) {
         new FormData(formulario).entries()
       );
 
-      const respuesta = await fetch(
-        `/api/admin/marketing/${campanaId}/canales`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        }
-      );
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo guardar");
-      }
+      await enviarJson(`/api/admin/marketing/${campanaId}/canales`, datos);
 
       formulario.dispatchEvent(new Event("guardado"));
       toast.success("Canal registrado");

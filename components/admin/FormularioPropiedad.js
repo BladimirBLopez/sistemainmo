@@ -253,7 +253,6 @@ export default function FormularioPropiedad({ propiedad = null, modo = "admin", 
 
   const router = useRouter();
   const formRef = useRef(null);
-  const fotosRef = useRef(null);
   const pendientesRef = useRef([]);
 
   const [paso, setPaso] = useState(0);

@@ -1,22 +1,13 @@
 import FilaLead from "@/components/leads/FilaLead";
-import { Encabezado, Filtros, Vistas } from "@/components/ui";
+import { FiltrosLeads, VistasLeads } from "@/components/leads/ControlesLeads";
+import { ESTADOS, PRIORIDADES } from "@/components/leads/UiLead";
+import { Encabezado } from "@/components/ui";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { obtenerAgenteDeCookies } from "@/lib/autorizacion-agente";
 
 export const dynamic = "force-dynamic";
-
-const estados = {
-  nuevo: "Nuevo",
-  contactado: "Contactado",
-  calificado: "Calificado",
-  visita_programada: "Visita programada",
-  negociacion: "En negociación",
-  ganado: "Ganado",
-  perdido: "Perdido",
-  pausado: "Pausado"
-};
 
 export default async function MisLeads({ searchParams }) {
   const store = await cookies();
@@ -26,9 +17,8 @@ export default async function MisLeads({ searchParams }) {
 
   const p = searchParams ? await searchParams : {};
   const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";
-  const estado = Object.hasOwn(estados, p.estado) ? p.estado : "";
-  const prioridades = ["baja", "media", "alta", "urgente"];
-  const prioridad = prioridades.includes(p.prioridad) ? p.prioridad : "";
+  const estado = Object.hasOwn(ESTADOS, p.estado) ? p.estado : "";
+  const prioridad = Object.hasOwn(PRIORIDADES, p.prioridad) ? p.prioridad : "";
   const patron = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   // seguimiento=vencido: solo los que tienen la proxima accion atrasada.
   const vencidos = p.seguimiento === "vencido";
@@ -92,32 +82,11 @@ export default async function MisLeads({ searchParams }) {
           accion={{ href: "/agente/leads/nuevo", texto: "Nuevo" }}
         />
 
-        <Vistas activa={activa} items={[
-          { clave: "todos", texto: "Todos", n: datos.total, href: enlace({}) },
-          { clave: "vencidos", texto: "Seguimiento atrasado", n: datos.pendientes, tono: "peligro", href: enlace({ seguimiento: "vencido" }) },
-          { clave: "nuevos", texto: "Nuevos", n: datos.nuevos, href: enlace({ estado: "nuevo" }) },
-          { clave: "negociacion", texto: "En negociación", n: datos.negociacion, href: enlace({ estado: "negociacion" }) }
-        ]} />
+        <VistasLeads datos={datos} activa={activa} enlace={enlace} />
 
-        <Filtros
-          busqueda={q}
-          placeholder="Nombre, teléfono o ciudad"
-          activos={[estado, prioridad].filter(Boolean).length}
-          limpiar="/agente/leads"
-        >
-          {vencidos && <input type="hidden" name="seguimiento" value="vencido" />}
-          <select name="estado" defaultValue={estado} className="input" aria-label="Estado">
-            <option value="">Todos los estados</option>
-            {Object.entries(estados).map(([v, t]) => (
-              <option key={v} value={v}>{t}</option>
-            ))}
-          </select>
-
-          <select name="prioridad" defaultValue={prioridad} className="input" aria-label="Prioridad">
-            <option value="">Todas las prioridades</option>
-            {prioridades.map(v => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
-          </select>
-        </Filtros>
+        <FiltrosLeads q={q} estado={estado} prioridad={prioridad} vencidos={vencidos}
+          placeholder="Nombre, teléfono o ciudad" activos={[estado, prioridad].filter(Boolean).length} limpiar="/agente/leads">
+        </FiltrosLeads>
 
         <section className="card divide-y divide-slate-100">
           <p className="pb-1 text-xs text-slate-500">

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { COOKIE_NAME } from "@/lib/auth";
 import { leerTokenUsuario } from "@/lib/auth-usuario";
 import { obtenerAdministradorCentral } from "@/lib/autorizacion-usuario";
-import { leerJsonLimitado } from "@/lib/http-json";
+import { leerCambio } from "@/lib/http-json";
 import { agregarAdministrador, cambiarEstadoAdministrador } from "@/lib/equipo";
 import { darAccesoConClave } from "@/lib/clave-usuario";
 import { aprobarSolicitud, rechazarSolicitud } from "@/lib/solicitudes";
@@ -35,14 +35,6 @@ const esquema = z.discriminatedUnion("accion", [
 // administrador, o darle una contraseña a alguien, pide haber
 // confirmado su identidad hace poco.
 export async function POST(request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return error("Origen no permitido", 403);
-  }
-
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
-    return error("Se requiere JSON", 415);
-  }
-
   const token = request.cookies.get(COOKIE_NAME)?.value;
   let identidad;
 
@@ -54,11 +46,10 @@ export async function POST(request) {
 
   if (!identidad) return error("No autorizado", 401);
 
-  const lectura = await leerJsonLimitado(request, 2048);
+  const { datos, respuesta } = await leerCambio(request, 2048);
+  if (respuesta) return respuesta;
 
-  if (!lectura.ok) return error("Solicitud incorrecta", lectura.status);
-
-  const v = esquema.safeParse(lectura.datos);
+  const v = esquema.safeParse(datos);
 
   if (!v.success) {
     const campo = v.error.issues[0]?.path?.[0];

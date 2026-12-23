@@ -7,6 +7,7 @@ import { TIPOS } from "@/lib/tipos-propiedad";
 import { DEPARTAMENTOS } from "@/lib/captacion-opciones";
 import { normalizarNumero } from "@/lib/normalizar-numero";
 import { subirFotosPropiedad } from "@/lib/fotos/subir-desde-navegador";
+import { EMPRESA } from "@/lib/empresa";
 
 const MAX_FOTOS = 8;
 
@@ -287,7 +288,7 @@ export default function FormularioPublicar({ nombre, email }) {
         <label className="flex items-start gap-3 text-sm text-slate-700">
           <input type="checkbox" name="acepta" value="si" required className="mt-0.5 h-5 w-5 shrink-0 rounded" />
           <span>
-            Acepto que Bolivia Market me contacte para verificar la propiedad y acordar las
+            Acepto que {EMPRESA.nombre} me contacte para verificar la propiedad y acordar las
             condiciones de venta o alquiler.
           </span>
         </label>

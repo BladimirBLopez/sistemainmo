@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { normalizarNumero } from "@/lib/normalizar-numero";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,15 +35,7 @@ export default function FormularioReserva({
         new FormData(evento.currentTarget).entries()
       );
       datos.anticipo = normalizarNumero(datos.anticipo);
-      const respuesta = await fetch("/api/admin/reservas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos)
-      });
-      const resultado = await respuesta.json();
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo registrar la reserva");
-      }
+      const resultado = await enviarJson("/api/admin/reservas", datos, { error: "No se pudo registrar la reserva" });
       toast.success(resultado.mensaje || "Reserva registrada");
       router.push("/admin/ventas?vista=reservas");
       router.refresh();

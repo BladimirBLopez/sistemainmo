@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { leerJsonLimitado } from "@/lib/http-json";
+import { leerCambio } from "@/lib/http-json";
 import { cambiarClavePropia } from "@/lib/clave-usuario";
 import { USUARIO_COOKIE_NAME, USUARIO_COOKIE_OPTIONS } from "@/lib/auth-usuario";
 
@@ -17,18 +17,11 @@ const MENSAJES = {
 
 // Crear o cambiar la propia contraseña (Mi cuenta y primer ingreso).
 export async function POST(request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return NextResponse.json({ error: "Origen no permitido" }, { status: 403 });
-  }
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
-    return NextResponse.json({ error: "Se requiere JSON" }, { status: 415 });
-  }
-
-  const lectura = await leerJsonLimitado(request, 2048);
-  if (!lectura.ok) return NextResponse.json({ error: "Solicitud incorrecta" }, { status: lectura.status });
+  const { datos, respuesta: invalida } = await leerCambio(request, 2048);
+  if (invalida) return invalida;
 
   try {
-    const r = await cambiarClavePropia(await cookies(), lectura.datos);
+    const r = await cambiarClavePropia(await cookies(), datos);
     if (r.estado !== "ok") {
       const [status, error] = MENSAJES[r.estado] ?? [503, "No se pudo completar. Intenta de nuevo."];
       return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });

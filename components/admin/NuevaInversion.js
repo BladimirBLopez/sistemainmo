@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,13 +21,7 @@ export default function NuevaInversion({ inversionistaId, proyectos }) {
       for (const el of evento.currentTarget.elements) {
         if (el.name && el.inputMode === "decimal") datos[el.name] = normalizarNumero(el.value);
       }
-      const respuesta = await fetch(`/api/admin/inversionistas/${inversionistaId}/inversiones`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos)
-      });
-      const resultado = await respuesta.json();
-      if (!respuesta.ok) throw new Error(resultado.error || "No se pudo guardar");
+      const resultado = await enviarJson(`/api/admin/inversionistas/${inversionistaId}/inversiones`, datos);
       toast.success("Inversión registrada");
       ofrecerAviso(resultado.aviso);
       setAbierto(false);

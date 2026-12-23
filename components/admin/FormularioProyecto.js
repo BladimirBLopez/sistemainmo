@@ -1,6 +1,7 @@
 "use client";
 
-import { normalizarNumero } from "@/lib/normalizar-numero";
+import { enviarJson } from "@/lib/enviar-json";
+import { datosFormulario } from "@/lib/normalizar-numero";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
@@ -24,21 +25,9 @@ export default function FormularioProyecto({ proyecto = null }) {
     setError("");
 
     try {
-      const datos = Object.fromEntries(
-        new FormData(evento.currentTarget).entries()
-      );
-      for (const el of evento.currentTarget.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
+      const datos = datosFormulario(evento.currentTarget);
 
-      const respuesta = await fetch(
-        editando ? `/api/admin/proyectos/${proyecto.id}` : "/api/admin/proyectos",
-        {
-          method: editando ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        }
-      );
-      const resultado = await respuesta.json();
-      if (!respuesta.ok) throw new Error(resultado.error || "No se pudo guardar");
+      const resultado = await enviarJson(editando ? `/api/admin/proyectos/${proyecto.id}` : "/api/admin/proyectos", datos, { metodo: editando ? "PUT" : "POST" });
 
       toast.success(editando ? "Proyecto actualizado" : "Proyecto registrado");
       formRef.current?.dispatchEvent(new Event("guardado"));

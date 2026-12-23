@@ -23,7 +23,6 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [version, setVersion] = useState(0);
   const cerrarRef = useRef(null);
   const panelRef = useRef(null);
 
@@ -61,7 +60,7 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
 
     cargar();
     return () => controlador.abort();
-  }, [id, modo, version]);
+  }, [id, modo]);
 
   useEffect(() => {
     const anterior = document.activeElement;
@@ -125,7 +124,6 @@ export default function FichaLateral({ id, alCerrar, modo = "admin" }) {
 
   const propiedad = datos?.propiedad;
   const fotos = datos?.fotos || [];
-  const actualizar = () => setVersion(valor => valor + 1);
 
   const caracteristicas = propiedad ? [
     ["Dormitorios", propiedad.dormitorios, "", LuBedDouble],

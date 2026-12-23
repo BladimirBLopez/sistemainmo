@@ -3,7 +3,7 @@ import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = {
   title: "Términos de uso",
-  description: "Reglas para usar la web de Bolivia Market."
+  description: `Reglas para usar la web de ${EMPRESA.nombre}.`
 };
 
 export default function TerminosPage() {

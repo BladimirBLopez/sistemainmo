@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { USUARIO_COOKIE_NAME } from "@/lib/auth-usuario";
 import { enviarPropiedad } from "@/lib/captacion";
-import { leerJsonLimitado } from "@/lib/http-json";
+import { leerCambio } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,24 +14,14 @@ const responder = (status, datos) =>
 
 // Un dueno envia su propiedad para revision.
 export async function POST(request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return responder(403, { error: "Origen no permitido" });
-  }
-
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
-    return responder(415, { error: "Se requiere JSON" });
-  }
-
   const token = request.cookies.get(USUARIO_COOKIE_NAME)?.value;
-
   if (!token) return responder(401, { error: "Inicia sesión para continuar." });
 
-  const lectura = await leerJsonLimitado(request, 8192);
-
-  if (!lectura.ok) return responder(lectura.status, { error: "Solicitud incorrecta" });
+  const { datos, respuesta } = await leerCambio(request, 8192);
+  if (respuesta) return respuesta;
 
   try {
-    const r = await enviarPropiedad(token, lectura.datos);
+    const r = await enviarPropiedad(token, datos);
 
     return r.ok
       ? responder(201, { ok: true, id: r.id })

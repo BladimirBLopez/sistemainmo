@@ -21,7 +21,7 @@ import {
 
 import OpcionesIngreso from "@/components/OpcionesIngreso";
 import { CampoClave } from "@/components/FormularioClave";
-import { enlaceWhatsappEmpresa } from "@/lib/empresa";
+import { enlaceWhatsappEmpresa, EMPRESA } from "@/lib/empresa";
 import PantallaAcceso from "@/components/PantallaAcceso";
 
 export default function AccesoUsuario({
@@ -382,7 +382,7 @@ export default function AccesoUsuario({
       : h("p", { className: "text-center text-sm text-slate-500" },
           "¿Olvidaste tu contraseña? ",
           h("a", {
-            href: enlaceWhatsappEmpresa("Hola, olvidé mi contraseña de Bolivia Market."),
+            href: enlaceWhatsappEmpresa(`Hola, olvidé mi contraseña de ${EMPRESA.nombre}.`),
             target: "_blank",
             rel: "noopener noreferrer",
             className: "font-medium text-brand-700 hover:underline"
@@ -435,7 +435,7 @@ export default function AccesoUsuario({
         h("p", { className: "text-sm text-slate-600" },
           "Escríbenos por WhatsApp desde tu número registrado y te enviamos una contraseña provisoria. Al entrar la cambias por una tuya."),
         h("a", {
-          href: enlaceWhatsappEmpresa("Hola, olvidé mi contraseña de Bolivia Market."),
+          href: enlaceWhatsappEmpresa(`Hola, olvidé mi contraseña de ${EMPRESA.nombre}.`),
           target: "_blank",
           rel: "noopener noreferrer",
           className: "btn-primary w-full"

@@ -1,68 +1,23 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { COOKIE_NAME } from "@/lib/auth";
-import { verificarSesion } from "@/lib/auth-admin";
+import { leerAdminCambio } from "@/lib/api-admin";
 import { validarCliente } from "@/lib/validacion-cliente";
-import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
-  const token = request.cookies.get(COOKIE_NAME)?.value;
+  const { respuesta, datos } = await leerAdminCambio(request);
+  if (respuesta) return respuesta;
 
-  if (!(await verificarSesion(token))) {
-    return NextResponse.json(
-      { error: "No autorizado" },
-      { status: 401 }
-    );
-  }
-
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return NextResponse.json(
-      { error: "Origen no permitido" },
-      { status: 403 }
-    );
-  }
-
-  const tipoContenido = request.headers.get("content-type") || "";
-
-  if (!/^application\/json(?:\s*;|$)/i.test(tipoContenido)) {
-    return NextResponse.json(
-      { error: "Se requiere JSON" },
-      { status: 415 }
-    );
-  }
-
-  const lectura = await leerJsonLimitado(request, 16384);
-
-  if (!lectura.ok) {
-    return NextResponse.json(
-      { error: lectura.error },
-      { status: lectura.status }
-    );
-  }
-
-  const datos = lectura.datos;
-
-  if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
-    return NextResponse.json(
-      { error: "Datos incorrectos" },
-      { status: 400 }
-    );
-  }
-
+  // confirmar_duplicado no es parte de la ficha: se lee aparte.
   const validacion = validarCliente.safeParse(datos);
-
   if (!validacion.success) {
-    const campo = validacion.error.issues[0]?.path?.[0] || "datos";
-
     return NextResponse.json(
-      { error: "Dato invalido: " + campo },
+      { error: "Revisa los datos del contacto", campo: validacion.error.issues[0]?.path?.[0] },
       { status: 400 }
     );
   }
-
   const p = validacion.data;
 
   try {

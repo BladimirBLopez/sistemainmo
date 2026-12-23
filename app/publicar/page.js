@@ -3,7 +3,7 @@ import { LuCamera, LuCircleCheck, LuMessageCircle, LuSearch, LuSmartphone, LuUse
 import FormularioPublicar from "@/components/FormularioPublicar";
 import PaginaPublica from "@/components/PaginaPublica";
 import TarjetaGoogle from "@/components/TarjetaGoogle";
-import { enlaceWhatsappEmpresa } from "@/lib/empresa";
+import { EMPRESA, enlaceWhatsappEmpresa } from "@/lib/empresa";
 import { mensajeErrorAcceso } from "@/lib/errores-acceso";
 import { USUARIO_COOKIE_NAME, verificarSesionUsuario } from "@/lib/auth-usuario";
 
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Publica tu propiedad",
-  description: "Vende o alquila tu inmueble con Bolivia Market: lo revisamos, lo fotografiamos y lo publicamos por ti."
+  description: `Vende o alquila tu inmueble con ${EMPRESA.nombre}: lo revisamos, lo fotografiamos y lo publicamos por ti.`
 };
 
 const PASOS = [

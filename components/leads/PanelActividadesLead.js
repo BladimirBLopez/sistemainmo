@@ -1,5 +1,6 @@
 "use client";
 
+import { enviarJson } from "@/lib/enviar-json";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -133,17 +134,7 @@ export default function PanelActividadesLead({
       setGuardando(true);
       setError("");
 
-      const respuesta = await fetch(base, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos)
-      });
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo registrar la actividad");
-      }
+      await enviarJson(base, datos, { error: "No se pudo registrar la actividad" });
 
       formulario.dispatchEvent(new Event("guardado"));
       toast.success("Actividad registrada");

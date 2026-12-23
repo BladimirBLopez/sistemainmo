@@ -1,4 +1,5 @@
-import { rutasPanel, leerCambio, responder, error, idValido } from "@/lib/panel/actor";
+import { rutasPanel, responder, error, idValido } from "@/lib/panel/actor";
+import { leerCambio } from "@/lib/http-json";
 import { marcarComision } from "@/lib/comisiones";
 
 export const runtime = "nodejs";

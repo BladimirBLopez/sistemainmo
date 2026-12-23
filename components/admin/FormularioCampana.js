@@ -1,6 +1,7 @@
 "use client";
 
-import { normalizarNumero } from "@/lib/normalizar-numero";
+import { enviarJson } from "@/lib/enviar-json";
+import { datosFormulario } from "@/lib/normalizar-numero";
 import { OBJETIVOS_CAMPANA, TIPOS_CAMPANA, ESTADOS_CAMPANA } from "@/lib/marketing/opciones";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,25 +26,9 @@ export default function FormularioCampana({ campana = null }) {
     setError("");
 
     try {
-      const datos = Object.fromEntries(
-        new FormData(evento.currentTarget).entries()
-      );
-      for (const el of evento.currentTarget.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
+      const datos = datosFormulario(evento.currentTarget);
 
-      const respuesta = await fetch(
-        editando ? `/api/admin/marketing/${campana.id}` : "/api/admin/marketing",
-        {
-          method: editando ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        }
-      );
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo registrar");
-      }
+      await enviarJson(editando ? `/api/admin/marketing/${campana.id}` : "/api/admin/marketing", datos, { metodo: editando ? "PUT" : "POST", error: "No se pudo registrar" });
 
       toast.success(editando ? "Campaña actualizada" : "Campaña registrada");
       formRef.current?.dispatchEvent(new Event("guardado"));

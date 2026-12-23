@@ -1,11 +1,13 @@
 "use client";
 
-import { normalizarNumero } from "@/lib/normalizar-numero";
+import { enviarJson } from "@/lib/enviar-json";
+import { datosFormulario } from "@/lib/normalizar-numero";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AvisoCambios from "@/components/AvisoCambios";
 import { toast } from "sonner";
 import { SeccionForm } from "@/components/ui";
+import { ESTADOS, PRIORIDADES } from "@/components/leads/UiLead";
 
 const clase = "input";
 
@@ -25,10 +27,7 @@ export default function FormularioLead({
     e.preventDefault();
     if (guardando) return;
 
-    const datos = Object.fromEntries(
-      new FormData(e.currentTarget).entries()
-    );
-      for (const el of e.currentTarget.elements) if (el.name && (el.inputMode === "decimal" || el.inputMode === "numeric")) datos[el.name] = normalizarNumero(el.value);
+    const datos = datosFormulario(e.currentTarget);
 
     if (modo === "admin") {
       datos.agente_id = datos.agente_id || null;
@@ -42,20 +41,7 @@ export default function FormularioLead({
         ? "/api/admin/leads"
         : "/api/agente/leads";
 
-      const respuesta = await fetch(
-        edicion ? `${base}/${lead.id}` : base,
-        {
-          method: edicion ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos)
-        }
-      );
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(resultado.error || "No se pudo guardar el prospecto");
-      }
+      await enviarJson(edicion ? `${base}/${lead.id}` : base, datos, { metodo: edicion ? "PUT" : "POST", error: "No se pudo guardar el prospecto" });
 
       toast.success(edicion ? "Prospecto actualizado" : "Prospecto creado");
       formRef.current?.dispatchEvent(new Event("guardado"));
@@ -134,10 +120,7 @@ export default function FormularioLead({
           <div>
             <label className="label">Prioridad</label>
             <select name="prioridad" defaultValue={lead?.prioridad || "media"} className={clase}>
-              <option value="baja">Baja</option>
-              <option value="media">Media</option>
-              <option value="alta">Alta</option>
-              <option value="urgente">Urgente</option>
+              {Object.entries(PRIORIDADES).map(([v, [t]]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </div>
 
@@ -145,14 +128,7 @@ export default function FormularioLead({
             <label className="label">Estado comercial</label>
             <select name="estado" value={estado}
               onChange={e => setEstado(e.target.value)} className={clase}>
-              <option value="nuevo">Nuevo</option>
-              <option value="contactado">Contactado</option>
-              <option value="calificado">Calificado</option>
-              <option value="visita_programada">Visita programada</option>
-              <option value="negociacion">En negociación</option>
-              <option value="ganado">Ganado</option>
-              <option value="perdido">Perdido</option>
-              <option value="pausado">Pausado</option>
+              {Object.entries(ESTADOS).map(([v, [t]]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </div>
 

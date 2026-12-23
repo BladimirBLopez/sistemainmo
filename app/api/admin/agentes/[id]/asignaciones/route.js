@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { leerAdminCambio } from "@/lib/api-admin";
 import { sql } from "@/lib/db";
 import { COOKIE_NAME } from "@/lib/auth";
 import { verificarSesion } from "@/lib/auth-admin";
-import { leerJsonLimitado } from "@/lib/http-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,40 +100,13 @@ export async function GET(request, { params }) {
 }
 
 export async function POST(request, { params }) {
-  if (!(await autorizado(request))) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  }
-
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return NextResponse.json({ error: "Origen no permitido" }, { status: 403 });
-  }
+  const { respuesta, datos } = await leerAdminCambio(request, 4096);
+  if (respuesta) return respuesta;
 
   const { id } = await params;
 
   if (!/^[1-9]\d{0,18}$/.test(id)) {
     return NextResponse.json({ error: "ID inválido" }, { status: 400 });
-  }
-
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
-    return NextResponse.json({ error: "Se requiere JSON" }, { status: 415 });
-  }
-
-  let lectura;
-
-  try {
-    lectura = await leerJsonLimitado(request, 4096);
-  } catch {
-    return NextResponse.json({ error: "Datos incorrectos" }, { status: 400 });
-  }
-
-  if (!lectura.ok) {
-    return NextResponse.json({ error: lectura.error }, { status: lectura.status });
-  }
-
-  const datos = lectura.datos;
-
-  if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
-    return NextResponse.json({ error: "Datos incorrectos" }, { status: 400 });
   }
 
   const { tipo, registroId, accion } = datos;

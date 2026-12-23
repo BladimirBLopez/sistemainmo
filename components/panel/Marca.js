@@ -1,4 +1,5 @@
 import { LuHouse } from "react-icons/lu";
+import { EMPRESA } from "@/lib/empresa";
 
 // Logo con el nombre del espacio (Administración, Asesor, Cliente...).
 // soloIcono: solo el cuadro con la casa (menu lateral plegado).
@@ -9,10 +10,10 @@ export default function Marca({ etiqueta, soloIcono = false }) {
         <LuHouse size={18} aria-hidden="true" />
       </span>
       {soloIcono ? (
-        <span className="sr-only">Bolivia Market · {etiqueta}</span>
+        <span className="sr-only">{EMPRESA.nombre} · {etiqueta}</span>
       ) : (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate font-display text-[15px] font-semibold text-slate-900">Bolivia Market</span>
+          <span className="block truncate font-display text-[15px] font-semibold text-slate-900">{EMPRESA.nombre}</span>
           <span className="block truncate text-xs text-slate-500">{etiqueta}</span>
         </span>
       )}

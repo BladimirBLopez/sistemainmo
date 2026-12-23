@@ -1,7 +1,8 @@
 import { LuClock } from "react-icons/lu";
 import { dinero, diaBolivia } from "@/lib/formato";
 import { Avatar } from "@/components/ui";
-const ESTADOS = {
+// Etapas y prioridades de un interesado (texto y color).
+export const ESTADOS = {
   nuevo: ["Nuevo", "badge-brand"],
   contactado: ["Contactado", "badge-brand"],
   calificado: ["Calificado", "badge-brand"],
@@ -12,7 +13,7 @@ const ESTADOS = {
   pausado: ["Pausado", "badge-neutral"]
 };
 
-const PRIORIDADES = {
+export const PRIORIDADES = {
   baja: ["Baja", "bg-slate-400"],
   media: ["Media", "bg-sky-500"],
   alta: ["Alta", "bg-amber-500"],
@@ -78,7 +79,6 @@ export function AlertaSeguimiento({ fecha }) {
 }
 
 // Mismo enlace de WhatsApp de todo el sistema.
-export { enlaceWhatsapp as linkWhatsapp } from "@/lib/formato";
 
 const OPERACION_BUSCA = { venta: "Comprar", alquiler: "Alquilar", anticretico: "Anticrético" };
 
