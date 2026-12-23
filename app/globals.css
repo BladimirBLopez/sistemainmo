@@ -44,7 +44,7 @@
 
   /* ── Cards ── */
   .card {
-    @apply rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm sm:p-5;
+    @apply rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tarjeta sm:p-5;
   }
 
   /* ── Inputs ── */
@@ -137,11 +137,11 @@
 
   /* ── Tablas ── */
   .tabla-wrap {
-    @apply overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-sm;
+    @apply overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-tarjeta;
   }
   .tabla { @apply w-full text-sm; }
   .tabla th {
-    @apply h-10 whitespace-nowrap border-b border-slate-200 bg-slate-50/60 px-4 text-left text-xs font-medium text-slate-500;
+    @apply h-10 whitespace-nowrap border-b border-slate-200 bg-slate-50 px-4 text-left text-xs font-semibold text-slate-600;
   }
   .tabla td {
     @apply border-t border-slate-100 px-4 py-3 text-slate-700;
@@ -151,7 +151,7 @@
 
   /* ── Tabs / Pestañas ── */
   .tabs {
-    @apply flex gap-1 rounded-xl bg-slate-100 p-1;
+    @apply flex gap-1 rounded-xl bg-slate-200/70 p-1;
   }
   .tab {
     @apply flex-1 rounded-lg px-4 py-2 text-center text-sm font-medium text-slate-500 transition-all duration-150 cursor-pointer hover:text-slate-700;

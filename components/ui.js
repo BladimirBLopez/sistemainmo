@@ -36,13 +36,14 @@ const TEXTO_TONO = {
   neutro: "text-slate-500"
 };
 
-// Fondo e icono de cada tono (cuando el indicador trae icono).
+// Ficha de color solido con el icono blanco (cuando el indicador
+// trae icono): da color a cada cifra sin teñir toda la tarjeta.
 const FICHA_TONO = {
-  marca: "bg-brand-50 text-brand-600",
-  ok: "bg-emerald-50 text-emerald-600",
-  alerta: "bg-amber-50 text-amber-600",
-  peligro: "bg-red-50 text-red-600",
-  neutro: "bg-slate-100 text-slate-500"
+  marca: "bg-brand-600 text-white shadow-brand-600/30",
+  ok: "bg-emerald-500 text-white shadow-emerald-500/30",
+  alerta: "bg-amber-500 text-white shadow-amber-500/30",
+  peligro: "bg-red-500 text-white shadow-red-500/30",
+  neutro: "bg-slate-500 text-white shadow-slate-500/30"
 };
 
 // Color del anillo de avance por tono.
@@ -103,7 +104,7 @@ export function Indicadores({ items }) {
       {lista.map(({ titulo, valor, detalle, tono = "marca", href, icono: Icono, tendencia, progreso }, i) => {
         const ultimo = impar && i === lista.length - 1;
         const clase = cn(
-          "flex flex-col rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-sm sm:p-4",
+          "flex flex-col rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-tarjeta sm:p-4",
           ultimo && "col-span-2 lg:col-span-1",
           href && "transition hover:border-slate-300 hover:shadow-md"
         );
@@ -115,8 +116,8 @@ export function Indicadores({ items }) {
               {progreso != null ? (
                 <span className="-mr-1 -mt-1"><Anillo valor={progreso} tono={tono} tam={40} /></span>
               ) : Icono && (
-                <span className={`-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${FICHA_TONO[tono] || FICHA_TONO.marca}`}>
-                  <Icono size={16} aria-hidden="true" />
+                <span className={`-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-md ${FICHA_TONO[tono] || FICHA_TONO.marca}`}>
+                  <Icono size={17} aria-hidden="true" />
                 </span>
               )}
             </div>

@@ -4,17 +4,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { usePathname } from "next/navigation";
-import { LuArrowLeft, LuMenu, LuPlus, LuUser, LuChevronDown, LuChevronsLeft, LuChevronsRight, LuChevronsUpDown, LuLogOut } from "react-icons/lu";
+import { LuArrowLeft, LuMenu, LuPlus, LuUser, LuChevronDown, LuChevronRight, LuChevronsLeft, LuChevronsRight, LuChevronsUpDown, LuLogOut } from "react-icons/lu";
 import Campanita from "@/components/Campanita";
 import BotonSalir, { cerrarSesion } from "@/components/BotonSalir";
 import { Avatar } from "@/components/ui";
 import HojaInferior from "@/components/HojaInferior";
 import { ContextoMarco } from "./Volver";
-import { MENUS, itemDeRuta, esActivo, pestanasDe } from "./menus";
+import { MENUS, itemDeRuta, esActivo, pestanasDe, seccionDe } from "./menus";
 import Marca from "./Marca";
 
-// Menu completo: lateral en computadora y hoja "Mas" en el celular.
-// En la hoja se omiten las secciones que ya estan en la barra inferior.
+// Menu completo: lateral oscuro en computadora y hoja "Mas" en el
+// celular. En la hoja se omiten las secciones que ya estan en la
+// barra inferior.
 function MenuCompleto({ menu, ruta, enHoja = false, plegado = false }) {
   const omitir = new Set(enHoja ? menu.pestanas : []);
   const secciones = menu.secciones
@@ -26,9 +27,9 @@ function MenuCompleto({ menu, ruta, enHoja = false, plegado = false }) {
       {secciones.map((s, i) => (
         <div key={s.titulo ?? i}>
           {s.titulo && (plegado ? (
-            i > 0 && <hr className="mx-3 mb-3 border-slate-100" />
+            i > 0 && <hr className="mx-3 mb-3 border-white/10" />
           ) : (
-            <p className={`pb-1.5 text-xs font-semibold text-slate-400 ${enHoja ? "px-1" : "px-3"}`}>{s.titulo}</p>
+            <p className={`pb-1.5 text-xs font-semibold ${enHoja ? "px-1 text-slate-400" : "px-3 text-slate-500"}`}>{s.titulo}</p>
           ))}
           <div className={enHoja ? "grid grid-cols-3 gap-2" : "space-y-0.5"}>
             {s.items.map(({ nombre, Icono, href, color }) => {
@@ -58,11 +59,11 @@ function MenuCompleto({ menu, ruta, enHoja = false, plegado = false }) {
                     plegado ? "h-10 justify-center" : "px-3 py-2"
                   } ${
                     on
-                      ? "bg-brand-600 font-semibold text-white shadow-sm shadow-brand-600/25"
-                      : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-brand-600 font-semibold text-white shadow-md shadow-brand-950/40"
+                      : "font-medium text-slate-300 hover:bg-white/[.06] hover:text-white"
                   }`}
                 >
-                  <Icono size={18} aria-hidden="true" className={on ? "text-white" : "text-slate-400"} />
+                  <Icono size={18} aria-hidden="true" className={on ? "text-white" : "text-slate-500"} />
                   {!plegado && nombre}
                 </Link>
               );
@@ -79,17 +80,17 @@ function Perfil({ usuario, etiqueta, plegado }) {
   return (
     <Menu.Root>
       <Menu.Trigger
-        className={`flex w-full items-center gap-3 rounded-xl text-left outline-none transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 data-[state=open]:bg-slate-100 ${plegado ? "justify-center p-1.5" : "p-2"}`}
+        className={`flex w-full items-center gap-3 rounded-xl text-left outline-none transition hover:bg-white/[.06] focus-visible:ring-2 focus-visible:ring-brand-400/50 data-[state=open]:bg-white/[.06] ${plegado ? "justify-center p-1.5" : "p-2"}`}
         aria-label={plegado ? `Cuenta de ${usuario.nombre}` : undefined}
         title={plegado ? usuario.nombre : undefined}>
         <Avatar nombre={usuario.nombre} tam="md" />
         {!plegado && (
           <>
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-sm font-semibold text-slate-900">{usuario.nombre}</span>
-              <span className="block truncate text-xs text-slate-500">{etiqueta}</span>
+              <span className="block truncate text-sm font-semibold text-white">{usuario.nombre}</span>
+              <span className="block truncate text-xs text-slate-400">{etiqueta}</span>
             </span>
-            <LuChevronsUpDown size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
+            <LuChevronsUpDown size={16} className="shrink-0 text-slate-500" aria-hidden="true" />
           </>
         )}
       </Menu.Trigger>
@@ -163,6 +164,12 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
   // la seccion a la que pertenece.
   const atras = volver?.href ?? (enRaiz ? null : actual.item.href);
   const titulo = actual?.item.nombre ?? menu.etiqueta;
+  // Miga de pan en PC: "Comercial > Interesados". Si la seccion se
+  // llama igual que la pantalla (Finanzas), solo la pantalla.
+  // En Inicio (null) va la fecha.
+  const enInicio = !actual || actual.item.href === menu.raiz;
+  const seccionMenu = enInicio ? null : seccionDe(menu, actual.item);
+  const seccion = enInicio ? null : seccionMenu && seccionMenu !== titulo ? seccionMenu : "";
   const pestanas = pestanasDe(menu);
   const masActivo = !pestanas.some(p => p.href === actual?.item.href);
   const unSoloCrear = menu.crear.length === 1 ? menu.crear[0] : null;
@@ -175,30 +182,30 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
     <ContextoMarco.Provider value={contexto}>
       <div className="marco-panel min-h-dvh bg-lienzo lg:flex">
         {/* Computadora: menu lateral (plegable a solo iconos) */}
-        <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-slate-200/70 bg-white transition-[width] duration-200 print:hidden lg:flex ${plegado ? "w-[4.5rem]" : "w-64"}`}>
+        <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col bg-brand-950 bg-[radial-gradient(120%_45%_at_0%_0%,rgba(79,70,229,.20),transparent_70%)] transition-[width] duration-200 print:hidden lg:flex ${plegado ? "w-[4.5rem]" : "w-64"}`}>
           <div className={`flex items-center gap-2 py-5 ${plegado ? "flex-col px-3" : "justify-between pl-5 pr-3"}`}>
             <Link href={menu.raiz} className="min-w-0">
-              <Marca etiqueta={menu.etiqueta} soloIcono={plegado} />
+              <Marca etiqueta={menu.etiqueta} soloIcono={plegado} oscuro />
             </Link>
             <button type="button" onClick={alternarMenu}
               aria-label={plegado ? "Mostrar menú" : "Plegar menú"} title={plegado ? "Mostrar menú" : "Plegar menú"}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/10 hover:text-white">
               {plegado ? <LuChevronsRight size={18} /> : <LuChevronsLeft size={18} />}
             </button>
           </div>
           <div className={`min-h-0 flex-1 overflow-y-auto pb-4 px-3`}>
             <MenuCompleto menu={menu} ruta={ruta} plegado={plegado} />
           </div>
-          <div className="border-t border-slate-200/70 p-3">
+          <div className="border-t border-white/10 p-3">
             {usuario ? (
               <Perfil usuario={usuario} etiqueta={menu.etiqueta} plegado={plegado} />
             ) : (
               <div className="space-y-0.5">
                 <Link href="/acceso?seleccionar=1"
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/[.06] hover:text-white">
                   <LuUser size={18} aria-hidden="true" /> Mi cuenta
                 </Link>
-                <BotonSalir />
+                <BotonSalir oscuro />
               </div>
             )}
           </div>
@@ -206,32 +213,41 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Encabezado */}
-          <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-lienzo/85 pt-[env(safe-area-inset-top)] backdrop-blur print:hidden lg:border-0">
+          <header className="sticky top-0 z-30 bg-brand-950 pt-[env(safe-area-inset-top)] print:hidden lg:border-b lg:border-slate-200/80 lg:bg-white/90 lg:backdrop-blur">
             <div className="flex h-14 items-center justify-between gap-2 px-2 sm:px-4 lg:h-16 lg:px-8">
               {/* Celular */}
               <div className="flex min-w-0 items-center gap-1 lg:hidden">
                 {atras ? (
                   <>
                     <Link href={atras} aria-label={volver?.texto ? `Volver: ${volver.texto}` : "Volver"}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 active:bg-slate-100">
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white active:bg-white/10">
                       <LuArrowLeft size={22} />
                     </Link>
-                    <p className="truncate text-[17px] font-semibold text-slate-900">{titulo}</p>
+                    <p className="truncate text-[17px] font-semibold text-white">{titulo}</p>
                   </>
                 ) : (
                   <Link href={menu.raiz} className="min-w-0 px-2">
-                    <Marca etiqueta={menu.etiqueta} />
+                    <Marca etiqueta={menu.etiqueta} oscuro />
                   </Link>
                 )}
               </div>
 
-              {/* Computadora */}
-              <p suppressHydrationWarning className="hidden text-sm font-medium text-slate-500 first-letter:uppercase lg:block">
-                {new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "America/La_Paz" })}
-              </p>
+              {/* Computadora: donde estas (seccion > pantalla); en Inicio, la fecha */}
+              {seccion != null ? (
+                <nav aria-label="Ubicación" className="hidden min-w-0 items-center gap-1.5 text-sm lg:flex">
+                  {seccion && <span className="text-slate-500">{seccion}</span>}
+                  {seccion && <LuChevronRight size={14} className="shrink-0 text-slate-300" aria-hidden="true" />}
+                  <Link href={actual.item.href} aria-current={enRaiz ? "page" : undefined}
+                    className="truncate font-semibold text-slate-900 hover:text-brand-700">{titulo}</Link>
+                </nav>
+              ) : (
+                <p suppressHydrationWarning className="hidden text-sm font-medium text-slate-500 first-letter:uppercase lg:block">
+                  {new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long", timeZone: "America/La_Paz" })}
+                </p>
+              )}
 
               <div className="flex shrink-0 items-center gap-2">
-                <Campanita tipo={espacio} className="border border-slate-200/70 bg-white text-slate-600 shadow-sm hover:bg-slate-50" />
+                <Campanita tipo={espacio} className="border border-white/10 bg-white/10 text-white hover:bg-white/15 lg:border-slate-200 lg:bg-white lg:text-slate-600 lg:shadow-sm lg:hover:bg-slate-50" />
 
                 <div className="hidden lg:block">
                   {unSoloCrear ? (
@@ -264,7 +280,7 @@ export default function MarcoPanel({ espacio, usuario = null, plegado: plegadoIn
             </div>
           </header>
 
-          <main className="flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-4 md:px-6 lg:px-8 lg:pb-10 lg:pt-2 print:p-0">
+          <main className="flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 lg:px-8 lg:pb-10 lg:pt-7 print:p-0">
             {children}
           </main>
         </div>

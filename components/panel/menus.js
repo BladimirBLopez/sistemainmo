@@ -125,6 +125,11 @@ export function itemDeRuta(menu, ruta = "") {
   return mejor;
 }
 
+// Seccion del menu a la que pertenece un item ("Comercial"...).
+export function seccionDe(menu, item) {
+  return menu.secciones.find(s => s.items.includes(item))?.titulo ?? null;
+}
+
 export const esActivo = (menu, ruta, href) => itemDeRuta(menu, ruta)?.item.href === href;
 
 export const pestanasDe = menu =>

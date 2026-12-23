@@ -25,9 +25,9 @@ module.exports = {
           900: "#1e293b",
           950: "#0f172a"
         },
-        // Fondo de los paneles: gris muy suave para que las tarjetas
-        // blancas resalten.
-        lienzo: "#f4f5f7",
+        // Fondo de los paneles: gris azulado para que las tarjetas
+        // blancas resalten junto al menu lateral oscuro.
+        lienzo: "#eef1f6",
         gold: {
           50: "#fbf8ee",
           100: "#f5edd0",
@@ -52,6 +52,7 @@ module.exports = {
       },
       boxShadow: {
         soft: "0 1px 2px rgba(15,23,42,.04)",
+        tarjeta: "0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04)",
         lift: "0 8px 24px rgba(15,23,42,.10)"
       },
       keyframes: {

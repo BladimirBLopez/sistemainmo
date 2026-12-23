@@ -24,7 +24,8 @@ export async function cerrarSesion(
 export default function BotonSalir({
   apiUrl = "/api/auth/usuario/logout",
   redirectUrl = "/acceso",
-  compacto = false
+  compacto = false,
+  oscuro = false
 }) {
   const [cargando, setCargando] = useState(false);
 
@@ -43,7 +44,9 @@ export default function BotonSalir({
       aria-label="Cerrar sesión"
       className={compacto
         ? "flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-        : "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+        : `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition disabled:opacity-50 ${
+            oscuro ? "text-slate-300 hover:bg-red-500/10 hover:text-red-300" : "text-slate-600 hover:bg-red-50 hover:text-red-600"
+          }`
       }
     >
       <LuLogOut size={compacto ? 20 : 18} />
