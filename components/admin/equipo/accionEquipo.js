@@ -1,7 +1,6 @@
 "use client";
 
-import { toast } from "sonner";
-import { ejecutarMfa } from "@/lib/mfa-cliente";
+import { confirmarIdentidad } from "@/components/seguridad/ConfirmarIdentidad";
 
 async function enviar(cuerpo) {
   const respuesta = await fetch("/api/admin/equipo", {
@@ -14,17 +13,15 @@ async function enviar(cuerpo) {
 }
 
 // Envia una accion de Equipo. Si la base pide confirmar la
-// identidad (agregar o quitar un administrador), pide la huella
-// o llave una vez y vuelve a intentar, como "confirma que eres tu"
-// de Google antes de un cambio delicado.
+// identidad (agregar o quitar un administrador), pide confirmar
+// una vez (código de la app, huella o código de respaldo) y vuelve
+// a intentar, como "confirma que eres tu" de Google.
 export async function accionEquipo(cuerpo) {
   let r = await enviar(cuerpo);
 
   if (!r.ok && r.datos?.confirmar) {
-    toast("Confirma que eres tú", { description: "Usa tu huella o llave de seguridad." });
-
     try {
-      await ejecutarMfa("verificar_factor");
+      await confirmarIdentidad();
     } catch (fallo) {
       throw new Error(
         fallo?.message === "CANCELADO"

@@ -33,7 +33,7 @@ const esquema = z.discriminatedUnion("accion", [
 // Acciones de la pagina Equipo. El middleware ya exige un
 // administrador en /api/admin; ademas, agregar o quitar a un
 // administrador, o darle una contraseña a alguien, pide haber
-// confirmado la huella hace poco.
+// confirmado su identidad hace poco.
 export async function POST(request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return error("Origen no permitido", 403);

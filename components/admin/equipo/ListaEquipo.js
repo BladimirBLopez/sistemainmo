@@ -16,7 +16,7 @@ import DarClave from "./DarClave";
 export function estadoAcceso(m) {
   if (!m.activo) return { texto: "Sin acceso", clase: "badge-neutral" };
   if (!m.vinculado) return { texto: "Aún no entró", clase: "badge-warn" };
-  if (m.rol === "admin" && !m.tieneHuella) return { texto: "Falta su huella", clase: "badge-warn" };
+  if (m.rol === "admin" && !m.tieneHuella) return { texto: "Sin verificación", clase: "badge-warn" };
   return {
     texto: m.ultimoAcceso ? `Entró el ${fecha(m.ultimoAcceso)}` : "Activo",
     clase: "badge-ok"
@@ -127,7 +127,7 @@ export default function ListaEquipo({ miembros, miUsuarioId }) {
       {grupo("Administradores", admins, null)}
       <p className="-mt-3 flex items-start gap-2 text-xs text-slate-500">
         <LuShield className="mt-0.5 shrink-0" size={13} aria-hidden="true" />
-        Ven y cambian todo el sistema. Entran con Google o con su correo y contraseña, y confirman con su huella o llave.
+        Ven y cambian todo el sistema. Entran con Google o con su correo y contraseña, y confirman con un código de su celular o su huella.
       </p>
 
       {grupo("Asesores", asesores, (

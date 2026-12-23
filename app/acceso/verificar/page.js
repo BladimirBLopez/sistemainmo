@@ -6,6 +6,7 @@ import {
   obtenerAdministradorCentral,
   obtenerEstadoMfaUsuario
 } from "@/lib/autorizacion-usuario";
+import { estadoMetodos } from "@/lib/mfa-codigo";
 import VerificarIdentidad from "@/components/VerificarIdentidad";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +22,11 @@ export default async function VerificarPage() {
   const token = (await cookies()).get(USUARIO_COOKIE_NAME)?.value;
   if (!token) redirect("/acceso");
 
-  const [estado, administrador, acceso] = await Promise.all([
+  const [estado, administrador, acceso, metodos] = await Promise.all([
     obtenerEstadoMfaUsuario(token),
     obtenerAdministradorCentral(token),
-    obtenerAccesoComercial(token)
+    obtenerAccesoComercial(token),
+    estadoMetodos(token)
   ]);
 
   if (!estado) redirect("/acceso");
@@ -35,6 +37,7 @@ export default async function VerificarPage() {
     <VerificarIdentidad
       nombre={acceso?.usuario?.nombre?.split(" ")[0] || "Hola"}
       tieneFactor={estado.tieneFactor}
+      metodos={metodos || { app: false, huellas: 0, respaldo: 0 }}
       pidePassword={!estado.tieneFactor && estado.tienePassword}
       recienEntro={estado.recienEntro}
     />

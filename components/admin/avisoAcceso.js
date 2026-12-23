@@ -6,7 +6,7 @@ import { linkWhatsapp } from "@/components/leads/UiLead";
 const SITIO = "https://sistemainmo.vercel.app/acceso";
 
 // Mensaje de WhatsApp: "tu acceso esta listo, entra con tu Gmail".
-// Al administrador se le avisa ademas que registrara su huella.
+// Al administrador se le avisa ademas que activara su verificacion.
 // Con clave: le llegan su correo y su contraseña provisoria.
 export function mensajeAcceso({ nombre, email, telefono, tipo, clave }) {
   const texto = clave
@@ -15,11 +15,11 @@ export function mensajeAcceso({ nombre, email, telefono, tipo, clave }) {
       `Correo: ${email}\n` +
       `Contraseña provisoria: ${clave}\n\n` +
       `Al entrar te pedirá crear tu propia contraseña` +
-      (tipo === "admin" ? " y registrar tu huella o llave de seguridad." : ".")
+      (tipo === "admin" ? " y activar tu verificación (app de códigos o huella)." : ".")
     : tipo === "admin"
     ? `Hola ${nombre}, te agregamos como administrador de Bolivia Market. ` +
       `Entra en ${SITIO} con tu cuenta de Google (${email}). ` +
-      `La primera vez te pediremos registrar tu huella o llave de seguridad.`
+      `La primera vez te pediremos activar tu verificación: app de códigos o huella.`
     : `Hola ${nombre}, tu acceso a Bolivia Market ya está listo. ` +
       `Entra en ${SITIO} con tu cuenta de Google (${email}) y verás tu información.`;
 

@@ -106,7 +106,7 @@ export default async function Page({ searchParams }) {
   // como Google o un banco. Ya confirmado y sin otros espacios,
   // entra directo al panel.
   // Recien agregado como administrador (bienvenida): tambien
-  // va directo al paso 2 para registrar su huella.
+  // va directo al paso 2 para activar su verificacion.
   if (estadoMfa?.administrador && !administrador && (!seleccionar || bienvenida)) {
     redirect("/acceso/verificar");
   }
@@ -135,7 +135,7 @@ export default async function Page({ searchParams }) {
       nombre: "Panel administrativo",
       texto: administrador
         ? "Inventario, ventas, cobranza y equipo."
-        : "Confirma con tu huella para entrar."
+        : "Confirma que eres tú para entrar."
     },
     ...perfiles.map(perfil => ({
       href: espacios[perfil.rol].href,

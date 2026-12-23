@@ -18,7 +18,7 @@ const ROLES = [
   {
     valor: "admin",
     titulo: "Administrador",
-    texto: "Ve y cambia todo: ventas, cobros, obras y equipo. La primera vez registrará su huella."
+    texto: "Ve y cambia todo: ventas, cobros, obras y equipo. La primera vez activará su verificación."
   }
 ];
 
@@ -160,7 +160,7 @@ export default function AgregarPersona() {
 
       {(rol === "admin" || conClave) && (
         <p className="alert alert-info text-sm">
-          Te pediremos tu huella o llave para confirmar este cambio.
+          Te pediremos confirmar que eres tú (código o huella).
         </p>
       )}
 

@@ -1,96 +1,21 @@
-import { NextResponse } from "next/server";
-
-
-import {
-  USUARIO_COOKIE_NAME,
-  USUARIO_COOKIE_OPTIONS,
-  verificarSesionUsuario
-} from "@/lib/auth-usuario";
-
 import {
   iniciarDesafioMfa,
   completarDesafioMfa
 } from "@/lib/webauthn-usuario";
-
 import {
-  leerJsonLimitado
-} from "@/lib/http-json";
-
-import {
-  DISPOSITIVO_COOKIE,
-  DISPOSITIVO_COOKIE_OPTIONS,
-  recordarDispositivo
-} from "@/lib/dispositivo-confiable";
+  responderMfa as responder,
+  leerSolicitudMfa,
+  ponerSesionVerificada
+} from "@/lib/http-mfa";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function responder(status, datos) {
-  return NextResponse.json(datos, {
-    status,
-    headers: {
-      "Cache-Control": "no-store",
-      "Referrer-Policy": "no-referrer"
-    }
-  });
-}
-
+// Huella o llave (WebAuthn): activar o confirmar.
 export async function POST(request) {
-
-  if (
-    request.headers.get("origin") !==
-    new URL(request.url).origin
-  ) {
-    return responder(403, {
-      error: "Origen no permitido"
-    });
-  }
-
-  if (
-    !/^application\/json(?:\s*;|$)/i.test(
-      request.headers.get("content-type") || ""
-    )
-  ) {
-    return responder(415, {
-      error: "Se requiere JSON"
-    });
-  }
-
   try {
-    const token = request.cookies.get(
-      USUARIO_COOKIE_NAME
-    )?.value;
-
-    if (
-      !token ||
-      !await verificarSesionUsuario(token)
-    ) {
-      return responder(401, {
-        error: "Sesion no autorizada"
-      });
-    }
-
-    const lectura = await leerJsonLimitado(
-      request, 65536
-    );
-
-    if (!lectura.ok) {
-      return responder(lectura.status, {
-        error: "Solicitud incorrecta"
-      });
-    }
-
-    const datos = lectura.datos;
-
-    if (
-      !datos ||
-      typeof datos !== "object" ||
-      Array.isArray(datos)
-    ) {
-      return responder(400, {
-        error: "Solicitud incorrecta"
-      });
-    }
+    const { token, datos, respuesta } = await leerSolicitudMfa(request);
+    if (respuesta) return respuesta;
 
     const { accion, operacion } = datos;
 
@@ -137,15 +62,15 @@ export async function POST(request) {
       });
     }
 
-    const { desafio, respuesta } = datos;
+    const { desafio, respuesta: credencial } = datos;
 
     if (
       typeof desafio !== "string" ||
       !desafio ||
       desafio.length > 1024 ||
-      !respuesta ||
-      typeof respuesta !== "object" ||
-      Array.isArray(respuesta)
+      !credencial ||
+      typeof credencial !== "object" ||
+      Array.isArray(credencial)
     ) {
       return responder(400, {
         error: "Respuesta incorrecta"
@@ -156,7 +81,7 @@ export async function POST(request) {
       token,
       operacion,
       desafio,
-      respuesta,
+      credencial,
       request
     );
 
@@ -184,24 +109,8 @@ export async function POST(request) {
     });
 
     if (operacion === "verificar_factor") {
-      salida.cookies.set(
-        USUARIO_COOKIE_NAME,
-        resultado.nuevoToken,
-        USUARIO_COOKIE_OPTIONS
-      );
-
       // "No volver a pedir en este dispositivo por 30 dias".
-      if (datos.recordar === true) {
-        const dispositivo = await recordarDispositivo(resultado.nuevoToken);
-
-        if (dispositivo) {
-          salida.cookies.set(
-            DISPOSITIVO_COOKIE,
-            dispositivo,
-            DISPOSITIVO_COOKIE_OPTIONS
-          );
-        }
-      }
+      await ponerSesionVerificada(salida, resultado.nuevoToken, datos.recordar);
     }
 
     return salida;
